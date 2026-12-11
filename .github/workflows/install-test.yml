@@ -69,7 +69,15 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet -r tools/requirements.txt
-          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+          # Maven Central can answer with an error page in place of the file. The file is asked for its version, and fetched again if it has none.
+          for try in 1 2 3 4 5; do
+            curl -fsSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR" || true
+            if java -cp "$RUNNER_TEMP/verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --version > "$RUNNER_TEMP/verapdf-version.txt" 2>&1; then break; fi
+            if [ "$try" = 5 ]; then cat "$RUNNER_TEMP/verapdf-version.txt"; echo "veraPDF could not be downloaded"; exit 1; fi
+            echo "download try $try of veraPDF failed, once more in 30 seconds"
+            sleep 30
+          done
+          sed -n 1p "$RUNNER_TEMP/verapdf-version.txt"
 
       # BasicTeX and MacTeX install TeX Live as it was in March 2026, with
       # LaTeX 2025-11-01. These builds show that the template works with it
@@ -218,7 +226,16 @@ jobs:
           python -m venv .venv
           .venv\Scripts\python -m pip install --quiet -r tools\requirements.txt
           if ($LASTEXITCODE -ne 0) { throw "pip ended with exit code $LASTEXITCODE" }
-          Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar"
+          # Maven Central can answer with an error page in place of the file. The file is asked for its version, and fetched again if it has none.
+          foreach ($try in 1..5) {
+            try { Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar" } catch { Write-Output "download: $_" }
+            java -cp "$env:RUNNER_TEMP\verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --version > "$env:RUNNER_TEMP\verapdf-version.txt" 2>&1
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($try -eq 5) { Get-Content "$env:RUNNER_TEMP\verapdf-version.txt"; throw "veraPDF could not be downloaded" }
+            Write-Output "download try $try of veraPDF failed, once more in 30 seconds"
+            Start-Sleep -Seconds 30
+          }
+          Get-Content "$env:RUNNER_TEMP\verapdf-version.txt" -TotalCount 1
 
       - name: Build and check with each typeface
         run: |
@@ -367,7 +384,15 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet -r tools/requirements.txt
-          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+          # Maven Central can answer with an error page in place of the file. The file is asked for its version, and fetched again if it has none.
+          for try in 1 2 3 4 5; do
+            curl -fsSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR" || true
+            if java -cp "$RUNNER_TEMP/verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --version > "$RUNNER_TEMP/verapdf-version.txt" 2>&1; then break; fi
+            if [ "$try" = 5 ]; then cat "$RUNNER_TEMP/verapdf-version.txt"; echo "veraPDF could not be downloaded"; exit 1; fi
+            echo "download try $try of veraPDF failed, once more in 30 seconds"
+            sleep 30
+          done
+          sed -n 1p "$RUNNER_TEMP/verapdf-version.txt"
 
       - name: Build and check with each typeface
         run: |
@@ -462,7 +487,15 @@ jobs:
         run: |
           python3 -m venv .venv
           .venv/bin/python -m pip install --quiet -r tools/requirements.txt
-          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+          # Maven Central can answer with an error page in place of the file. The file is asked for its version, and fetched again if it has none.
+          for try in 1 2 3 4 5; do
+            curl -fsSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR" || true
+            if java -cp "$RUNNER_TEMP/verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --version > "$RUNNER_TEMP/verapdf-version.txt" 2>&1; then break; fi
+            if [ "$try" = 5 ]; then cat "$RUNNER_TEMP/verapdf-version.txt"; echo "veraPDF could not be downloaded"; exit 1; fi
+            echo "download try $try of veraPDF failed, once more in 30 seconds"
+            sleep 30
+          done
+          sed -n 1p "$RUNNER_TEMP/verapdf-version.txt"
 
       - name: Build and check with each typeface
         run: |
@@ -559,7 +592,16 @@ jobs:
           python -m venv .venv
           .venv\Scripts\python -m pip install --quiet -r tools\requirements.txt
           if ($LASTEXITCODE -ne 0) { throw "pip ended with exit code $LASTEXITCODE" }
-          Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar"
+          # Maven Central can answer with an error page in place of the file. The file is asked for its version, and fetched again if it has none.
+          foreach ($try in 1..5) {
+            try { Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar" } catch { Write-Output "download: $_" }
+            java -cp "$env:RUNNER_TEMP\verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --version > "$env:RUNNER_TEMP\verapdf-version.txt" 2>&1
+            if ($LASTEXITCODE -eq 0) { break }
+            if ($try -eq 5) { Get-Content "$env:RUNNER_TEMP\verapdf-version.txt"; throw "veraPDF could not be downloaded" }
+            Write-Output "download try $try of veraPDF failed, once more in 30 seconds"
+            Start-Sleep -Seconds 30
+          }
+          Get-Content "$env:RUNNER_TEMP\verapdf-version.txt" -TotalCount 1
 
       - name: The setup check
         run: |
