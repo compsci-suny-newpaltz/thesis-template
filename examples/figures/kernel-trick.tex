@@ -4,7 +4,9 @@
 % the style "thesis chart 3d". Both read the points from
 % data/example-rings.csv, whose third column names the class of a point:
 % "only rows" takes the rows of one class. In panel (b) the height of a
-% point is computed from its two coordinates (z expr).
+% point is computed from its two coordinates (z expr). The parentheses
+% around each \thisrow are needed: a cell is put into the formula as it
+% is typed, and -0.12^2 without them is minus the square of 0.12.
 %
 % pgfplots draws the parts of a three-dimensional picture in the order in
 % which they are typed, so type them from back to front: here the lower
@@ -44,13 +46,13 @@
       \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=0:1.5, samples=25, samples y=5]
         ({y*cos(x)}, {y*sin(x)}, {y^2});
       \addplot3[series a, only marks, only rows={class}{inner}]
-        table[col sep=comma, x=x1, y=x2, z expr=\thisrow{x1}^2+\thisrow{x2}^2] {data/example-rings.csv};
+        table[col sep=comma, x=x1, y=x2, z expr=(\thisrow{x1})^2+(\thisrow{x2})^2] {data/example-rings.csv};
       \addplot3[draw=dThird, line width=0.8pt, fill=dThird!25, fill opacity=0.6]
         coordinates {(-2.8,-2.8,2.25) (2.8,-2.8,2.25) (2.8,2.8,2.25) (-2.8,2.8,2.25)} -- cycle;
       \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=1.5:2.25, samples=25, samples y=4]
         ({y*cos(x)}, {y*sin(x)}, {y^2});
       \addplot3[series b, only marks, only rows={class}{outer}]
-        table[col sep=comma, x=x1, y=x2, z expr=\thisrow{x1}^2+\thisrow{x2}^2] {data/example-rings.csv};
+        table[col sep=comma, x=x1, y=x2, z expr=(\thisrow{x1})^2+(\thisrow{x2})^2] {data/example-rings.csv};
     \end{axis}
   \end{tikzpicture}
   \caption[The kernel trick: points lifted into space]{The idea behind the kernel
