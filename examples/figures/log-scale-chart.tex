@@ -1,0 +1,38 @@
+% Example: a chart with logarithmic axes that reads its data from a file.
+%
+% \addplot table reads data/example-scaling.csv: one row per point, a
+% header row with the column names. Keep the numbers of a chart in a file
+% that the program which measured them writes, and the chart can never
+% disagree with the results. Use loglogaxis when both quantities span
+% several powers of ten, semilogxaxis or semilogyaxis when one does.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Chart with logarithmic axes of running time in seconds against input
+        size, from one thousand to one million items, for two algorithms.
+        Algorithm A grows a little faster than the input: from 0.002 seconds
+        at one thousand items to 4 seconds at one million. Algorithm B grows
+        with the square of the input: from 0.0005 seconds at one thousand
+        items to 500 seconds at one million. The lines cross near five
+        thousand items: below that size algorithm B is faster, above it
+        algorithm A is faster. The values are in the file
+        data/example-scaling.csv.}]
+    \begin{loglogaxis}[thesis chart,
+        xlabel={Input size (items)}, ylabel={Running time (s)},
+        xmin=700, xmax=1500000, ymin=0.0002, ymax=2000,
+        legend style={at={(0.03,0.97)}, anchor=north west},
+      ]
+      \addplot[series a] table[col sep=comma, x=n, y=algorithm_a] {data/example-scaling.csv};
+      \addplot[series b] table[col sep=comma, x=n, y=algorithm_b] {data/example-scaling.csv};
+      \legend{Algorithm A, Algorithm B}
+      % where the two lines cross
+      \draw[draw=dGray, line width=0.8pt, dash pattern=on 2pt off 2pt]
+        (axis cs:4900,0.0002) -- (axis cs:4900,0.25);
+      \node[small text, anchor=west] at (axis cs:5600,0.0006) {The lines cross near 5,000 items};
+    \end{loglogaxis}
+  \end{tikzpicture}
+  \caption[A chart with logarithmic axes, read from a file]{A chart with logarithmic
+    axes whose points are read from a data file. The numbers are sample values, not
+    measurements.}
+  \label{fig:scaling}
+\end{figure}

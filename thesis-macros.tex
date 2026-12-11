@@ -1,0 +1,23 @@
+% =====================================================================
+%  thesis-macros.tex: your own commands.
+%
+%  Loaded by thesis.tex after thesis-setup.tex. The lines below are
+%  examples: keep what helps, delete the rest, and add your own. A
+%  command defined here once is typed the same way everywhere.
+% =====================================================================
+
+% Words that LaTeX hyphenates badly: say where they may break.
+\hyphenation{data-base time-stamp work-load}
+
+% Units. Write 12\ms and 250\us.
+\newcommand{\ms}{\,ms}             % milliseconds
+\newcommand{\us}{\,\textmu s}      % microseconds
+
+% Notation that repeats. In math: $\bigO{n \log n}$.
+\newcommand{\bigO}[1]{O(#1)}
+
+% The research questions, stated once, so that the problem statement and
+% the conclusion repeat them in the same words.
+\newcommand{\rqone}{[First research question, written as one sentence that
+  ends in a question mark?]}
+\newcommand{\rqtwo}{[Second research question?]}

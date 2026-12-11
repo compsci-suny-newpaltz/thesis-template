@@ -1,0 +1,24 @@
+% Example: a table that describes the setup of the experiments.
+%
+% A reader who wants to repeat the work needs the exact hardware and the
+% exact versions of the software. Fill in every cell: the square brackets
+% mark what is still a placeholder, and tools/check_thesis.py --final
+% reports any that are left.
+\begin{table}[htbp]
+  \centering
+  \caption[The test systems]{The two test systems.}
+  \label{tab:setup}
+  \small
+  \begin{tabular}{L{3.0cm}L{5.6cm}L{5.6cm}}
+    \toprule
+    Component & Test system 1 & Test system 2 \\
+    \midrule
+    Processor        & [Model, number of cores, clock rate] & [Model, number of cores, clock rate] \\
+    Memory           & [Size and kind]                      & [Size and kind] \\
+    Storage          & [Model and size]                     & [Model and size] \\
+    Network          & [Adapter and link speed]             & [Adapter and link speed] \\
+    Operating system & [Name, version and kernel]           & [Name, version and kernel] \\
+    Software         & [Compiler, libraries and their versions] & [Compiler, libraries and their versions] \\
+    \bottomrule
+  \end{tabular}
+\end{table}

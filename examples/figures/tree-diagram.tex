@@ -1,0 +1,40 @@
+% Example: a tree (here a binary search tree with one search path marked).
+%
+% The same picture serves for a class hierarchy, a parse tree, a decision
+% tree or a directory tree. The marked path differs from the rest in line
+% width and in fill, not in colour alone.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Binary search tree with seven keys on three levels. The root is 8. Its
+        left child is 4 and its right child is 12. The children of 4 are 2 and
+        6. The children of 12 are 10 and 14. The search for the key 6 is marked
+        with thick lines: it starts at 8, goes left to 4 because 6 is less than
+        8, then right to 6 because 6 is greater than 4.},
+      key/.style={circle, draw=dInk, line width=0.8pt, fill=white, minimum size=10mm,
+                  inner sep=0pt},
+      visited/.style={key, draw=dOrange, line width=1.8pt, fill=dOrange!12},
+      edge/.style={draw=dInk, line width=0.8pt},
+      visited edge/.style={draw=dOrange, line width=2pt}]
+    \node[visited] (n8)  at (0,0)       {8};
+    \node[visited] (n4)  at (-3.2,-1.7) {4};
+    \node[key]     (n12) at (3.2,-1.7)  {12};
+    \node[key]     (n2)  at (-4.8,-3.4) {2};
+    \node[visited] (n6)  at (-1.6,-3.4) {6};
+    \node[key]     (n10) at (1.6,-3.4)  {10};
+    \node[key]     (n14) at (4.8,-3.4)  {14};
+    \draw[visited edge] (n8) -- node[above left=-1pt, small text] {6 is less than 8} (n4);
+    \draw[visited edge] (n4) -- node[right=4pt, small text] {6 is greater than 4} (n6);
+    \draw[edge] (n8)  -- (n12);
+    \draw[edge] (n4)  -- (n2);
+    \draw[edge] (n12) -- (n10);
+    \draw[edge] (n12) -- (n14);
+    % legend
+    \draw[visited edge] (-4.9,-4.75) -- ++(0.9,0)
+      node[right=3pt, small text] {Path of the search for 6};
+    \draw[edge] (1.0,-4.75) -- ++(0.9,0)
+      node[right=3pt, small text] {Edge not visited};
+  \end{tikzpicture}
+  \caption[A tree]{A tree: a binary search tree, with the path of one search marked.}
+  \label{fig:tree}
+\end{figure}

@@ -1,0 +1,42 @@
+\chapter{Implementation}
+\label{ch:implementation}
+
+% What this chapter is for: how the design became a working system. What a
+% reader needs in order to build on the code, not a tour of every file.
+The implementation chapter says how the design became something that runs:
+the language and the libraries, the parts of the code and how they map to
+the parts of the design, and the problems that had to be solved on the way.
+Write what a reader needs in order to trust the results and to build on the
+code. The code itself belongs in a repository, and its address belongs in
+\cref{app:reproduction}.
+
+\section{Structure of the Code}
+\label{sec:structure}
+
+Name the parts of the implementation and what each one does. A table such
+as \cref{tab:basic} lists them with their sizes; the same form serves for
+the data sets of an empirical thesis. Names from the code are set with
+\verb|\code|, as in \code{read_block} or \code{src/queue.c}, which needs
+no special treatment of the underscore.
+
+\input{examples/tables/basic-table}
+
+\section{Selected Details}
+\label{sec:details}
+
+Show code only where the text discusses it, and show it as text.
+\Cref{lst:summary} is a listing with a number and a title, and the
+paragraph after a listing says what the reader should notice in it.
+
+\input{examples/other/code-listing}
+
+The function of \cref{lst:summary} reads a file once and keeps one column
+in memory, which is enough for the files of the experiments here. Explain
+such decisions where the code shows them.
+
+\section{Testing}
+\label{sec:testing}
+
+Say how the implementation was tested and what the tests cover. A result
+is only as good as the program that produced it, so the reader needs a
+reason to believe that the program does what the design says.

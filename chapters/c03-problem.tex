@@ -1,0 +1,51 @@
+\chapter{Problem Statement}
+\label{ch:problem}
+
+% What this chapter is for: the problem, stated precisely enough that a
+% reader can tell whether a solution solves it. Short chapters are fine.
+After the background, the problem can be stated precisely: what is given,
+what is wanted, and by which measure a solution is judged. A reader should
+be able to tell from this chapter alone whether a proposed solution solves
+the problem.
+
+\section{A Model of the Problem}
+\label{sec:model}
+
+A small model makes the problem concrete and gives the later chapters their
+notation. The sentences below show how equations are set, numbered,
+referred to and described for a reader who listens to the thesis.
+
+\input{examples/other/equations}
+
+\section{Why the Problem Is Hard}
+\label{sec:hard}
+
+Show what makes the problem difficult, with an argument or a first
+measurement. A plot of the model often makes the point. If requests arrive
+at a rate $\lambda$ and one server completes them at a rate $\mu$, the
+utilization is $\rho = \lambda / \mu$, and in the simplest queueing model
+the mean number of requests in the system is
+\mathalt{L equals rho divided by 1 minus rho}{%
+\begin{equation}
+  L = \frac{\rho}{1 - \rho},
+  \label{eq:mm1}
+\end{equation}}
+which grows without bound as $\rho$ approaches 1. \Cref{fig:function} plots
+\cref{eq:mm1}: a system that is busy 90 percent of the time holds nine
+requests on average, and one that is busy half of the time holds one.
+
+\input{examples/figures/function-plot}
+
+\section{Scope and Assumptions}
+\label{sec:scope}
+
+Say what the thesis covers and what it leaves out, and state every
+assumption on which the results depend. A reader who knows the limits
+trusts the results inside them.
+
+\begin{itemize}
+  \item What is inside the scope, and on which systems or data.
+  \item What is outside the scope, and why leaving it out does not change
+        the answer to the research questions.
+  \item What is assumed about the input, the environment or the user.
+\end{itemize}

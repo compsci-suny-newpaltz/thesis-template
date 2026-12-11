@@ -1,0 +1,27 @@
+% Example: a table with notes under it.
+%
+% A raised letter in a cell points to a note under the table. The notes
+% are ordinary small text inside the table environment, so they stay with
+% the table when it floats. Use letters, not stars: the star is kept for
+% the notes of things still to fix (\fixnote).
+\begin{table}[htbp]
+  \centering
+  \caption[A table with notes]{A table with notes: the experiments, what each varies
+    and how often it is repeated.}
+  \label{tab:experiments}
+  \begin{tabular}{llrr}
+    \toprule
+    Experiment & Quantity that varies & Values & Runs for each value \\
+    \midrule
+    E1 & Input size                    & 10 & 10 \\
+    E2 & Number of threads             & 5  & 10 \\
+    E3 & Load\textsuperscript{a}       & 6  & 10 \\
+    E4 & Data set\textsuperscript{b}   & 3  & 5  \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  {\footnotesize
+   \textsuperscript{a}\,Requests per second, set by the load generator.\quad
+   \textsuperscript{b}\,The three data sets of \cref{tab:basic}.\par}
+\end{table}

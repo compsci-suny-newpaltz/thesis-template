@@ -1,0 +1,26 @@
+% Symbols, grouped by the part of the thesis that uses them. Keep this list
+% in step with the definitions that follow each equation in the text. The
+% rows below are examples and match the equations of the sample chapters.
+\begin{tightblock}
+\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{L{3.9cm}L{11.2cm}}
+  \toprule
+  Symbol & Meaning \\
+  \midrule
+  \endhead
+  \multicolumn{2}{l}{\textit{Used throughout}} \\*
+  $n$ & Number of items in the input. \\
+  $t$ & A duration in seconds. \\
+  $\bigO{\cdot}$ & Upper bound on the growth of a function, up to a constant factor. \\
+  \addlinespace
+  \multicolumn{2}{l}{\textit{Measurement and statistics}} \\*
+  $x_i$ & The $i$-th of $m$ measurements of one quantity. \\
+  $\bar{x}$,\ $s$ & Mean and standard deviation of the measurements. \\
+  $S$ & Speed-up: the time of the baseline divided by the time of the new method. \\
+  \addlinespace
+  \multicolumn{2}{l}{\textit{The queueing model}} \\*
+  $\lambda$,\ $\mu$ & Rate at which requests arrive, and rate at which one server completes them. \\
+  $\rho$ & Utilization: the share of time in which the server is busy, $\lambda / \mu$. \\
+  \bottomrule
+\end{longtable}
+\end{tightblock}

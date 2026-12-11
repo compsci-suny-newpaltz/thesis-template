@@ -1,0 +1,38 @@
+\chapter{Reproducing the Results}
+\label{app:reproduction}
+
+% What this appendix is for: where the code and the data are, and the
+% commands that turn them into the tables and figures of the thesis.
+This appendix says where the code and the data of the thesis are and how
+the results are produced from them. Give the address of the repository and
+the version that the thesis used, as a commit or a tag:
+\url{https://example.org/your-repository}. A reader should be able to go
+from a clean machine to the tables and figures of \cref{ch:results} with
+the steps written here.
+
+\section{Requirements}
+\label{sec:requirements}
+
+List what has to be installed, with versions, and how long the experiments
+take on the systems of \cref{tab:setup}.
+
+\section{Steps}
+\label{sec:steps}
+
+Give the commands exactly as they are typed. The verbatim environment
+prints them without changes, single-spaced inside the \code{tightblock}
+environment:
+
+\begin{tightblock}
+\begin{verbatim}
+git clone https://example.org/your-repository
+cd your-repository
+make                                # build the programs
+./run-experiments.sh results/       # about two hours
+python3 tools/make_example_data.py  # here: the sample data of the template
+latexmk -lualatex thesis.tex        # the thesis with the new results
+\end{verbatim}
+\end{tightblock}
+
+Say which file each step writes and which table or figure reads it, so that
+a reader can check one result without running everything.

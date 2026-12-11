@@ -1,0 +1,21 @@
+% Example: a figure from an image file (a photograph, a screenshot, a scan).
+%
+% Every \includegraphics needs alt={...}: say what the image shows, in the
+% words you would use to describe it to someone on the phone. Use the key
+% artifact in place of alt only when the image is decoration. Without alt
+% the build still succeeds and the file name becomes the alt text, so
+% search the log for "Alternative text for graphic is missing".
+%
+% Use PNG for screenshots and JPG for photographs, at 300 pixels per inch
+% of printed width or more. Never include a screenshot of text, of code or
+% of a table: type those, so that they can be read aloud and searched.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth,
+    alt={Placeholder image: a light grey rectangle with a dark border, crossed
+      by two diagonal lines, with the words Placeholder image in the
+      middle.}]{figures/example-image.png}
+  \caption[A figure from an image file]{A figure from an image file. Replace the
+    file and its alt text together.}
+  \label{fig:image}
+\end{figure}

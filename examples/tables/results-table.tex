@@ -1,0 +1,28 @@
+% Example: a table of results (mean and standard deviation, with units).
+%
+% The unit stands in the column heading, once. Every number of a column
+% has the same number of decimals, so the decimal points line up in a
+% flush-right column. The plus-minus sign is the text character
+% \textpm{}, which a screen reader reads as "plus or minus"; a formula in
+% every cell would be read out as LaTeX code. The caption says what the
+% numbers are, how many runs they summarize and which direction is better.
+%
+% Do not mark the best value by bold type or by colour alone: say it in
+% the caption or in the text, where every reader finds it.
+\begin{table}[htbp]
+  \centering
+  \caption[A table of results]{A table of results: the mean of ten runs under light
+    load and one standard deviation. Lower is better in every column, and Variant B
+    is lowest in latency and in errors. The numbers are sample values, not
+    measurements.}
+  \label{tab:results}
+  \begin{tabular}{lrrr}
+    \toprule
+    Configuration & Latency (ms) & Memory (MB) & Errors (\%) \\
+    \midrule
+    Baseline  & 42.0 \textpm{} 4.0 & 512 \textpm{} 12 & 2.4 \textpm{} 0.3 \\
+    Variant A & 31.0 \textpm{} 3.0 & 540 \textpm{} 15 & 1.9 \textpm{} 0.2 \\
+    Variant B & 24.0 \textpm{} 2.0 & 610 \textpm{} 18 & 1.1 \textpm{} 0.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

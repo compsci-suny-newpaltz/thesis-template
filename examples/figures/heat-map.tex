@@ -1,0 +1,44 @@
+% Example: a heat map (here a confusion matrix of a classifier).
+%
+% The shade of a cell follows its value, and the value is also printed in
+% the cell, so nothing depends on telling two shades apart. The darkest
+% shade is a 55 percent tint, which keeps the near-black numbers readable
+% (contrast of 6:1 or more). Change the rows of numbers in the first
+% \foreach and the class names in the last two.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.45cm, y=1.45cm,
+      alt={Confusion matrix of a classifier with four classes, A to D, in
+        percent of the items of each true class. True class A: predicted A 91,
+        B 5, C 3, D 1. True class B: predicted A 6, B 84, C 8, D 2. True class
+        C: predicted A 2, B 9, C 80, D 9. True class D: predicted A 1, B 3, C
+        11, D 85. The diagonal holds the correct predictions, between 80 and
+        91 percent. The largest confusion is between classes C and D: 11
+        percent of class D is predicted as C, and 9 percent of class C as D.}]
+    % cells: one row of numbers for each true class
+    \foreach \values [count=\row from 0] in {{91,5,3,1}, {6,84,8,2}, {2,9,80,9}, {1,3,11,85}} {
+      \foreach \v [count=\col from 0] in \values {
+        \pgfmathsetmacro{\tintamount}{0.55*\v}
+        \fill[dBlue!\tintamount] (\col,-\row) rectangle ++(1,-1);
+        \node at (\col+0.5,-\row-0.5) {\v};
+      }
+    }
+    % grid and frame
+    \foreach \i in {1,2,3} {
+      \draw[draw=white, line width=1.2pt] (\i,0) -- (\i,-4);
+      \draw[draw=white, line width=1.2pt] (0,-\i) -- (4,-\i);
+    }
+    \draw[draw=dInk, line width=0.8pt] (0,0) rectangle (4,-4);
+    % class names
+    \foreach \name [count=\i from 0] in {A, B, C, D} {
+      \node[small text, anchor=south] at (\i+0.5,0.05)  {\name};
+      \node[small text, anchor=east]  at (-0.1,-\i-0.5) {\name};
+    }
+    \node[heading, anchor=south] at (2,0.45) {Predicted class};
+    \node[heading, rotate=90, anchor=south] at (-0.55,-2) {True class};
+  \end{tikzpicture}
+  \caption[A heat map]{A heat map: the confusion matrix of a classifier, in percent of
+    each true class, with the value printed in every cell. The numbers are sample
+    values, not measurements.}
+  \label{fig:heatmap}
+\end{figure}

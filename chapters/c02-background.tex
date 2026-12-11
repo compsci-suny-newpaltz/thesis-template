@@ -1,0 +1,77 @@
+\chapter{Background}
+\label{ch:background}
+
+% What this chapter is for: what the reader has to know before the design
+% and the results can be followed. Only that: every section here should be
+% used by a later chapter.
+The background gives the reader what the later chapters assume: the
+concepts, the terms and the systems on which the work builds. Include a
+topic only if a later chapter uses it, and say where. A reader from another
+field of computer science should be able to follow the thesis after this
+chapter without opening another book.
+
+\section{History and Context}
+\label{sec:history}
+
+A short account of how the field came to its present state gives the
+problem its place. Give a date for each development and cite the source in
+which it was first described. A timeline such as \cref{fig:timeline} holds
+many dates in little space.
+
+\input{examples/figures/timeline}
+
+A statement that must be given in the words of its author is set as a
+quotation, with its source:
+
+\begin{quote}
+  This sentence stands for a quotation of more than three lines. Shorter
+  quotations stay in the paragraph, between quotation marks.
+  \citep{sample-book}
+\end{quote}
+
+A remark that would interrupt the argument can go in a footnote.\footnote{A
+footnote holds a remark or a pointer, never a step of the argument. Its
+number in the text and the note itself are linked in the tagged PDF.} Use
+few of them.
+
+\section{Concepts}
+\label{sec:concepts}
+
+Explain each concept that the thesis uses, in the order in which the later
+chapters need them, and define each term at its first use. The terms are
+collected in the list of terms and abbreviations in the front matter.
+Photographs, screenshots and scans are included from files, as in
+\cref{fig:image}.
+
+\input{examples/figures/image-from-file}
+
+A drawing often explains a definition better than its formula alone.
+\Cref{fig:matrix} shows where one entry of a matrix product comes from, and
+the alt text of the figure gives the same numbers in words.
+
+\input{examples/figures/calculation-illustration}
+
+\section{The System Under Study}
+\label{sec:system}
+
+Describe the existing system, method or data on which the work builds, in
+enough detail that the changes of the design chapter can be understood as
+changes. Three kinds of lists are available. A numbered list is for steps
+and for items that the text refers to by number. A bulleted list is for
+items without an order:
+
+\begin{itemize}
+  \item the first property of the system that matters later,
+  \item the second property, and
+  \item the third property.
+\end{itemize}
+
+A description list pairs each name with its explanation:
+
+\begin{description}
+  \item[Client] The program that starts a request and waits for its answer.
+  \item[Server] The program that receives a request and sends the answer.
+\end{description}
+
+Type every list with its environment. Lines that start with a typed dash
+or a typed number look like a list on the page and are not one in the PDF.

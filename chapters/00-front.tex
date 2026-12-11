@@ -1,0 +1,115 @@
+% =====================================================================
+%  FRONT MATTER (roman page numbers)
+%
+%  The title page and the committee approval page follow the Library's
+%  sample (Committee_Approval.pdf, linked from the Library's guidelines)
+%  and the form of theses accepted in the Department of Computer Science:
+%  the same lines in the same order, centred, with the title in capitals.
+%  Their text comes from the block "Thesis details" in thesis.tex, so
+%  there is normally nothing to edit in this file.
+%
+%  Both pages are counted (i and ii) and, as in the Library's sample,
+%  carry no printed number. Every later page prints its number. Set
+%  \thesisfrontnumbers to yes in thesis.tex to print i and ii as well.
+% =====================================================================
+\pagenumbering{roman}
+
+% --- Title page ------------------------------------------------------
+\begin{center}
+  \ifnumberfrontpages\thispagestyle{plain}\else\thispagestyle{empty}\fi
+  \setstretch{1}
+  \ifshowlogo
+    \IfFileExists{figures/newpaltz-logo.png}{%
+      \includegraphics[width=2.2in,
+        alt={Logo of SUNY New Paltz: the words New Paltz, State University of New York,
+          beside a blue and orange mark.}]{figures/newpaltz-logo.png}\par
+      \vspace{0.45in}}{\vspace*{0.6in}}
+  \else
+    \vspace*{0.6in}
+  \fi
+  % para/tag=Title marks this paragraph as the document title in the tags.
+  {\tagpdfsetup{para/tag=Title}\large \MakeUppercase{\thesistitle}\par}
+  \vfill
+  by\par
+  \vspace{2\baselineskip}
+  \thesisauthor\par
+  \vspace{2\baselineskip}
+  In Partial Fulfillment of the Requirements for the Degree of\par
+  \vspace{0.6\baselineskip}
+  {\large \MakeUppercase{\thesisdegree}\par}
+  \vfill
+  in\par
+  \vspace{\baselineskip}
+  The Department of \thesisdept\par
+  \vspace{\baselineskip}
+  State University of New York\par
+  New Paltz, New York 12561\par
+  \vspace{2\baselineskip}
+  \thesisdate\par
+  \vspace*{0.4in}
+\end{center}
+\clearpage
+
+% --- Committee approval page: typed names, no signatures -------------
+% Signatures go on the SOAR Thesis Release Form, not on this page. The
+% members are the lines of \thesiscommittee in thesis.tex. Each member
+% takes two lines: name and role, then department.
+\begin{center}
+  \ifnumberfrontpages\thispagestyle{plain}\else\thispagestyle{empty}\fi
+  \setstretch{1}
+  \vspace*{0.6in}
+  {\large \MakeUppercase{\thesistitle}\par}
+  \vspace{2.5\baselineskip}
+  \thesisauthor\par
+  \vspace{2\baselineskip}
+  State University of New York at New Paltz\par
+  \vspace{2\baselineskip}
+  We, the thesis committee for the above candidate for the \thesisdegree{} degree, hereby
+  recommend acceptance of this thesis.\par
+  \vspace{3\baselineskip}
+  \thesiscommittee
+  \vfill
+  Submitted in partial fulfillment of the requirements for the \thesisdegree{} degree in
+  \thesisprogram{} at the State University of New York at New Paltz\par
+  \vspace*{0.4in}
+\end{center}
+\clearpage
+
+% --- Abstract ------------------------------------------------------------
+\frontchapter{ABSTRACT}
+\input{chapters/00-abstract}
+
+% --- Dedication (optional) and Acknowledgments -----------------------------
+% The Dedication is left out until \thesisdedication is set to yes in
+% thesis.tex.
+\ifshowdedication
+  \frontchapter{DEDICATION}
+  \input{chapters/00-dedication}
+\fi
+
+\frontchapter{ACKNOWLEDGMENTS}
+\input{chapters/00-acknowledgments}
+
+% --- Contents and lists -------------------------------------------------------
+% The three lists are set with tighter line spacing than the body text.
+\begingroup
+\setstretch{1.15}
+\tableofcontents
+% In the two lists the gap between the entries of two chapters is 4pt, where
+% the class leaves 10pt.
+\makeatletter
+\let\thesis@addvspace\addvspace
+\renewcommand{\addvspace}[1]{\skip@=#1\relax\thesis@addvspace{0.4\skip@}}
+\makeatother
+\listoffigures
+\listoftables
+\clearpage
+\endgroup
+
+% --- Terms and symbols (optional) ------------------------------------------------
+% Delete the two lines of a list to leave it out.
+\frontchapter{TERMS AND ABBREVIATIONS}
+\input{chapters/00-terms}
+
+\frontchapter{SYMBOLS}
+\input{chapters/00-symbols}

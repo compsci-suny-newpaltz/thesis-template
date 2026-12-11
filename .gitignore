@@ -1,0 +1,34 @@
+# What LaTeX writes while it builds
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.toc
+*.synctex.gz
+*.synctex(busy)
+*.run.xml
+*.bcf
+*.xdv
+*-luamml-mathml.html
+thesis-luamml*.html
+
+# The built thesis. Remove this line if you want the PDF in the repository.
+/thesis.pdf
+
+# Reports of the checks
+/check-report.txt
+/verapdf-report.txt
+/NOTES.md
+
+# Python and editors
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+.DS_Store

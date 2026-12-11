@@ -1,0 +1,59 @@
+% Example: an illustration of a calculation (one entry of a matrix product).
+%
+% A picture like this explains a definition better than the formula alone.
+% The highlighted parts differ in outline as well as in colour: solid,
+% dashed and thick. The alt text gives all the numbers and the arithmetic.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=0.95cm, y=0.95cm,
+      alt={A matrix product shown one entry at a time. Matrix A has 2 rows and
+        3 columns: 1, 2, 3 in the first row and 4, 5, 6 in the second. Matrix B
+        has 3 rows and 2 columns: 7, 8, then 9, 10, then 11, 12. Their product C
+        has 2 rows and 2 columns: 58, 64, then 139, 154. Row 1 of A and column 2
+        of B are highlighted, and so is the entry of C in row 1, column 2. The
+        line below the matrices shows how that entry is computed: 1 times 8,
+        plus 2 times 10, plus 3 times 12, equals 64.},
+      cell/.style={minimum width=0.95cm, minimum height=0.95cm, inner sep=0pt},
+      bracket/.style={draw=dInk, line width=1pt}]
+    % square brackets around a matrix: left edge, top edge, rows, columns
+    \newcommand{\brackets}[4]{%
+      \draw[bracket] (#1+0.18,#2) -- (#1,#2) -- (#1,#2-#3) -- (#1+0.18,#2-#3);
+      \draw[bracket] (#1+#4-0.18,#2) -- (#1+#4,#2) -- (#1+#4,#2-#3) -- (#1+#4-0.18,#2-#3);}
+    % highlights first, so the numbers sit on top
+    \fill[dBlue!14] (0,0) rectangle (3,-1);
+    \draw[draw=dBlue, line width=0.8pt] (0,0) rectangle (3,-1);
+    \fill[dOrange!14] (5.2,0.5) rectangle (6.2,-2.5);
+    \draw[draw=dOrange, line width=0.8pt, dashed] (5.2,0.5) rectangle (6.2,-2.5);
+    \fill[dPurple!14] (9.0,0) rectangle (10.0,-1);
+    \draw[draw=dPurple, line width=1.4pt] (9.0,0) rectangle (10.0,-1);
+    % matrix A, 2 by 3
+    \foreach \v [count=\i from 0] in {1,2,3} { \node[cell] at (\i+0.5,-0.5) {\v}; }
+    \foreach \v [count=\i from 0] in {4,5,6} { \node[cell] at (\i+0.5,-1.5) {\v}; }
+    \brackets{0}{0}{2}{3}
+    % matrix B, 3 by 2
+    \foreach \v [count=\i from 0] in {7,8}   { \node[cell] at (4.2+\i+0.5,0)  {\v}; }
+    \foreach \v [count=\i from 0] in {9,10}  { \node[cell] at (4.2+\i+0.5,-1) {\v}; }
+    \foreach \v [count=\i from 0] in {11,12} { \node[cell] at (4.2+\i+0.5,-2) {\v}; }
+    \brackets{4.2}{0.5}{3}{2}
+    % matrix C, 2 by 2
+    \foreach \v [count=\i from 0] in {58,64}   { \node[cell] at (8.0+\i+0.5,-0.5) {\v}; }
+    \foreach \v [count=\i from 0] in {139,154} { \node[cell] at (8.0+\i+0.5,-1.5) {\v}; }
+    \brackets{8.0}{0}{2}{2}
+    % operators and names
+    \node[font=\Large] at (3.6,-1) {\texttimes};
+    \node[font=\Large] at (7.1,-1) {=};
+    \node[heading] at (1.5,-3.1) {A};
+    \node[heading] at (5.2,-3.1) {B};
+    \node[heading] at (9.0,-3.1) {C};
+    % callouts
+    \node[small text, anchor=south] at (1.5,0.12) {row 1 of A};
+    \node[small text, anchor=south] at (5.7,0.62) {column 2 of B};
+    \node[small text, anchor=south, align=center] at (9.5,0.12) {row 1,\\column 2 of C};
+    % the arithmetic for the highlighted entry
+    \node[box, anchor=north] at (5.0,-3.75)
+      {1 \texttimes{} 8 \;+\; 2 \texttimes{} 10 \;+\; 3 \texttimes{} 12 \;=\; 64};
+  \end{tikzpicture}
+  \caption[An illustration of a calculation]{An illustration of a calculation: one
+    entry of a matrix product comes from one row and one column.}
+  \label{fig:matrix}
+\end{figure}

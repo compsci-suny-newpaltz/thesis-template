@@ -1,0 +1,43 @@
+% Example: box plots (the spread of a measurement in several groups).
+%
+% Each box is drawn from five numbers that your analysis program reports:
+% the whiskers, the quartiles and the median. Points beyond the whiskers
+% are given as coordinates. Say in the caption what the whiskers are, and
+% how many measurements each group holds.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Box plots of the time to finish a task in seconds for four groups of
+        20 participants. Group A: median 26, quartiles 20 and 33, whiskers 12
+        and 45, and two points beyond the whiskers at 52 and 58. Group B:
+        median 31, quartiles 25 and 38, whiskers 15 and 50. Group C: median
+        22, quartiles 18 and 27, whiskers 11 and 36, and one point beyond at
+        44. Group D: median 40, quartiles 32 and 47, whiskers 21 and 61. Group
+        C is fastest and group D is slowest, and the boxes of these two groups
+        do not overlap.}]
+    \begin{axis}[thesis chart,
+        boxplot/draw direction=y,
+        boxplot/box extend=0.45,
+        xmin=0.4, xmax=4.6, ymin=0, ymax=70,
+        xtick={1,2,3,4}, xticklabels={Group A, Group B, Group C, Group D},
+        ylabel={Time to finish the task (s)},
+        every boxplot/.style={draw=dInk, line width=0.8pt, fill=dBlue!18,
+                              mark=o, mark size=2pt, mark options={draw=dInk, fill=white}},
+        boxplot/every median/.style={draw=dInk, line width=1.8pt},
+      ]
+      \addplot[every boxplot, boxplot prepared={lower whisker=12, lower quartile=20,
+               median=26, upper quartile=33, upper whisker=45}] coordinates {(0,52) (0,58)};
+      \addplot[every boxplot, boxplot prepared={lower whisker=15, lower quartile=25,
+               median=31, upper quartile=38, upper whisker=50}] coordinates {};
+      \addplot[every boxplot, boxplot prepared={lower whisker=11, lower quartile=18,
+               median=22, upper quartile=27, upper whisker=36}] coordinates {(0,44)};
+      \addplot[every boxplot, boxplot prepared={lower whisker=21, lower quartile=32,
+               median=40, upper quartile=47, upper whisker=61}] coordinates {};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Box plots]{Box plots: the box spans the quartiles, the thick line is the
+    median, the whiskers reach the last measurement within 1.5 times the height
+    of the box, and circles are measurements beyond them. The numbers are sample
+    values, not measurements.}
+  \label{fig:boxplot}
+\end{figure}

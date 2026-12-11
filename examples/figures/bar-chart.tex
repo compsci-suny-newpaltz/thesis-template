@@ -1,0 +1,36 @@
+% Example: a bar chart (two methods at three input sizes).
+%
+% Charts are drawn with pgfplots from numbers typed here or read from a
+% file in data/ (see log-scale-chart.tex). The style "thesis chart" from
+% thesis-setup.tex gives every chart the same axes, grid and type sizes.
+%
+% Tell series apart by fill pattern as well as by colour: bars a is a
+% tint, bars b and bars c are hatched, bars d is solid. Say in the alt
+% text what the chart shows and give the numbers, or point to the table
+% that holds them. Say in the caption what the reader should take from it.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Bar chart of sample values for two methods at three input sizes.
+        Small input: method A 12, method B 18. Medium input: method A 20,
+        method B 29. Large input: method A 31, method B 44. Method B is higher
+        at every size, and the gap grows with the input size. Method A bars are
+        tinted; method B bars are hatched.}]
+    \begin{axis}[thesis chart,
+        ybar, bar width=16pt,
+        ymin=0, ymax=50,
+        symbolic x coords={Small, Medium, Large}, xtick=data,
+        enlarge x limits=0.25,
+        xlabel={Input size}, ylabel={Sample value (units)},
+        nodes near coords, nodes near coords style={font=\footnotesize, text=dInk},
+        legend style={at={(0.03,0.98)}, anchor=north west},
+      ]
+      \addplot[bars a] coordinates {(Small,12) (Medium,20) (Large,31)};
+      \addplot[bars b] coordinates {(Small,18) (Medium,29) (Large,44)};
+      \legend{Method A, Method B}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A bar chart]{A bar chart with the value printed on each bar. The numbers
+    are sample values, not measurements.}
+  \label{fig:bars}
+\end{figure}

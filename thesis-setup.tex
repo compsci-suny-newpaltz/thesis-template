@@ -1,0 +1,636 @@
+% =====================================================================
+%  thesis-setup.tex: the format of the thesis.
+%
+%  Loaded by thesis.tex. It holds the page layout, the fonts, the
+%  headings, the colours and the environments that the examples use. A
+%  normal thesis does not need to change this file: the choices are the
+%  lines "Thesis details" and "Choices" at the top of thesis.tex.
+%
+%  Everything here was built with tagging on, with LaTeX 2025-11-01
+%  (TeX Live 2025) and LaTeX 2026-11-01 (TeX Live 2026).
+% =====================================================================
+
+% --- Choices made in thesis.tex, with their defaults ---------------------
+\providecommand{\thesisfont}{times}
+\providecommand{\thesislogo}{yes}
+\providecommand{\thesisdedication}{no}
+\providecommand{\thesisnotes}{yes}
+\providecommand{\thesisfrontnumbers}{no}
+\providecommand{\thesisheadings}{department}
+\providecommand{\thesispdftitle}{\thesistitle}
+
+\ExplSyntaxOn
+% \IfThesisChoiceTF{\choice}{word}{yes code}{no code}
+\NewDocumentCommand{\IfThesisChoiceTF}{m m m m}
+  { \str_if_eq:eeTF {#1} {#2} {#3} {#4} }
+% \ThesisChoiceCase{\choice}{{word}{code}{word}{code}...}{code for any other word}
+\NewDocumentCommand{\ThesisChoiceCase}{m m m}
+  { \str_case_e:nnF {#1} {#2} {#3} }
+\ExplSyntaxOff
+\newif\ifshowlogo
+\newif\ifshowdedication
+\newif\ifshownotes
+\newif\ifnumberfrontpages
+\IfThesisChoiceTF{\thesislogo}{yes}{\showlogotrue}{\showlogofalse}
+\IfThesisChoiceTF{\thesisdedication}{yes}{\showdedicationtrue}{\showdedicationfalse}
+\IfThesisChoiceTF{\thesisnotes}{yes}{\shownotestrue}{\shownotesfalse}
+\IfThesisChoiceTF{\thesisfrontnumbers}{yes}{\numberfrontpagestrue}{\numberfrontpagesfalse}
+
+% --- Math and fonts --------------------------------------------------
+% The Library accepts Times New Roman, Calibri or Arial at 12 points. Each
+% is used when it is installed: Windows and macOS come with Times New
+% Roman and Arial, and Calibri comes with Microsoft Office. Where it is
+% not, a font that ships with TeX Live takes its place: TeX Gyre Termes
+% for Times New Roman, Carlito for Calibri, Arimo for Arial. Carlito and
+% Arimo have the letter widths of the fonts they stand in for. Build the
+% PDF that you hand in on a system that has the real font.
+% tools/check_thesis.py names the font in the PDF.
+%
+% unicode-math gives every symbol its meaning for a screen reader. It
+% replaces amssymb, amsfonts and bm: do not load those after it.
+\usepackage{amsmath,amsthm}
+\usepackage{unicode-math}
+\newcommand{\thesissansmath}{%
+  \IfFontExistsTF{Fira Math}{\setmathfont{Fira Math}}{}}
+\ThesisChoiceCase{\thesisfont}{
+  {times}{%
+    \IfFontExistsTF{Times New Roman}
+      {\setmainfont{Times New Roman}}
+      {\setmainfont{TeX Gyre Termes}}%
+    \setmathfont{TeX Gyre Termes Math}}
+  {arial}{%
+    \IfFontExistsTF{Arial}
+      {\setmainfont{Arial}}
+      {\IfFontExistsTF{Arimo}{\setmainfont{Arimo}}{\setmainfont{TeX Gyre Heros}}}%
+    \thesissansmath}
+  {calibri}{%
+    \IfFontExistsTF{Calibri}
+      {\setmainfont{Calibri}}
+      {\setmainfont{Carlito}}%
+    \thesissansmath}
+}{\PackageError{thesis-setup}{Unknown font choice '\thesisfont'}
+   {In thesis.tex, set \string\thesisfont\space to times, arial or calibri.}}
+
+% --- Page layout -----------------------------------------------------
+% Letter paper, one-inch margins on all sides, double spacing. The page
+% number stands in the bottom margin, centred. Footnotes, captions,
+% tables, pseudocode, listings and the bibliography are single-spaced.
+%
+% TeX measures the text area down to the baseline of its last line, and
+% the tails of letters such as g and p hang below that line, by 6 pt at
+% most (\maxdepth). The text area is therefore 6 pt shorter than the 9
+% inches between the margins, so that no ink at all enters the bottom
+% margin. A page of double-spaced text holds 27 lines either way.
+\usepackage[letterpaper, margin=1in, bottom=1.083in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\pagestyle{plain}
+% No single line of a paragraph alone at the top or the bottom of a page.
+\clubpenalty=10000
+\widowpenalty=10000
+\emergencystretch=2em
+% Let a figure share a page with text more often.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+% One blank line of the double-spaced text between a figure or table and
+% the text around it.
+\setlength{\intextsep}{22pt plus 4pt minus 4pt}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}
+
+% --- Figures, tables, diagrams, pseudocode ---------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}     % tables that run over a page
+\usepackage{xurl}          % URLs may break at any character
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds,
+  shapes.geometric, shapes.misc, decorations.pathreplacing, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics, fillbetween}
+\usepackage{algpseudocode}
+% \FloatBarrier keeps a float in its own section. Use the placeins package
+% when it is installed; otherwise define the same command here.
+\makeatletter
+\IfFileExists{placeins.sty}{\usepackage{placeins}}{%
+  \def\FloatBarrier{\par\begingroup \let\@elt\relax
+    \edef\@tempa{\@botlist\@deferlist\@dbldeferlist}%
+    \ifx\@tempa\@empty
+    \else
+      \ifx\@fltovf\relax
+        \if@firstcolumn \clearpage \else \null\newpage\FloatBarrier \fi
+      \else
+        \newpage \let\@fltovf\relax \FloatBarrier
+      \fi
+    \fi \endgroup
+    \suppressfloats[t]}}
+\makeatother
+
+% --- Theorem-like environments ---------------------------------------
+% All of them share one counter, so that Definition 4.1 is followed by
+% Theorem 4.2 and a statement is easy to find. They are declared here,
+% before hyperref and cleveref are loaded: declared after cleveref, a
+% shared-counter theorem stops the build in TeX Live 2025 when tagging is
+% on. Because of the shared counter, label a statement with its kind
+% named, \label[lemma]{lem:name}, so that \cref prints the right word.
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+% TeX Live 2025 and TeX Live 2026 set these environments differently when
+% tagging is on. TeX Live 2025 leaves the paragraph indent after the word
+% "Proof.", and it puts 3 pt more space above a statement that follows a
+% paragraph. The lines below take both out, so that the two releases break
+% the same lines and pages. They are skipped on TeX Live 2026, which has
+% its own code for these environments (the test is for a command that only
+% amsthm.sty defines). For the same reason, end the line that holds the
+% \label of a statement with a percent sign: on TeX Live 2025 the end of
+% that line is otherwise set as a space after the head.
+\makeatletter
+\@ifundefined{deferred@thm@head}{}{%
+  \AddToHook{env/theorem/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/proposition/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/lemma/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/corollary/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/definition/begin}{\partopsep=0pt plus 1pt\relax}%
+  \NewCommandCopy\thesis@proof\proof
+  \NewCommandCopy\thesis@endproof\endproof
+  \renewenvironment{proof}[1][\proofname]
+    {\thesis@proof[#1]\leavevmode
+     \setbox\z@\lastbox
+     \ifvoid\z@\else
+       \ifdim\wd\z@=\parindent \hskip-1\p@ \@plus 1\p@ \@minus 1\p@
+       \else \box\z@ \fi
+     \fi
+     \ignorespaces}
+    {\thesis@endproof}%
+}
+\makeatother
+
+% --- Contents, bibliography, links -----------------------------------
+\usepackage[nottoc]{tocbibind}        % lists and bibliography show in the contents
+\usepackage[numbers,sort&compress]{natbib}
+% Links work but are printed like the text around them, as in a printed
+% thesis. For blue links on screen, replace hidelinks by
+%   colorlinks = true, allcolors = linkblue
+\definecolor{linkblue}{RGB}{0,51,153} % contrast 10.9:1 against white
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle           = {\thesispdftitle},
+  pdfauthor          = {\thesisauthor},
+  pdfsubject         = {Master's thesis, State University of New York at New Paltz},
+  pdfdisplaydoctitle = true,
+  hidelinks,
+}
+\usepackage{bookmark}
+\usepackage{cleveref}                 % after amsmath and hyperref
+
+% The contents list shows chapters and sections only.
+\setcounter{tocdepth}{1}
+
+% --- Tables ------------------------------------------------------------
+% Row 1 of every table is its header row. Change it just before a table
+% that differs, for example \tagpdfsetup{table/header-rows={1,2}}, and
+% set it back to {1} after that table.
+\tagpdfsetup{table/header-rows={1}}
+% Ragged-right paragraph column of a given width: L{4cm}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% A little air between rows, so that cells of several lines do not run
+% into the next row; captions of long tables as wide as the text; and
+% space between a caption and the table under it.
+\AddToHook{env/tabular/begin}{\renewcommand{\arraystretch}{1.3}}
+\AddToHook{env/longtable/begin}{\renewcommand{\arraystretch}{1.3}}
+\AddToHook{begindocument}{\setlength{\LTcapwidth}{\linewidth}}
+\AddToHook{env/table/begin}{\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{8pt}}
+% Single-spaced, small block for long tables outside floats.
+\newenvironment{tightblock}{\par\begingroup\setstretch{1}\small}{\par\endgroup}
+
+% --- Diagram palette ---------------------------------------------------
+% Every colour is at least 4.5:1 against white, so it is safe for lines
+% and for text. Fills are 12 percent tints behind near-black text. The
+% colours are close in brightness, so never let colour alone carry a
+% difference: pair it with a line style, a pattern, a shape or a label.
+\definecolor{dInk}{RGB}{26,32,44}
+\definecolor{dBlue}{RGB}{0,90,181}
+\definecolor{dOrange}{RGB}{176,72,0}
+\definecolor{dGreen}{RGB}{0,112,84}
+\definecolor{dPurple}{RGB}{110,60,160}
+\definecolor{dGray}{RGB}{92,96,102}
+
+% --- Shared TikZ styles --------------------------------------------------
+\tikzset{
+  diagram/.style = {font=\small, text=dInk, line cap=round, line join=round,
+                    >={Stealth[length=2.4mm, width=1.9mm]}},
+  box/.style     = {draw=dInk, line width=0.8pt, rounded corners=3pt, fill=white,
+                    align=center, inner xsep=8pt, inner ysep=6pt, minimum height=9mm},
+  tint/.style    = {box, draw=#1, fill=#1!12},
+  frame/.style   = {draw=dGray, line width=0.6pt, rounded corners=6pt, inner sep=9pt},
+  flow/.style    = {->, draw=dInk, line width=0.9pt},
+  reply/.style   = {flow, dashed},
+  small text/.style = {font=\footnotesize, text=dInk, inner sep=2pt},
+  heading/.style = {font=\small, text=dInk},
+}
+
+% --- Shared look of the charts -------------------------------------------
+% \begin{axis}[thesis chart, ...]. A chart sets what differs after it.
+\pgfplotsset{thesis chart/.style={
+    width=0.84\linewidth, height=6.0cm,
+    axis lines*=left, axis line style={draw=dInk, line width=0.7pt},
+    ymajorgrids, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt},
+  }}
+% Line and mark styles of the series, in the order in which to use them.
+% Each differs from the others in colour, in dash pattern and in mark.
+\pgfplotsset{
+  series a/.style={draw=dBlue, line width=1.1pt, mark=*, mark size=2pt,
+                   mark options={solid, fill=dBlue, draw=dBlue}},
+  series b/.style={draw=dOrange, line width=1.1pt, dashed, mark=square*, mark size=1.9pt,
+                   mark options={solid, fill=dOrange, draw=dOrange}},
+  series c/.style={draw=dGreen, line width=1.1pt, dotted, mark=triangle*, mark size=2.4pt,
+                   mark options={solid, fill=dGreen, draw=dGreen}},
+  series d/.style={draw=dPurple, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.4pt,
+                   mark options={solid, fill=dPurple, draw=dPurple}},
+  % Fill styles of bars, in the order in which to use them: a tint, then
+  % two hatch patterns, then solid.
+  bars a/.style={draw=dBlue, fill=dBlue!25, line width=0.8pt},
+  bars b/.style={draw=dOrange, line width=0.8pt, pattern=north east lines, pattern color=dOrange},
+  bars c/.style={draw=dGreen, line width=0.8pt, pattern=crosshatch dots, pattern color=dGreen},
+  bars d/.style={draw=dPurple, fill=dPurple, line width=0.8pt},
+  % A legend entry of a bar chart is a small box in the style of its bars,
+  % in upright, horizontal and stacked bar charts alike.
+  bar legend/.style={legend image code/.code={
+      \draw[##1, line width=0.8pt] (0cm,-0.12cm) rectangle (0.42cm,0.16cm);}},
+  ybar legend/.style={bar legend},
+  xbar legend/.style={bar legend},
+}
+
+% --- Alt text for math -------------------------------------------------------
+% math/alt/use = true (in \DocumentMetadata) gives every formula alt text
+% automatically: its LaTeX source. \mathalt{words}{formula} replaces that
+% with words you write, for this one formula. Plain words only, no macros.
+% It sets a variable inside the LaTeX tagging code; if a later LaTeX renames
+% that variable, formulas simply fall back to the automatic alt text.
+\ExplSyntaxOn
+\tl_if_exist:NF \l__math_content_template_tl { \tl_new:N \l__math_content_template_tl }
+\NewDocumentCommand{\mathalt}{m +m}
+  {
+    \group_begin:
+    \tl_set:Nn \l__math_content_template_tl { \exp_not:n {#1} }
+    #2
+    \group_end:
+  }
+\ExplSyntaxOff
+\newcommand{\var}[1]{\mathit{#1}}   % a multi-letter variable name in math
+
+% Identifiers, commands and short file names. Underscores need no
+% escape: \code{read_block}. Use \nolinkurl{...} for long paths, and
+% \verb|...| in the running text for code that holds a backslash, a
+% percent sign or unbalanced braces.
+\NewDocumentCommand{\code}{m}{\texttt{\detokenize{#1}}}
+
+% --- Pseudocode ------------------------------------------------------------
+% \begin{pseudocode}{title}{label} ... \end{pseudocode}
+% A numbered, titled, single-spaced block that does not float and stays on
+% one page: when it does not fit under what is already on the page, it
+% starts the next page. Only a block taller than a whole page is split
+% between two of its lines. Each line becomes a list item in the tag tree,
+% so a screen reader can step through it. Use it between paragraphs, not
+% inside a list or a table.
+\newcounter{algorithm}[chapter]
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+\makeatletter
+\newbox\thesis@block
+\newdimen\thesis@blockheight
+\newdimen\thesis@room
+\newenvironment{pseudocode}[2]{%
+  \par
+  % set the whole block in a box first, so that its height is known
+  \setbox\thesis@block=\vbox\bgroup
+    \hsize=\linewidth \parindent=\z@ \parskip=\z@skip
+    \setstretch{1}%
+    \hrule height 0.9pt \nobreak\vskip 5pt
+    \noindent\refstepcounter{algorithm}\label{#2}%
+    \textbf{Algorithm \thealgorithm.} #1\par
+    \nobreak\vskip 5pt \hrule height 0.4pt \nobreak\vskip 4pt
+    \begin{algorithmic}[1]}%
+  {\end{algorithmic}\par
+    \nobreak\vskip 4pt \hrule height 0.9pt
+  \egroup
+  \thesis@placeblock}
+% Put the block on the page. \thesis@room is what is left of the page:
+% all of it (under the figures at its top) while the page is empty.
+\newcommand{\thesis@measureroom}{%
+  \ifdim\pagegoal=\maxdimen
+    \thesis@room=\vsize
+  \else
+    \thesis@room=\dimexpr\pagegoal-\pagetotal-\baselineskip\relax
+  \fi}
+\newcommand{\thesis@placeblock}{%
+  \thesis@blockheight=\dimexpr\ht\thesis@block+\dp\thesis@block\relax
+  \ifdim\thesis@blockheight>\dimexpr\textheight-\baselineskip\relax
+    % taller than a page: it has to break between two lines
+    \addvspace{\baselineskip}\unvbox\thesis@block
+  \else
+    \thesis@measureroom
+    \ifdim\thesis@blockheight>\thesis@room \newpage \fi
+    % a page that starts with figures can be too short as well:
+    % leave it to the figures, three times at most
+    \thesis@skipshortpage\thesis@skipshortpage\thesis@skipshortpage
+    \addvspace{\baselineskip}\nointerlineskip
+    \box\thesis@block
+    \nointerlineskip
+  \fi
+  \par\addvspace{\baselineskip}}
+\newcommand{\thesis@skipshortpage}{%
+  \thesis@measureroom
+  \ifdim\thesis@blockheight>\thesis@room \null\newpage \fi}
+% Line numbers start at 1 in every block; this keeps their link targets
+% apart, so that the PDF holds no two targets of the same name.
+\newcounter{pseudocodeblock}
+\AddToHook{env/algorithmic/begin}{\stepcounter{pseudocodeblock}}
+\def\theHALG@line{\arabic{pseudocodeblock}.\arabic{ALG@line}}
+\makeatother
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textit{// #1}}
+
+% --- Code listings -----------------------------------------------------------
+% \begin{listing}{title}{label}
+% \begin{verbatim}
+%   ...
+% \end{verbatim}
+% \end{listing}
+% A numbered, titled, single-spaced block around a verbatim environment.
+% Code is text, never a screenshot. A listing may run over a page; its
+% title stays with its first lines.
+\newcounter{listing}[chapter]
+\renewcommand{\thelisting}{\thechapter.\arabic{listing}}
+\makeatletter
+\newenvironment{listing}[2]{%
+  \par\addvspace{\baselineskip}%
+  \begingroup
+  \setstretch{1}%
+  \@beginparpenalty=\@M
+  \hrule height 0.9pt \nobreak\vskip 5pt
+  \noindent\refstepcounter{listing}\label{#2}%
+  \textbf{Listing \thelisting.} #1\par
+  \nobreak\vskip 5pt \hrule height 0.4pt \nobreak
+  \small}%
+  {\par\nobreak\vskip 2pt \hrule height 0.9pt
+   \endgroup\par\addvspace{\baselineskip}}
+\makeatother
+
+% --- Front matter and run-in labels --------------------------------------------
+% Unnumbered front-matter chapter that still shows in the contents and
+% in the PDF bookmarks.
+\newcommand{\frontchapter}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}}
+
+% One member on the committee approval page (used by \thesiscommittee).
+\newcommand{\committeemember}[3]{%
+  #1, #2\par
+  #3, SUNY New Paltz\par
+  \vspace{2.5\baselineskip}}
+
+% Run-in labels. \paragraph under a \section would be a level-5 heading
+% directly below a level-2 one, which skips heading levels in the tagged
+% PDF, so a label is set as italic text at the start of the paragraph
+% instead of as a heading.
+\RenewDocumentCommand{\paragraph}{s o m}{%
+  \par\noindent\textit{#3}\hspace{0.6em}\ignorespaces}
+
+% --- Headings in the form of the department's theses ----------------------
+% A chapter opens with CHAPTER and its number on one centred line and the
+% title centred under it, in bold at a size close to that of the text.
+% Section headings are bold and flush left. The names of the unnumbered
+% parts (contents, lists, bibliography) are set in capitals.
+%
+% Three LaTeX releases set headings in three ways when tagging is on, and
+% all three are served here. None of the settings touches the tags.
+%   1. LaTeX 2025-06-01 and 2025-11-01 (TeX Live 2025): the macros of the
+%      report class. The heading templates do not exist yet.
+%   2. LaTeX 2026-06-01 (TeX Live 2026 until November 2026): templates of
+%      latex-lab-testphase-sec-template 0.9g (2026-05-25). The fixed word
+%      of a heading is the key prefix, and the display format of a chapter
+%      sets the gap between the number line and the title with the key
+%      number-title-sep.
+%   3. LaTeX 2026-11-01 (TeX Live 2026 from November 2026): the same file
+%      at 0.9y (2026-10-27). The fixed word is the key text (prefix stays
+%      as an alias until November 2027), the gap is part of the key
+%      separator-b, and after-penalty-vspace now includes \topskip, so
+%      24pt of release 2 are 36pt here at 12pt type.
+% The key names were read from latex-lab-sec-template.dtx at the tags
+% release-2026-06-01 and release-2026-11-01 of github.com/latex3/latex2e.
+% The heading templates are in their test phase, so a later release may
+% rename keys again: the build then stops at this place with "Unknown
+% template key". Until the keys of the new release are entered in a
+% fourth branch, \thesisheadings set to plain in thesis.tex skips this
+% block and leaves the headings of the report class.
+\renewcommand{\contentsname}{CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{BIBLIOGRAPHY}
+\newif\ifdepartmentheadings
+\IfThesisChoiceTF{\thesisheadings}{plain}{\departmentheadingsfalse}{\departmentheadingstrue}
+\makeatletter
+\ifdepartmentheadings
+\IfInstanceExistsTF{heading}{chapter}
+  {%
+    \IfPackageAtLeastTF{latex-lab-testphase-sec-template}{2026-10-05}
+      {% release 3
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 36pt,
+          after-vspace         = 30pt,
+          text                 = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          separator-b = \par \nobreak \vspace{2pt},
+        }
+        \EditInstance{heading}{part}{
+          text          = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
+      {% release 2
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 24pt,
+          after-vspace         = 30pt,
+          prefix               = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          number-title-sep = 2pt,
+        }
+        \EditInstance{heading}{part}{
+          prefix        = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
+    \EditInstance{heading}{section}{heading-decls = \normalfont \large \bfseries}
+    \EditInstance{heading}{subsection}{heading-decls = \normalfont \normalsize \bfseries}
+    \EditInstance{heading}{subsubsection}{heading-decls = \normalfont \normalsize \itshape}
+  }
+  {%
+    \def\@makechapterhead#1{%
+      \vspace*{24\p@}%
+      {\parindent \z@ \centering \normalfont
+        \ifnum \c@secnumdepth >\m@ne
+          \large\bfseries \MakeUppercase{\@chapapp}\space \thechapter
+          \par\nobreak
+          \vskip 2\p@
+        \fi
+        \interlinepenalty\@M
+        \large \bfseries #1\par\nobreak
+        \vskip 30\p@
+      }}
+    \def\@makeschapterhead#1{%
+      \vspace*{24\p@}%
+      {\parindent \z@ \centering \normalfont
+        \interlinepenalty\@M
+        \large \bfseries #1\par\nobreak
+        \vskip 30\p@
+      }}
+    \def\@part[#1]#2{%
+      \ifnum \c@secnumdepth >-2\relax
+        \refstepcounter{part}%
+        \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+      \else
+        \addcontentsline{toc}{part}{#1}%
+      \fi
+      \markboth{}{}%
+      {\centering
+       \interlinepenalty \@M
+       \normalfont
+       \ifnum \c@secnumdepth >-2\relax
+         \Large\bfseries \MakeUppercase{\partname}\nobreakspace\thepart
+         \par
+         \vskip 30\p@
+       \fi
+       \Large \bfseries #2\par}%
+      \@endpart}
+    \renewcommand\section{\@startsection{section}{1}{\z@}%
+      {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}%
+      {\normalfont\large\bfseries}}
+    \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+      {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+      {\normalfont\normalsize\bfseries}}
+    \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+      {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+      {\normalfont\normalsize\itshape}}
+  }
+\fi
+\makeatother
+
+% --- Star notes: things to fix, fill in or remove ------------------------
+% Every note printed in the PDF starts with a star (*), and nothing else in
+% the document uses that character, so a search for * finds everything that
+% still has to be fixed, filled in or removed. Three commands print notes:
+%   \fixnote{text}                 * text
+%   \waiting{results of run 3}     * Waiting for results of run 3.
+%   \pendingfigure{...}            a placeholder figure whose box starts with
+%                                  "* Waiting for ..." and lists the steps
+% \blank prints a blank for a value that is not known yet; follow the
+% sentence with \waiting{...}. Every note is also written to thesis.aux, and
+%   python3 tools/notes.py thesis.aux
+% lists them with their page numbers. To remove a note, delete its command.
+% \thesisnotes set to no in thesis.tex hides the notes in the text, which is
+% only for checking the page count: the blanks and the placeholder figures
+% stay.
+\newcommand{\blank}{\mbox{\_\_\_\_\_}}
+\makeatletter
+\newcommand{\thesisnote}[2]{}   % read back from the .aux file; prints nothing
+\NewDocumentCommand{\thesislognote}{+m}{%
+  \protected@write\@auxout{}{\string\thesisnote{\thepage}{\detokenize{#1}}}}
+\makeatother
+\NewDocumentCommand{\fixnote}{+m}{%
+  \ifshownotes
+    \thesislognote{#1}%
+    \textbf{*}\,\textit{#1}%
+  \fi}
+\NewDocumentCommand{\waiting}{m}{\fixnote{Waiting for #1.}}
+
+% --- Placeholder for a figure that waits for a result --------------------
+% \pendingfigure{label}{caption}{what it waits for}{step one ;; step two ;; ...}
+% Draws a dashed box that starts with "* Waiting for <what it waits for>."
+% and lists the steps that produce the real figure. The same words become
+% the alt text. The third argument completes the sentence "Waiting for ...",
+% for example: the results of experiment 3. The last two arguments are read
+% verbatim: plain text only, underscores allowed, steps separated by two
+% semicolons. Use it at the top level of a chapter, never inside another
+% command.
+\newcommand{\thesispendingbox}[3]{%
+  \begin{tikzpicture}[diagram, alt={#1}]
+    \node[draw=dInk, dashed, line width=0.8pt, fill=white,
+          text width=0.88\linewidth, align=left, inner sep=9pt, font=\small]
+      {\parfillskip=0pt plus 1fil\relax
+       \textbf{*\,Waiting for #2.}\par\smallskip
+       To produce this figure:\par #3};
+  \end{tikzpicture}}
+\ExplSyntaxOn
+\seq_new:N \l__thesis_steps_seq
+\tl_new:N \l__thesis_alt_tl
+\tl_new:N \l__thesis_raw_tl
+\tl_new:N \l__thesis_disp_tl
+\int_new:N \l__thesis_step_int
+\cs_new_protected:Npn \__thesis_box:nnn #1#2#3 { \thesispendingbox {#1} {#2} {#3} }
+\cs_generate_variant:Nn \__thesis_box:nnn { VnV }
+\NewDocumentCommand{\pendingfigure}{m m +v +v}
+  {
+    % the steps arrive verbatim: drop the spaces around each separator
+    \tl_set:Nn \l__thesis_raw_tl {#4}
+    \regex_replace_all:nnN { \s* \;\; \s* } { ;; } \l__thesis_raw_tl
+    \regex_replace_all:nnN { \A \s+ | \s+ \Z } { } \l__thesis_raw_tl
+    \seq_set_split:NnV \l__thesis_steps_seq { ;; } \l__thesis_raw_tl
+    \tl_set:Nn \l__thesis_alt_tl { Placeholder~for~a~figure.~Waiting~for~#3.~To~produce~it:~ }
+    \tl_clear:N \l__thesis_disp_tl
+    \int_zero:N \l__thesis_step_int
+    \seq_map_inline:Nn \l__thesis_steps_seq
+      {
+        \int_incr:N \l__thesis_step_int
+        \tl_put_right:Ne \l__thesis_alt_tl { Step~\int_use:N \l__thesis_step_int :~ \exp_not:n {##1} .~ }
+        \tl_put_right:Ne \l__thesis_disp_tl { \int_use:N \l__thesis_step_int .~ \exp_not:n {##1} \exp_not:N \par }
+      }
+    % two hyphens in a command-line option must not join into a dash
+    \tl_replace_all:Nnn \l__thesis_disp_tl { -- } { - \kern 0pt - }
+    \begin{figure}[htbp]
+      \centering
+      \thesislognote{Waiting~for~#3.~(placeholder~figure:~#2)}
+      \__thesis_box:VnV \l__thesis_alt_tl {#3} \l__thesis_disp_tl
+      \caption[#2]{#2.}
+      \label{#1}
+    \end{figure}
+  }
+\ExplSyntaxOff
+
+% --- Reference names, written out and capitalised ---------------------------
+\crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\crefname{chapter}{Chapter}{Chapters}
+\crefname{section}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
+\crefname{equation}{Equation}{Equations}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{listing}{Listing}{Listings}
+\crefname{part}{Part}{Parts}
+% After \appendix a reference to a chapter reads "Appendix A".
+\makeatletter
+\AddToHook{cmd/appendix/after}{\@namedef{cref@chapter@alias}{appendix}}
+\makeatother

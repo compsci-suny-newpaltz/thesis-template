@@ -1,0 +1,47 @@
+% Example: equations.
+%
+% Every formula gets alt text automatically: its LaTeX source.
+% \mathalt{words}{formula} replaces that with words you write, which is
+% what a listener wants for the equations that matter. Use plain words, no
+% macros, and describe the whole formula.
+%
+% Number an equation with the equation environment and refer to it with
+% \cref. Define every symbol in the sentence after the equation, the first
+% time it appears, and add it to the list of symbols in the front matter.
+% Punctuate an equation as part of its sentence.
+The speed-up of a new method over a baseline is the ratio of their running
+times,
+\mathalt{S equals t base divided by t new}{%
+\begin{equation}
+  S = \frac{t_{\text{base}}}{t_{\text{new}}},
+  \label{eq:speedup}
+\end{equation}}
+where $t_{\text{base}}$ is the running time of the baseline in seconds and
+$t_{\text{new}}$ is that of the new method on the same input. A value of $S$
+above 1 means that the new method is faster.
+
+Several lines can share one description and still carry their own numbers,
+as the mean in \cref{eq:mean} and the standard deviation in \cref{eq:sd} of
+$m$ measurements $x_1, \dots, x_m$:
+\mathalt{Two equations. First: x bar equals 1 over m times the sum, for i from
+  1 to m, of x i. Second: s equals the square root of 1 over m minus 1 times
+  the sum, for i from 1 to m, of the square of x i minus x bar.}{%
+\begin{align}
+  \bar{x} &= \frac{1}{m} \sum_{i=1}^{m} x_i, \label{eq:mean} \\
+  s &= \sqrt{\frac{1}{m-1} \sum_{i=1}^{m} \left(x_i - \bar{x}\right)^2}. \label{eq:sd}
+\end{align}}
+
+A rule with cases is written with the cases environment. An item $x$ goes to
+the queue
+\mathalt{q of x equals fast if the size of x is at most t, and bulk
+  otherwise}{%
+\begin{equation}
+  q(x) =
+  \begin{cases}
+    \text{fast} & \text{if } \operatorname{size}(x) \le t, \\
+    \text{bulk} & \text{otherwise,}
+  \end{cases}
+  \label{eq:route}
+\end{equation}}
+where $t$ is the threshold in bytes. A formula left alone in the text, such
+as $\bigO{n \log n}$, still gets alt text: its LaTeX source.

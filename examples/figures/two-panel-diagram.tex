@@ -1,0 +1,57 @@
+% Example: two panels in one figure, labelled (a) and (b).
+%
+% Draw side-by-side panels in one picture, with one caption and one alt
+% text. The subcaption package builds, but its sub-captions are tagged as
+% plain paragraphs and not as captions, so a screen reader loses them.
+% Refer to a panel in the text as "panel (a) of \cref{fig:queues}".
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Two panels compare two ways to queue items for one link. Panel a,
+        one shared queue: a large item is at the head of the queue and three
+        small items wait behind it. Panel b, one queue per size: the three
+        small items sit in their own queue and the large item sits in a second
+        queue, so the small items leave without waiting. Small items are
+        plain squares; the large item is a wide hatched rectangle.},
+      panel/.style={draw=dGray, fill=dGray!6, line width=0.6pt, rounded corners=6pt},
+      queue/.style={draw=dInk, fill=white, line width=0.8pt, rounded corners=3pt},
+      small item/.style={draw=dBlue, fill=dBlue!12, line width=0.8pt},
+      large item/.style={draw=dOrange, fill=white, line width=0.8pt,
+                         postaction={pattern=north east lines, pattern color=dOrange}},
+      link/.style={tint=dGreen, minimum width=13mm, minimum height=13mm, inner sep=2pt}]
+    % ---- panel (a) ----
+    \draw[panel] (-0.4,-2.0) rectangle (6.95,2.3);
+    \node[heading, anchor=west] at (-0.1,1.85) {(a) One shared queue};
+    \draw[queue] (0,-0.35) rectangle (4.7,0.65);
+    \foreach \x in {0.35,1.05,1.75} {
+      \draw[small item] (\x,-0.13) rectangle ++(0.56,0.56);
+    }
+    \draw[large item] (2.5,-0.13) rectangle (4.45,0.43);
+    \node[link] (linkA) at (6.0,0.15) {Link};
+    \draw[flow] (4.7,0.15) -- (linkA.west);
+    \node[small text, anchor=west] at (-0.1,-1.55) {Small items wait behind the large one.};
+    % ---- panel (b) ----
+    \begin{scope}[xshift=7.85cm]
+      \draw[panel] (-0.4,-2.0) rectangle (6.95,2.3);
+      \node[heading, anchor=west] at (-0.1,1.85) {(b) One queue per size};
+      \draw[queue] (0,0.35) rectangle (4.7,1.35);
+      \foreach \x in {2.49,3.19,3.89} {
+        \draw[small item] (\x,0.57) rectangle ++(0.56,0.56);
+      }
+      \draw[queue] (0,-1.05) rectangle (4.7,-0.05);
+      \draw[large item] (2.5,-0.83) rectangle (4.45,-0.27);
+      \node[link] (linkB) at (6.0,0.15) {Link};
+      \draw[flow] (4.7,0.85)  -- (linkB.north west);
+      \draw[flow] (4.7,-0.55) -- (linkB.south west);
+      \node[small text, anchor=west] at (-0.1,-1.55) {Small items leave without waiting.};
+    \end{scope}
+    % ---- legend ----
+    \draw[small item] (4.3,-2.85) rectangle ++(0.42,0.42);
+    \node[small text, anchor=west] at (4.85,-2.64) {Small item};
+    \draw[large item] (7.6,-2.85) rectangle ++(1.1,0.42);
+    \node[small text, anchor=west] at (8.85,-2.64) {Large item};
+  \end{tikzpicture}
+  \caption[Two panels in one figure]{Two panels in one picture, labelled (a) and (b),
+    under one caption and one alt text.}
+  \label{fig:queues}
+\end{figure}

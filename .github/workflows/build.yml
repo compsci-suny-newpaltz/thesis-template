@@ -1,0 +1,130 @@
+# Builds the thesis on every push and checks the PDF.
+#
+#   1. LuaLaTeX builds thesis.pdf with the current TeX Live.
+#   2. tools/check_thesis.py checks the PDF against the Library's
+#      requirements for master's theses (margins, typeface, spacing, page
+#      numbers, title and approval pages, accessibility tags).
+#   3. veraPDF validates the accessibility tags against PDF/UA-2.
+#
+# The PDF, the log and the reports are kept with each run: open the run
+# under the Actions tab and download "thesis" at the bottom of its page.
+# The reports are also printed on the summary page of the run.
+name: Build and check the thesis
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thesis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build thesis.pdf with LuaLaTeX (current TeX Live)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work texlive/texlive:latest \
+            latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis.tex
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checker needs
+        run: python3 -m pip install --quiet -r tools/requirements.txt
+
+      # While you write, placeholders and star notes are reported as notes.
+      # Add --final to the command below when the thesis is ready to hand
+      # in: then they fail the run.
+      - name: Check the PDF against the Library's requirements
+        run: |
+          set -o pipefail
+          python3 tools/check_thesis.py thesis.pdf | tee check-report.txt
+
+      # veraPDF 1.28.2 is the release this template was tested with.
+      - name: Validate the accessibility tags with veraPDF (PDF/UA-2)
+        if: ${{ always() && hashFiles('thesis.pdf') != '' }}
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD:/data" verapdf/cli:v1.28.2 \
+            --flavour ua2 --format text --verbose thesis.pdf | tee verapdf-report.txt
+          grep -q '^PASS ' verapdf-report.txt
+
+      - name: List the notes that are still open
+        if: ${{ always() && hashFiles('thesis.aux') != '' }}
+        run: python3 tools/notes.py thesis.aux | tee NOTES.md
+
+      - name: Write the summary of the run
+        if: always()
+        run: |
+          {
+            echo '### Check against the Library requirements'
+            echo '```'
+            cat check-report.txt 2>/dev/null || echo 'The check did not run: see the build step.'
+            echo '```'
+            echo '### veraPDF, PDF/UA-2'
+            echo '```'
+            cat verapdf-report.txt 2>/dev/null || echo 'veraPDF did not run.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: thesis
+          path: |
+            thesis.pdf
+            thesis.log
+            check-report.txt
+            verapdf-report.txt
+            NOTES.md
+          if-no-files-found: warn
+
+  # The same build with the LaTeX of TeX Live 2025, the oldest release the
+  # template supports. In the template's own repository this runs on every
+  # push. In a thesis made from the template it runs only when you start
+  # the workflow by hand (Actions, Build and check the thesis, Run workflow).
+  texlive-2025:
+    name: Build with TeX Live 2025
+    if: github.repository == 'compsci-suny-newpaltz/thesis-template' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build thesis.pdf with LuaLaTeX (TeX Live 2025)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work texlive/texlive:TL2025-historic \
+            latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis.tex
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checker needs
+        run: python3 -m pip install --quiet -r tools/requirements.txt
+
+      - name: Check the PDF against the Library's requirements
+        run: |
+          set -o pipefail
+          python3 tools/check_thesis.py thesis.pdf | tee check-report.txt
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: thesis-texlive-2025
+          path: |
+            thesis.pdf
+            thesis.log
+            check-report.txt
+          if-no-files-found: warn

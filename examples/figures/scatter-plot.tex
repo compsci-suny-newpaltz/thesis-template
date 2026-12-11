@@ -1,0 +1,33 @@
+% Example: a scatter plot with a fitted line.
+%
+% The points are read from data/example-scatter.csv. The fitted line is
+% typed here with the numbers that the analysis reports, and the text
+% quotes the same numbers (tools/make_example_data.py prints them for the
+% sample data). State the number of points and how well the line fits.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Scatter plot of processing time in seconds against input size in
+        megabytes, with 24 points between 4 and 47 megabytes. The time grows
+        with the size along a straight line: from about 10 seconds at 4
+        megabytes to about 105 seconds at 47 megabytes. A dashed line shows
+        the least-squares fit, time equals 2.22 times size plus 0.70, with R
+        squared equal to 0.95. The points are in the file
+        data/example-scatter.csv.}]
+    \begin{axis}[thesis chart,
+        xmin=0, xmax=52, ymin=0, ymax=125,
+        xlabel={Input size (MB)}, ylabel={Processing time (s)},
+        legend style={at={(0.03,0.97)}, anchor=north west},
+      ]
+      \addplot[only marks, mark=*, mark size=1.9pt, mark options={fill=dBlue, draw=dBlue}]
+        table[col sep=comma, x=size_mb, y=time_s] {data/example-scatter.csv};
+      \addplot[draw=dOrange, line width=1.1pt, dashed, domain=2:50, samples=2] {2.22*x + 0.70};
+      \legend{One run, Least-squares line}
+      \node[small text, anchor=south east] at (axis cs:51,6) {time = 2.22 \texttimes{} size + 0.70,\quad R\textsuperscript{2} = 0.95};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A scatter plot with a fitted line]{A scatter plot of 24 runs with the
+    least-squares line through them. The numbers are sample values, not
+    measurements.}
+  \label{fig:scatter}
+\end{figure}

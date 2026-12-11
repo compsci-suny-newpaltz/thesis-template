@@ -1,0 +1,14 @@
+% Example: pseudocode for the procedure that the flowchart shows
+% (examples/figures/flowchart.tex). A picture and pseudocode of the same
+% procedure serve different readers, and each can be checked against the
+% other.
+\begin{pseudocode}{Route each item to a queue by its size}{alg:route}
+  \Require a list of items and a threshold \textit{t}
+  \ForAll{items \textit{x} in the list}
+    \If{\mathalt{the size of x is greater than t}{$\operatorname{size}(x) > t$}}
+      \State put \textit{x} on the bulk queue
+    \Else
+      \State put \textit{x} on the fast queue
+    \EndIf
+  \EndFor
+\end{pseudocode}

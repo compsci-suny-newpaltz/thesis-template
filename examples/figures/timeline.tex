@@ -1,0 +1,36 @@
+% Example: a timeline (milestones as callouts, phases as labelled bars).
+%
+% Useful in a background chapter for the history of a field, and in a
+% method chapter for the schedule of a study. The alt text gives every
+% milestone with its date.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.12cm,
+      alt={Timeline of a twelve-month project with five milestones. Month 1:
+        proposal approved. Month 4: prototype runs. Month 7: experiments done.
+        Month 10: full draft. Month 12: defense. Three phases lie along the
+        line: build from month 1 to month 4, measure from month 4 to month 7,
+        and write from month 7 to month 12.},
+      milestone/.style={box, inner xsep=6pt, inner ysep=4pt, minimum height=13.5mm,
+                        minimum width=23mm, font=\footnotesize}]
+    % phases along the line
+    \foreach \from/\to/\name/\colour in {1/4/Build/dBlue, 4/7/Measure/dGreen, 7/12/Write/dPurple} {
+      \draw[draw=\colour, fill=\colour!12, line width=0.8pt] (\from,-0.26) rectangle (\to,0.26);
+      \node[small text] at ({(\from+\to)/2},0) {\name};
+    }
+    % milestones above the line
+    \foreach \month/\what in {1/Proposal\\approved, 7/Experiments\\done, 12/Defense} {
+      \draw[draw=dInk, line width=0.7pt] (\month,0.26) -- (\month,1.05);
+      \fill[dInk] (\month,0.26) circle (1.8pt);
+      \node[milestone, anchor=south] at (\month,1.05) {\textbf{Month \month}\\\what};
+    }
+    % milestones below the line
+    \foreach \month/\what in {4/Prototype\\runs, 10/Full\\draft} {
+      \draw[draw=dInk, line width=0.7pt] (\month,-0.26) -- (\month,-1.05);
+      \fill[dInk] (\month,-0.26) circle (1.8pt);
+      \node[milestone, anchor=north] at (\month,-1.05) {\textbf{Month \month}\\\what};
+    }
+  \end{tikzpicture}
+  \caption[A timeline]{A timeline: milestones as callouts, phases as labelled bars.}
+  \label{fig:timeline}
+\end{figure}

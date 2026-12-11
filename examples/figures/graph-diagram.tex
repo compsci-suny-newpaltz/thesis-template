@@ -1,0 +1,41 @@
+% Example: a graph (nodes, weighted edges, and one path marked).
+%
+% The same picture serves for a network topology, a dependency graph or a
+% road map. The alt text lists every edge with its weight, because a
+% reader who cannot see the picture has no other way to learn them.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Undirected graph with six nodes, A to F, and nine weighted edges:
+        A to B 4, A to C 2, B to C 1, B to D 5, C to E 10, C to D 8, D to E 2,
+        D to F 6, E to F 3. The shortest path from A to F is marked with thick
+        lines: A, C, B, D, E, F, with a total weight of 13.},
+      vertex/.style={circle, draw=dInk, line width=0.8pt, fill=dBlue!12, minimum size=9mm,
+                     inner sep=0pt},
+      edge/.style={draw=dGray, line width=0.8pt},
+      shortest/.style={draw=dOrange, line width=2.2pt},
+      weight/.style={small text, fill=white, inner sep=1.5pt}]
+    \node[vertex] (A) at (0,0)      {A};
+    \node[vertex] (B) at (3.0,1.7)  {B};
+    \node[vertex] (C) at (3.0,-1.7) {C};
+    \node[vertex] (D) at (6.6,1.7)  {D};
+    \node[vertex] (E) at (6.6,-1.7) {E};
+    \node[vertex] (F) at (9.6,0)    {F};
+    % edges that are not on the shortest path
+    \draw[edge] (A) -- node[weight] {4}  (B);
+    \draw[edge] (C) -- node[weight] {10} (E);
+    \draw[edge] (C) -- node[weight, pos=0.3] {8} (D);
+    \draw[edge] (D) -- node[weight] {6}  (F);
+    % the shortest path from A to F
+    \draw[shortest] (A) -- node[weight] {2} (C);
+    \draw[shortest] (C) -- node[weight] {1} (B);
+    \draw[shortest] (B) -- node[weight] {5} (D);
+    \draw[shortest] (D) -- node[weight, pos=0.7] {2} (E);
+    \draw[shortest] (E) -- node[weight] {3} (F);
+    % legend
+    \draw[shortest] (1.2,-3.0) -- ++(0.9,0)
+      node[right=3pt, small text] {Shortest path from A to F, weight 13};
+  \end{tikzpicture}
+  \caption[A graph]{A graph: weighted edges, with the shortest path between two nodes marked.}
+  \label{fig:graph}
+\end{figure}

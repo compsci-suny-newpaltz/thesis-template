@@ -1,0 +1,28 @@
+% Example: a code listing.
+%
+% Code is text, never a screenshot: it can then be read aloud, searched
+% and copied. \begin{listing}{title}{label} gives the block a number, a
+% title and rules; the code itself stands in a verbatim environment, which
+% prints it exactly as typed. Keep lines under 80 characters, or they run
+% into the margin. Show the part that the text discusses and put the rest
+% in the repository of the thesis, with its address in an appendix.
+%
+% The listings and minted packages colour the code, but they do not build
+% on every LaTeX release with tagging on. verbatim does.
+\begin{listing}{Reading the measurements of one experiment and summarizing them}{lst:summary}
+\begin{verbatim}
+import csv
+import statistics
+
+
+def summarize(path, column):
+    """Mean and standard deviation of one column of a CSV file."""
+    with open(path, newline="") as handle:
+        values = [float(row[column]) for row in csv.DictReader(handle)]
+    return statistics.mean(values), statistics.stdev(values)
+
+
+mean, deviation = summarize("data/example-scatter.csv", "time_s")
+print(f"{mean:.1f} s, standard deviation {deviation:.1f} s")
+\end{verbatim}
+\end{listing}

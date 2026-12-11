@@ -1,0 +1,22 @@
+% Example: a plot made by a program (Python with matplotlib, R, MATLAB) and
+% saved as a PDF.
+%
+% Save plots as PDF, not as PNG, so that lines and letters stay sharp, and
+% embed the fonts (matplotlib: pdf.fonttype = 42). tools/make_example_plot.py
+% wrote this file and shows the settings: the width of the text block, the
+% type size of the labels, and the palette of thesis-setup.tex.
+%
+% The alt text has to carry what the plot shows, with its numbers or with a
+% pointer to the table that holds them: a screen reader cannot read the
+% letters inside the included file.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\linewidth,
+    alt={Line plot made with a script: a sample value against the step, for
+      steps 0 to 50. Series A is a solid line that falls quickly from 1.0 to
+      about 0.25 by step 20 and then levels off near 0.2. Series B is a dashed
+      line that falls more slowly, from 1.0 to about 0.35 at step 50.}]{figures/example-plot.pdf}
+  \caption[A plot made by a script]{A plot made by a script and included as a
+    PDF file. The numbers are sample values, not measurements.}
+  \label{fig:script-plot}
+\end{figure}

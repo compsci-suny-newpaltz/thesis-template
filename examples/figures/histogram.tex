@@ -1,0 +1,29 @@
+% Example: a histogram (how often each range of values occurs).
+%
+% Each coordinate is (middle of the bin, count), and bar width is the
+% width of a bin in the units of the horizontal axis, so the bars touch.
+% Say in the caption how many measurements the histogram holds.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Histogram of the response time of 200 requests in bins of 10
+        milliseconds. 0 to 10: 2 requests. 10 to 20: 9. 20 to 30: 24. 30 to
+        40: 41. 40 to 50: 52. 50 to 60: 38. 60 to 70: 19. 70 to 80: 9. 80 to
+        90: 4. 90 to 100: 2. The distribution has one peak, between 40 and 50
+        milliseconds, and a dashed line marks the mean at 45 milliseconds.}]
+    \begin{axis}[thesis chart,
+        ybar, bar width=10,
+        xmin=0, xmax=100, ymin=0, ymax=60,
+        xtick={0,20,...,100},
+        xlabel={Response time (ms)}, ylabel={Number of requests},
+      ]
+      \addplot[bars a] coordinates {
+        (5,2) (15,9) (25,24) (35,41) (45,52) (55,38) (65,19) (75,9) (85,4) (95,2)};
+      \draw[draw=dInk, line width=0.9pt, dashed] (axis cs:45,0) -- (axis cs:45,58);
+      \node[small text, anchor=west] at (axis cs:47,56.5) {Mean, 45 ms};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A histogram]{A histogram of 200 response times in bins of 10 ms. The
+    numbers are sample values, not measurements.}
+  \label{fig:histogram}
+\end{figure}

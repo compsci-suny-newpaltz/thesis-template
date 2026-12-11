@@ -1,0 +1,38 @@
+% Example: a flowchart (boxes for steps, diamonds for decisions, rounded
+% ends for start and end).
+%
+% A flowchart and pseudocode can describe the same procedure: this figure
+% matches the algorithm in examples/other/pseudocode.tex. The alt text
+% walks through the chart from start to end, branch by branch.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Flowchart. Start, then read the next item. First decision: is the item
+        larger than the threshold? If yes, put it on the bulk queue. If no, put
+        it on the fast queue. The two branches join at a second decision: are
+        there more items? If yes, go back to read the next item. If no, end.},
+      terminal/.style={tint=dGreen, rounded rectangle, minimum width=24mm},
+      process/.style={tint=dBlue, minimum width=40mm},
+      decision/.style={tint=dPurple, diamond, aspect=2.3, rounded corners=0pt,
+                       inner sep=1pt, minimum width=50mm}]
+    \node[terminal] (start) at (0,0)      {Start};
+    \node[process]  (read)  at (0,-1.6)   {Read the next item};
+    \node[decision] (big)   at (0,-3.9)   {Larger than\\the threshold?};
+    \node[process]  (bulk)  at (-4.4,-6.2) {Put it on the\\bulk queue};
+    \node[process]  (fast)  at (4.4,-6.2)  {Put it on the\\fast queue};
+    \coordinate     (join)  at (0,-7.5);
+    \node[decision] (more)  at (0,-9.1)   {More items?};
+    \node[terminal] (end)   at (0,-11.2)  {End};
+    \draw[flow] (start) -- (read);
+    \draw[flow] (read)  -- (big);
+    \draw[flow] (big.west) -| node[pos=0.22, above, small text] {Yes} (bulk.north);
+    \draw[flow] (big.east) -| node[pos=0.22, above, small text] {No}  (fast.north);
+    \draw[draw=dInk, line width=0.9pt] (bulk.south) |- (join) -| (fast.south);
+    \draw[flow] (join) -- (more.north);
+    \draw[flow] (more.south) -- node[right=2pt, small text] {No} (end.north);
+    \draw[flow] (more.east) -- node[pos=0.3, above, small text] {Yes} ++(5.0,0) |- (read.east);
+  \end{tikzpicture}
+  \caption[A flowchart]{A flowchart: boxes for steps, diamonds for decisions, rounded
+    ends for start and end.}
+  \label{fig:flowchart}
+\end{figure}

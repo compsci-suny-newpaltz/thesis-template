@@ -1,0 +1,29 @@
+% Example: a table with grouped columns (two header rows).
+%
+% \multicolumn joins cells of the first header row, and its span is
+% recorded in the tags. Because this table has two header rows, the line
+% \tagpdfsetup{table/header-rows={1,2}} says so. It stands inside the
+% table environment, so it ends with this table and the next table has one
+% header row again.
+%
+% \multirow is not recorded in the tags: repeat a label in each row in
+% place of joining cells downwards.
+\begin{table}[htbp]
+  \centering
+  \tagpdfsetup{table/header-rows={1,2}}
+  \caption[A table with grouped columns]{A table with grouped columns: time and
+    memory for a small and a large input. The numbers are sample values, not
+    measurements.}
+  \label{tab:grouped}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Small input} & \multicolumn{2}{c}{Large input} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Method & Time (s) & Memory (MB) & Time (s) & Memory (MB) \\
+    \midrule
+    Method A & 1.2 & 64 & 31.0 & 512 \\
+    Method B & 1.8 & 48 & 44.0 & 380 \\
+    Method C & 0.9 & 96 & 22.5 & 790 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

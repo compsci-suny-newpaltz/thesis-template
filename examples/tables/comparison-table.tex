@@ -1,0 +1,25 @@
+% Example: a comparison of approaches (the usual table of a related-work
+% chapter).
+%
+% The cells say Yes, No or Partly in words. Check marks, crosses and
+% coloured cells are lost on a reader who cannot see them, and a check
+% mark is often missing from the font. The columns are paragraph columns
+% (L{width} from thesis-setup.tex), so a long cell wraps inside its column.
+% \small makes room for a wide table; do not go smaller than that.
+\begin{table}[htbp]
+  \centering
+  \caption[A comparison of related approaches]{A comparison of related approaches by
+    the properties that matter for the problem of the thesis.}
+  \label{tab:related}
+  \small
+  \begin{tabular}{L{4.4cm}L{2.2cm}L{2.2cm}L{2.2cm}L{3.0cm}}
+    \toprule
+    Approach & Property 1 & Property 2 & Property 3 & Evaluated on \\
+    \midrule
+    \citet{sample-article}       & Yes & No     & Partly & Simulation \\
+    \citet{sample-inproceedings} & Yes & Partly & No     & One test system \\
+    \citet{sample-thesis}        & No  & Yes    & No     & Public data set \\
+    This thesis                  & Yes & Yes    & Yes    & Two test systems \\
+    \bottomrule
+  \end{tabular}
+\end{table}

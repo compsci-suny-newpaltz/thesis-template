@@ -1,0 +1,26 @@
+% Example: a basic table.
+%
+% Real rows and columns, with one header row: thesis-setup.tex tells LaTeX
+% that row 1 of every table holds the column headings, and they are tagged
+% as header cells in the PDF. The caption stands above a table. Use the
+% rules of booktabs (\toprule, \midrule, \bottomrule) and no vertical
+% lines. Text columns are flush left (l) and number columns flush right
+% (r), so that the digits line up.
+%
+% Never use a table to arrange text or pictures on the page, and never
+% paste a table as an image.
+\begin{table}[htbp]
+  \centering
+  \caption[A basic table]{A basic table: one header row, text flush left and numbers
+    flush right.}
+  \label{tab:basic}
+  \begin{tabular}{llrr}
+    \toprule
+    Data set & Kind of records & Records & Size (MB) \\
+    \midrule
+    Sample set 1 & Short text   & 12,400  & 18  \\
+    Sample set 2 & Long text    & 3,150   & 96  \\
+    Sample set 3 & Sensor trace & 250,000 & 410 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

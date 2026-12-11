@@ -1,0 +1,46 @@
+% Example: lines with a shaded band (a mean and its spread over several runs).
+%
+% data/example-training.csv holds, for each epoch, the mean and the
+% standard deviation of five runs. The band is the area between mean plus
+% deviation and mean minus deviation, filled with the fillbetween library.
+% The two lines differ in dash pattern as well as in colour. Use the same
+% picture for a confidence interval around any curve.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of the loss against the training epoch, from 0 to 30, with
+        a shaded band of one standard deviation around each line. The training
+        loss, a solid line, falls from 2.25 to 0.25 and keeps falling. The
+        validation loss, a dashed line, falls from 2.40 to its lowest value,
+        0.59, near epoch 20 and then rises to 0.75 at epoch 30, which shows
+        that the model starts to overfit after epoch 20. The values are in the
+        file data/example-training.csv.}]
+    \begin{axis}[thesis chart,
+        xmin=0, xmax=30, ymin=0, ymax=2.8,
+        xlabel={Epoch}, ylabel={Loss},
+        legend style={at={(0.97,0.97)}, anchor=north east},
+      ]
+      % bands: upper edge, lower edge, fill between them
+      \addplot[name path=trainupper, draw=none, forget plot]
+        table[col sep=comma, x=epoch, y expr=\thisrow{train_mean}+\thisrow{train_sd}] {data/example-training.csv};
+      \addplot[name path=trainlower, draw=none, forget plot]
+        table[col sep=comma, x=epoch, y expr=\thisrow{train_mean}-\thisrow{train_sd}] {data/example-training.csv};
+      \addplot[fill=dBlue!18, draw=none, forget plot] fill between[of=trainupper and trainlower];
+      \addplot[name path=valupper, draw=none, forget plot]
+        table[col sep=comma, x=epoch, y expr=\thisrow{val_mean}+\thisrow{val_sd}] {data/example-training.csv};
+      \addplot[name path=vallower, draw=none, forget plot]
+        table[col sep=comma, x=epoch, y expr=\thisrow{val_mean}-\thisrow{val_sd}] {data/example-training.csv};
+      \addplot[fill=dOrange!18, draw=none, forget plot] fill between[of=valupper and vallower];
+      % means
+      \addplot[series a, mark=none, line width=1.3pt]
+        table[col sep=comma, x=epoch, y=train_mean] {data/example-training.csv};
+      \addplot[series b, mark=none, line width=1.3pt]
+        table[col sep=comma, x=epoch, y=val_mean] {data/example-training.csv};
+      \legend{Training, Validation}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Lines with a shaded band]{Lines with a shaded band: the mean of five runs
+    and one standard deviation around it. The numbers are sample values, not
+    measurements.}
+  \label{fig:band}
+\end{figure}

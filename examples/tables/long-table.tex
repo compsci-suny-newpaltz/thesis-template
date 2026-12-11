@@ -1,0 +1,77 @@
+% Example: a long table that runs over more than one page.
+%
+% longtable breaks the table between rows and repeats the header row at
+% the top of each page. It is not a float, so it starts where it stands in
+% the text. tightblock (from thesis-setup.tex) sets it single-spaced and
+% small. The first header (\endfirsthead) carries the caption; the header
+% of the later pages (\endhead) repeats the column headings only. Leave
+% no space between the caption, its label and the \\ after them: a space
+% there moves the caption off centre.
+%
+% Tables of this length usually belong in an appendix, with a summary of
+% them (a mean, a chart) in the results chapter.
+\begin{tightblock}
+\begin{longtable}{rlrrr}
+  \caption[A long table]{A long table: every run behind the summaries of the results
+    chapter. The numbers are sample values, not measurements.}%
+  \label{tab:long}\\
+  \toprule
+  Run & Configuration & Input size (MB) & Repetition & Time (s) \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Run & Configuration & Input size (MB) & Repetition & Time (s) \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  1 & Baseline & 10 & 1 & 22.5 \\
+  2 & Baseline & 10 & 2 & 23.2 \\
+  3 & Baseline & 10 & 3 & 22.5 \\
+  4 & Baseline & 10 & 4 & 22.4 \\
+  5 & Variant A & 10 & 1 & 16.2 \\
+  6 & Variant A & 10 & 2 & 16.7 \\
+  7 & Variant A & 10 & 3 & 17.5 \\
+  8 & Variant A & 10 & 4 & 17.1 \\
+  9 & Variant B & 10 & 1 & 13.5 \\
+  10 & Variant B & 10 & 2 & 13.1 \\
+  11 & Variant B & 10 & 3 & 13.1 \\
+  12 & Variant B & 10 & 4 & 13.0 \\
+  13 & Baseline & 20 & 1 & 41.7 \\
+  14 & Baseline & 20 & 2 & 46.2 \\
+  15 & Baseline & 20 & 3 & 45.6 \\
+  16 & Baseline & 20 & 4 & 45.6 \\
+  17 & Variant A & 20 & 1 & 30.8 \\
+  18 & Variant A & 20 & 2 & 30.8 \\
+  19 & Variant A & 20 & 3 & 31.9 \\
+  20 & Variant A & 20 & 4 & 32.5 \\
+  21 & Variant B & 20 & 1 & 25.8 \\
+  22 & Variant B & 20 & 2 & 25.4 \\
+  23 & Variant B & 20 & 3 & 26.0 \\
+  24 & Variant B & 20 & 4 & 24.8 \\
+  25 & Baseline & 50 & 1 & 112.1 \\
+  26 & Baseline & 50 & 2 & 112.4 \\
+  27 & Baseline & 50 & 3 & 107.8 \\
+  28 & Baseline & 50 & 4 & 118.3 \\
+  29 & Variant A & 50 & 1 & 83.7 \\
+  30 & Variant A & 50 & 2 & 85.8 \\
+  31 & Variant A & 50 & 3 & 79.9 \\
+  32 & Variant A & 50 & 4 & 79.5 \\
+  33 & Variant B & 50 & 1 & 62.2 \\
+  34 & Variant B & 50 & 2 & 62.8 \\
+  35 & Variant B & 50 & 3 & 64.7 \\
+  36 & Variant B & 50 & 4 & 63.7 \\
+  37 & Baseline & 100 & 1 & 216.8 \\
+  38 & Baseline & 100 & 2 & 212.3 \\
+  39 & Baseline & 100 & 3 & 216.1 \\
+  40 & Baseline & 100 & 4 & 231.5 \\
+  41 & Variant A & 100 & 1 & 158.0 \\
+  42 & Variant A & 100 & 2 & 164.9 \\
+  43 & Variant A & 100 & 3 & 166.1 \\
+  44 & Variant A & 100 & 4 & 153.6 \\
+  45 & Variant B & 100 & 1 & 126.0 \\
+  46 & Variant B & 100 & 2 & 132.4 \\
+  47 & Variant B & 100 & 3 & 115.7 \\
+  48 & Variant B & 100 & 4 & 124.2 \\
+\end{longtable}
+\end{tightblock}

@@ -1,0 +1,45 @@
+% Example: two charts side by side with a shared vertical axis.
+%
+% The second axis is placed against the first (at={(left.south east)}) and
+% drops its tick labels, so both panels are read on one scale. One legend
+% under the panels serves both. One caption and one alt text cover the
+% whole figure.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Two line charts with a shared vertical axis: throughput in thousands
+        of requests per second against the number of threads, 1, 2, 4, 8 and
+        16. Panel a, small requests. Design A: 10, 19, 36, 62, 88. Design B:
+        10, 18, 27, 31, 32. Panel b, large requests. Design A: 4, 8, 15, 27,
+        41. Design B: 4, 7, 9, 10, 10. In both panels design A keeps growing
+        with the number of threads, and design B levels off after 4 threads.
+        Design A is a solid line with round marks and design B is a dashed
+        line with square marks.}]
+    \begin{axis}[thesis chart, name=left,
+        width=0.47\linewidth, height=5.8cm,
+        title={(a) Small requests},
+        symbolic x coords={1,2,4,8,16}, xtick=data,
+        xlabel={Threads}, ylabel={Throughput (thousand requests/s)},
+        ymin=0, ymax=100, enlarge x limits=0.1,
+        legend style={at={(1.06,0)}, anchor=north, yshift=-13mm, legend columns=2,
+                      /tikz/every even column/.append style={column sep=12pt}},
+      ]
+      \addplot[series a] coordinates {(1,10) (2,19) (4,36) (8,62) (16,88)};
+      \addplot[series b] coordinates {(1,10) (2,18) (4,27) (8,31) (16,32)};
+      \legend{Design A, Design B}
+    \end{axis}
+    \begin{axis}[thesis chart, at={(left.south east)}, anchor=south west, xshift=7mm,
+        width=0.47\linewidth, height=5.8cm,
+        title={(b) Large requests},
+        symbolic x coords={1,2,4,8,16}, xtick=data,
+        xlabel={Threads}, yticklabels={},
+        ymin=0, ymax=100, enlarge x limits=0.1,
+      ]
+      \addplot[series a] coordinates {(1,4) (2,8) (4,15) (8,27) (16,41)};
+      \addplot[series b] coordinates {(1,4) (2,7) (4,9) (8,10) (16,10)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Two charts with a shared axis]{Two charts side by side with a shared
+    vertical axis and one legend. The numbers are sample values, not measurements.}
+  \label{fig:panels}
+\end{figure}

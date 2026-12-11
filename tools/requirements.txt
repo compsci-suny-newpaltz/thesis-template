@@ -1,0 +1,4 @@
+# For tools/check_thesis.py and tools/selftest.py (the checker of the finished PDF).
+# tools/make_example_figures.py also needs matplotlib; install that only if you run it.
+PyMuPDF>=1.24
+pikepdf>=8

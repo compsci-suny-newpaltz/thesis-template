@@ -1,0 +1,32 @@
+% Example: a line chart (three series against load).
+%
+% The styles series a to series d from thesis-setup.tex differ in colour,
+% in dash pattern and in mark, so the lines can be told apart in a
+% black-and-white print and by a reader who does not see colour. Each line
+% is labelled at its end, which is easier to read than a legend.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of a sample value against load, for loads 1 to 6, with
+        three series. Series A rises steadily from 5 to 30. Series B stays near
+        10 until load 4, then climbs to 26. Series C stays flat at 8.
+        Series A is a solid line with round marks, series B a dashed line with
+        square marks, and series C a dotted line with triangle marks.}]
+    \begin{axis}[thesis chart,
+        xmin=0.6, xmax=6.25, ymin=0, ymax=35,
+        xtick={1,...,6},
+        xlabel={Load (sample units)}, ylabel={Sample value (units)},
+        clip=false,
+      ]
+      \addplot[series a] coordinates {(1,5) (2,10) (3,15) (4,20) (5,25) (6,30)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series A};
+      \addplot[series b] coordinates {(1,9) (2,10) (3,10) (4,11) (5,18) (6,26)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series B};
+      \addplot[series c] coordinates {(1,8) (2,8) (3,8) (4,8) (5,8) (6,8)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series C};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A line chart]{A line chart with each line labelled at its end. The numbers
+    are sample values, not measurements.}
+  \label{fig:lines}
+\end{figure}

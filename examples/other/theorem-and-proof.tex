@@ -1,0 +1,43 @@
+% Example: a definition, a lemma, a theorem and their proofs.
+%
+% The environments definition, lemma, proposition, theorem and corollary
+% share one counter. Label each statement with its kind named,
+% \label[lemma]{lem:name}, so that \cref prints the right word, and end
+% the line of the label with a percent sign. A proof stands in the proof
+% environment and ends with a square. State what is assumed, prove every
+% step, and say which earlier result each step uses.
+\begin{definition}\label[definition]{def:width}%
+In \cref{alg:search}, the \emph{width} of the search is the number of
+positions that can still hold the key, $w = \var{hi} - \var{lo} + 1$.
+\end{definition}
+
+\begin{lemma}\label[lemma]{lem:halving}%
+If an iteration of the loop of \cref{alg:search} starts with width $w$ and
+does not return, the width after it is at most $\lfloor w/2 \rfloor$.
+\end{lemma}
+
+\begin{proof}
+The iteration computes $\var{mid} = \lfloor (\var{lo} + \var{hi})/2 \rfloor$.
+If it does not return, it either sets $\var{lo}$ to $\var{mid} + 1$ or sets
+$\var{hi}$ to $\var{mid} - 1$. In the first case the new width is
+$\var{hi} - \var{mid} = \lceil (\var{hi} - \var{lo})/2 \rceil
+= \lceil (w-1)/2 \rceil = \lfloor w/2 \rfloor$. In the second case it is
+$\var{mid} - \var{lo} = \lfloor (\var{hi} - \var{lo})/2 \rfloor
+= \lfloor (w-1)/2 \rfloor \le \lfloor w/2 \rfloor$.
+\end{proof}
+
+\begin{theorem}\label[theorem]{thm:search}%
+On a sorted array of $n \ge 1$ items, the loop of \cref{alg:search} runs at
+most $\lfloor \log_2 n \rfloor + 1$ times.
+\end{theorem}
+
+\begin{proof}
+The first iteration starts with width $n$. By \cref{lem:halving} and
+induction on $j$, the width after $j$ iterations that did not return is at
+most $\lfloor n/2^j \rfloor$, because
+$\lfloor \lfloor n/2^j \rfloor / 2 \rfloor = \lfloor n/2^{j+1} \rfloor$. The
+loop starts its iteration number $k$ only if the width is at least 1 after
+$k-1$ iterations, that is, only if $\lfloor n/2^{k-1} \rfloor \ge 1$. This
+requires $2^{k-1} \le n$, so $k \le \log_2 n + 1$, and since $k$ is a whole
+number, $k \le \lfloor \log_2 n \rfloor + 1$.
+\end{proof}

@@ -1,0 +1,28 @@
+% Example: pseudocode.
+%
+% \begin{pseudocode}{title}{label} ... \end{pseudocode} is a numbered,
+% titled block that stays on one page. Each line becomes one list item in
+% the tag tree, so a screen reader can step through it line by line. Keep
+% the closing lines (end if, end while): they say where a block ends when
+% the indentation cannot be seen. Wrap each formula in \mathalt{words}{...}
+% so that it is read as words. \Comment{...} adds a remark at the right.
+\begin{pseudocode}{Binary search in a sorted array}{alg:search}
+  \Require a sorted array \textit{A} with positions 1 to \textit{n}, and a key \textit{k}
+  \Ensure the position of \textit{k} in \textit{A}, or 0 if \textit{k} is absent
+  \State \mathalt{lo gets 1}{$\var{lo} \gets 1$}
+  \State \mathalt{hi gets n}{$\var{hi} \gets n$}
+  \While{\mathalt{lo is at most hi}{$\var{lo} \le \var{hi}$}}
+    \State \mathalt{mid gets the floor of lo plus hi, divided by 2}%
+      {$\var{mid} \gets \lfloor (\var{lo} + \var{hi}) / 2 \rfloor$}
+    \If{\mathalt{A at mid equals k}{$A[\var{mid}] = k$}}
+      \State \Return \textit{mid}
+    \ElsIf{\mathalt{A at mid is less than k}{$A[\var{mid}] < k$}}
+      \State \mathalt{lo gets mid plus 1}{$\var{lo} \gets \var{mid} + 1$}
+        \Comment{search the upper half}
+    \Else
+      \State \mathalt{hi gets mid minus 1}{$\var{hi} \gets \var{mid} - 1$}
+        \Comment{search the lower half}
+    \EndIf
+  \EndWhile
+  \State \Return 0
+\end{pseudocode}
