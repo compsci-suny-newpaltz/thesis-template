@@ -28,7 +28,7 @@ The small install is BasicTeX (134 MB to download). Install `BasicTeX.pkg` from 
 
 ```
 sudo tlmgr update --self --all
-sudo tlmgr install algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
+sudo tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 Both installs put TeX Live under `/usr/local/texlive` and its programs on the PATH through `/Library/TeX/texbin`. MacTeX also installs the editor TeXShop and TeX Live Utility, which updates TeX Live.
@@ -43,7 +43,7 @@ Both installs put TeX Live under `/usr/local/texlive` and its programs on the PA
 For the small install, press Advanced in the installer, choose the small scheme in place of the full one, and install. Then, in a new terminal:
 
 ```
-tlmgr install algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
+tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 TeX Live for Windows brings its own Perl for `latexmk`, and it installs the editor TeXworks. If the installation fails halfway, a virus scanner is the usual cause: the TeX Live page for Windows has advice.
@@ -79,10 +79,18 @@ On a computer with an ARM processor the last folder is `aarch64-linux`. If your 
 For the small install, add `--scheme=small` to the `install-tl` command. Then, with the PATH set:
 
 ```
-tlmgr install algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
+tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
-If you would rather use the TeX Live of your distribution, install its full TeX Live package and run the check below: it reads the release of LaTeX and says whether it is new enough.
+### The TeX Live of the distribution
+
+Ubuntu 26.04 carries TeX Live 2025 as of January 2026, which is new enough. There, this one command installs what the template needs, about 3 GB:
+
+```
+sudo apt install texlive-luatex texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures latexmk tex-gyre
+```
+
+On another distribution, install its full TeX Live package and run the check below: it reads the release of LaTeX and says whether it is new enough.
 
 ### With Docker in place of an installation
 
@@ -105,8 +113,8 @@ python3 tools/check_setup.py
 On Windows the command is `py tools\check_setup.py`. The script needs Python and nothing else. It looks for LuaLaTeX, `latexmk` and BibTeX, reads the release of LaTeX, looks for every package and font the template loads, and builds the first lines of your `thesis.tex` with one line of text as the proof that the installation works. Each line of its report starts with PASS, FAIL or NOTE, and a FAIL line ends with the command that fixes it. For a small install that lacks the ten packages, for example:
 
 ```
-  FAIL  10 of the packages are not installed: algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
-          Install with:  sudo tlmgr install algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
+  FAIL  10 of the packages are not installed: algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
+          Install with:  sudo tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 When the report ends with "This computer can build the thesis", go on.

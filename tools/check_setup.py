@@ -93,6 +93,11 @@ FONT_PACKAGES = {
     "latin modern math": "lm-math",
 }
 
+# TeX Live as Debian and Ubuntu package it: the packages that hold every file
+# of PACKAGES, the programs and the fonts (INSTALL.md has the same line).
+DEBIAN_PACKAGES = ("texlive-luatex texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures "
+                   "latexmk tex-gyre")
+
 TYPEFACES = [
     # choice in thesis.tex, the typeface the Library names, its stand-in
     ("times", "Times New Roman", "TeX Gyre Termes"),
@@ -202,6 +207,12 @@ class Tex:
     vendor = ""          # "Debian", "Arch Linux", ...: TeX Live as packaged by someone else
     texmfdist = ""
     release = None       # (2026, 11, 1)
+    missing = ()         # (file, package) for each file of PACKAGES that is not installed
+    not_looked = ""      # why the list of packages was not checked
+    programs = None      # packages of the programs that were not found
+
+    def __init__(self):
+        self.programs = []
 
     def name(self):
         if self.miktex:
@@ -233,6 +244,13 @@ class Tex:
             return "Update TeX Live:  " + self.tlmgr("update --self --all")
         return f"Install the current TeX Live as {GUIDE} describes."
 
+    def how_to_repair(self):
+        """What to do when LuaLaTeX is there and cannot build anything."""
+        if self.vendor == "Debian":
+            return ["The TeX Live of Debian and Ubuntu comes in many packages, and some of them are missing here.",
+                    "Install with:  sudo apt install " + DEBIAN_PACKAGES]
+        return [f"The installation is incomplete or damaged. Install TeX Live again as {GUIDE} describes."]
+
     def how_to_add(self, packages):
         """The lines that say how to install packages on this computer."""
         packages = " ".join(sorted(set(packages)))
@@ -241,6 +259,9 @@ class Tex:
         if self.own_tlmgr():
             return ["Install with:  " + self.tlmgr("install " + packages),
                     "If tlmgr answers that it has to be updated first:  " + self.tlmgr("update --self")]
+        if self.vendor == "Debian":
+            return ["Install with:  sudo apt install " + DEBIAN_PACKAGES,
+                    "Those packages of Debian and Ubuntu hold everything the template loads."]
         return [f"Install with the package manager that installed {self.name()} (its full TeX Live package "
                 f"holds everything), or install TeX Live from TUG as {GUIDE} describes. "
                 f"The name in TeX Live:  {packages}"]
@@ -249,7 +270,53 @@ class Tex:
 # --------------------------------------------------------------------------
 # The checks
 # --------------------------------------------------------------------------
-def check_programs(rep, tex):
+def look_for_packages(tex):
+    """Ask kpsewhich for every file of PACKAGES. Sets tex.missing, or tex.not_looked with the reason."""
+    if tex.miktex:
+        tex.not_looked = ("MiKTeX installs a missing package by itself when a build asks for it, so the list is not "
+                          "checked here. Allow the installation when MiKTeX asks; the test build below shows the result")
+        return
+    kpsewhich = shutil.which("kpsewhich")
+    if not kpsewhich:
+        tex.not_looked = ("kpsewhich was not found, so the list of packages is not checked. The test build below "
+                          "shows whether one is missing")
+        return
+    code, out = run([kpsewhich, "-var-value", "TEXMFDIST"])
+    if code == 0 and out.strip():
+        tex.texmfdist = out.strip().splitlines()[-1]
+    code, out = run([kpsewhich] + [name for name, _ in PACKAGES], timeout=300)
+    if code is None:
+        tex.not_looked = "kpsewhich did not run, so the list of packages is not checked: " + out.strip()[:200]
+        return
+    found = {os.path.basename(line.strip()).lower() for line in out.splitlines() if line.strip()}
+    tex.missing = [(name, package) for name, package in PACKAGES if name.lower() not in found]
+
+
+TRIVIAL = "\\documentclass{article}\n\\begin{document}\nSetup check.\n\\end{document}\n"
+
+
+def check_release(rep, tex, work):
+    """Build a trivial document: LuaLaTeX works at all, and the log names the release of LaTeX."""
+    (work / "trivial.tex").write_text(TRIVIAL, encoding="utf-8")
+    code, out = run([tex.lualatex, "-interaction=nonstopmode", "-halt-on-error", "trivial.tex"], cwd=work, timeout=600)
+    tex.release = release_in(out)
+    if code != 0 or not (work / "trivial.pdf").is_file():
+        lines = [line for line in unwrap(out).splitlines() if line.startswith("!") or "rror" in line][:4]
+        rep.failed("LuaLaTeX cannot build even a document of one line", lines + tex.how_to_repair())
+        return False
+    if not tex.release:
+        rep.note("The release of LaTeX could not be read from the log")
+        return True
+    if tex.release < NEEDED_RELEASE:
+        rep.failed(f"LaTeX {date(tex.release)} is too old: the template needs LaTeX {date(NEEDED_RELEASE)} or later",
+                   [tex.how_to_update()])
+        return False
+    rep.passed(f"LaTeX {date(tex.release)} (the template needs {date(NEEDED_RELEASE)} or later)")
+    return True
+
+
+def check_programs(rep, tex, work):
+    """LuaLaTeX, the release of LaTeX, latexmk and BibTeX. Returns False when nothing further can be checked."""
     rep.section("Programs")
     tex.lualatex = shutil.which("lualatex")
     if not tex.lualatex:
@@ -274,84 +341,49 @@ def check_programs(rep, tex):
         tex.year = int(m.group(1))
         tex.vendor = (m.group(2) or "").strip()
     rep.passed(f"LuaLaTeX: {tex.banner.replace('This is ', '')}", [tex.lualatex])
-    kpsewhich = shutil.which("kpsewhich")
-    if kpsewhich and not tex.miktex:
-        code, out = run([kpsewhich, "-var-value", "TEXMFDIST"])
-        if code == 0:
-            tex.texmfdist = out.strip().splitlines()[-1] if out.strip() else ""
+    if not check_release(rep, tex, work):
+        return False
+    look_for_packages(tex)
 
+    # A program that is missing is installed by the same command as the
+    # missing packages, so that there is one command to copy.
+    below = ["The command under \"LaTeX packages and fonts\" below installs it with the other missing packages."]
+    by_hand = f"Without latexmk, build with the five commands in {GUIDE}, under \"Without latexmk\"."
     latexmk = shutil.which("latexmk")
     code, out = run([latexmk, "-v"]) if latexmk else (None, "")
     if latexmk and code == 0:
         m = re.search(r"Version\s+(\S+)", out)
         rep.passed("latexmk" + (f" {m.group(1)}" if m else ""))
     elif latexmk:
-        details = [line for line in out.strip().splitlines()[:3]]
+        details = out.strip().splitlines()[:3]
         if tex.miktex or "perl" in out.lower():
             details.append("latexmk is a Perl script, and MiKTeX has no Perl of its own. Install Strawberry Perl "
                            "(strawberryperl.com), open a new terminal, and run this check again.")
-        details.append(f"Without latexmk, build with the five commands in {GUIDE}, under \"Without latexmk\".")
-        rep.failed("latexmk is installed and does not run", details)
+        rep.failed("latexmk is installed and does not run", details + [by_hand])
     else:
-        rep.failed("latexmk was not found", tex.how_to_add(["latexmk"])
-                   + [f"Without latexmk, build with the five commands in {GUIDE}, under \"Without latexmk\"."])
+        tex.programs.append("latexmk")
+        rep.failed("latexmk was not found", (below if tex.missing else tex.how_to_add(["latexmk"])) + [by_hand])
     if shutil.which("bibtex"):
         rep.passed("bibtex")
     else:
-        rep.failed("bibtex was not found", tex.how_to_add(["bibtex"]))
-    return True
-
-
-TRIVIAL = "\\documentclass{article}\n\\begin{document}\nSetup check.\n\\end{document}\n"
-
-
-def check_release(rep, tex, work):
-    """Build a trivial document: LuaLaTeX works at all, and the log names the release of LaTeX."""
-    (work / "trivial.tex").write_text(TRIVIAL, encoding="utf-8")
-    code, out = run([tex.lualatex, "-interaction=nonstopmode", "-halt-on-error", "trivial.tex"], cwd=work, timeout=600)
-    tex.release = release_in(out)
-    if code != 0 or not (work / "trivial.pdf").is_file():
-        lines = [line for line in unwrap(out).splitlines() if line.startswith("!") or "rror" in line][:4]
-        rep.failed("LuaLaTeX cannot build even a document of one line",
-                   lines + [f"The installation is incomplete or damaged. Install TeX Live again as {GUIDE} describes."])
-        return False
-    if not tex.release:
-        rep.note("The release of LaTeX could not be read from the log")
-        return True
-    if tex.release < NEEDED_RELEASE:
-        rep.failed(f"LaTeX {date(tex.release)} is too old: the template needs LaTeX {date(NEEDED_RELEASE)} or later",
-                   [tex.how_to_update()])
-        return False
-    rep.passed(f"LaTeX {date(tex.release)} (the template needs {date(NEEDED_RELEASE)} or later)")
+        tex.programs.append("bibtex")
+        rep.failed("bibtex was not found", below if tex.missing else tex.how_to_add(["bibtex"]))
     return True
 
 
 def check_packages(rep, tex):
     rep.section("LaTeX packages and fonts of the template")
-    if tex.miktex:
-        rep.note("MiKTeX installs a missing package by itself when a build asks for it, so the list is not "
-                 "checked here. Allow the installation when MiKTeX asks; the test build below shows the result")
+    if tex.not_looked:
+        rep.note(tex.not_looked)
         return True
-    kpsewhich = shutil.which("kpsewhich")
-    if not kpsewhich:
-        rep.note("kpsewhich was not found, so the list of packages is not checked. The test build below shows "
-                 "whether one is missing")
-        return True
-    names = [name for name, _ in PACKAGES]
-    code, out = run([kpsewhich] + names, timeout=300)
-    if code is None:
-        rep.note("kpsewhich did not run, so the list of packages is not checked", [out.strip()[:200]])
-        return True
-    found = {os.path.basename(line.strip()).lower() for line in out.splitlines() if line.strip()}
-    missing = [(name, package) for name, package in PACKAGES if name.lower() not in found]
-    if not missing:
-        rep.passed(f"All {len(names)} files that were looked for are installed "
+    if not tex.missing:
+        rep.passed(f"All {len(PACKAGES)} files that were looked for are installed "
                    f"({len(set(p for _, p in PACKAGES))} packages)")
         return True
-    packages = sorted(set(package for _, package in missing))
+    packages = sorted(set(package for _, package in tex.missing))
     rep.failed(f"{len(packages)} of the packages are not installed: " + " ".join(packages),
-               tex.how_to_add(packages)
-               + ["Files that were not found: " + ", ".join(name for name, _ in missing)])
+               tex.how_to_add(packages + tex.programs)
+               + ["Files that were not found: " + ", ".join(name for name, _ in tex.missing)])
     return False
 
 
@@ -474,39 +506,71 @@ def check_typefaces(rep, facts):
         rep.note(f"\\thesisfont is set to {choice}, which is none of times, arial, calibri")
 
 
+PYTHON_PROBE = (
+    "import sys\n"
+    "try:\n"
+    "    import pymupdf\n"
+    "except ImportError:\n"
+    "    import fitz as pymupdf\n"
+    "import pikepdf\n"
+    "print('Python %d.%d.%d' % sys.version_info[:3], 'with PyMuPDF',\n"
+    "      getattr(pymupdf, '__version__', None) or getattr(pymupdf, 'VersionBind', ''),\n"
+    "      'and pikepdf', pikepdf.__version__)\n"
+)
+
+
+def packages_of(python):
+    """What the probe prints for this Python, or nothing when one of the two packages is missing."""
+    code, out = run([python, "-c", PYTHON_PROBE], timeout=300)
+    if code != 0:
+        return ""
+    return next((line.strip() for line in reversed(out.splitlines()) if line.startswith("Python ")), "")
+
+
+def this_python():
+    """How to start the Python that runs this script from a terminal."""
+    short = "py" if WINDOWS else "python3"
+    if WINDOWS and shutil.which("py"):
+        return short
+    found = shutil.which(short)
+    if found and os.path.realpath(found) == os.path.realpath(sys.executable):
+        return short
+    return f'"{sys.executable}"' if " " in sys.executable else sys.executable
+
+
 def check_python(rep):
+    """The two Python packages of tools/check_thesis.py: in the folder .venv of the thesis, or in this Python."""
     rep.section("Checker of the finished PDF")
-    version = "%d.%d.%d" % sys.version_info[:3]
-    found, missing = [], []
-    try:
-        try:
-            import pymupdf
-        except ImportError:
-            import fitz as pymupdf
-        found.append("PyMuPDF " + getattr(pymupdf, "__version__", getattr(pymupdf, "VersionBind", "")))
-    except ImportError:
-        missing.append("PyMuPDF")
-    try:
-        import pikepdf
-        found.append("pikepdf " + getattr(pikepdf, "__version__", ""))
-    except ImportError:
-        missing.append("pikepdf")
-    if not missing:
-        rep.passed(f"Python {version} with {' and '.join(found)}")
-        return True
-    python = ".venv\\Scripts\\python" if WINDOWS else ".venv/bin/python"
-    first = "py -m venv .venv" if WINDOWS else "python3 -m venv .venv"
-    requirements = "tools\\requirements.txt" if WINDOWS else "tools/requirements.txt"
-    details = ["The thesis builds without them. They are needed only to check the finished PDF.",
-               f"In the folder of the thesis:  {first}",
-               f"                              {python} -m pip install -r {requirements}",
-               f"Then run the checker with:    {python} " + ("tools\\check_thesis.py" if WINDOWS else "tools/check_thesis.py")
-               + " thesis.pdf"]
+    tools = "tools\\" if WINDOWS else "tools/"
+    in_venv = ".venv\\Scripts\\python" if WINDOWS else ".venv/bin/python"
     venv = ROOT / ".venv"
-    if venv.is_dir() and Path(sys.prefix).resolve() != venv.resolve():
-        details = [f"The folder .venv is there, and this script was started with another Python. Start it with:  "
-                   f"{python} " + ("tools\\check_setup.py" if WINDOWS else "tools/check_setup.py")]
-    rep.note(f"Python {version} is missing {' and '.join(missing)}", details)
+    venv_python = venv / ("Scripts/python.exe" if WINDOWS else "bin/python")
+    has_venv = venv_python.is_file()
+    this_is_the_venv = Path(sys.prefix).resolve() == venv.resolve()
+    # The guide installs the packages into .venv, and this script is usually
+    # started with the Python of the system. So .venv is asked first.
+    if has_venv:
+        found = packages_of(str(venv_python))
+        if found:
+            rep.passed(f"The folder .venv holds {found}",
+                       [f"Run the checker with:  {in_venv} {tools}check_thesis.py thesis.pdf"])
+            return True
+    if not (has_venv and this_is_the_venv):
+        found = packages_of(sys.executable)
+        if found:
+            rep.passed(found, [f"Run the checker with:  {this_python()} {tools}check_thesis.py thesis.pdf"])
+            return True
+    why = ["The thesis builds without them. They are needed only to check the finished PDF."]
+    if has_venv:
+        rep.note("The folder .venv is there, and PyMuPDF or pikepdf is missing in it",
+                 why + [f"Install them with:  {in_venv} -m pip install -r {tools}requirements.txt"])
+        return False
+    version = "%d.%d.%d" % sys.version_info[:3]
+    first = "py -m venv .venv" if WINDOWS else "python3 -m venv .venv"
+    rep.note(f"PyMuPDF and pikepdf are not installed for Python {version}",
+             why + [f"In the folder of the thesis:  {first}",
+                    f"                              {in_venv} -m pip install -r {tools}requirements.txt",
+                    f"Then run the checker with:    {in_venv} {tools}check_thesis.py thesis.pdf"])
     return False
 
 
@@ -524,7 +588,7 @@ def main():
     work = Path(tempfile.mkdtemp(prefix="thesis-setup-check-"))
     keep = False
     try:
-        if check_programs(rep, tex) and check_release(rep, tex, work):
+        if check_programs(rep, tex, work):
             if check_packages(rep, tex):
                 facts = check_build(rep, tex, work)
                 if facts is None:
@@ -540,7 +604,7 @@ def main():
     if rep.fails == 0 and can_build:
         print("RESULT  This computer can build the thesis. In the folder of the thesis:  latexmk")
         if not checker:
-            print("        The checker of the finished PDF cannot run yet: see the NOTE above.")
+            print("        The checker of the finished PDF is not set up yet: see the NOTE above.")
         return 0
     print(f"RESULT  {rep.fails} point{'s' if rep.fails != 1 else ''} to fix before the thesis builds here: "
           "see the FAIL lines above, then run this check again.")

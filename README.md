@@ -14,10 +14,10 @@ The whole example is in [docs/example-thesis.pdf](docs/example-thesis.pdf).
 2. Open `thesis.tex` and fill in the block "Thesis details": title, author, degree, department, program, date and committee.
 3. Build the PDF in one of three ways.
    - **GitHub.** Every push builds the PDF with TeX Live 2026 and checks it. Open the run under the Actions tab and download `thesis` at the bottom of its page.
-   - **Your computer.** Install a current TeX Live (MacTeX on a Mac) and run `latexmk -lualatex thesis.tex`. The template needs LaTeX 2025-11-01 or later: TeX Live 2026, or TeX Live 2025 with all of its updates.
+   - **Your computer.** [INSTALL.md](INSTALL.md) goes from a computer without LaTeX to the finished PDF on macOS, Windows and Linux. In short: install TeX Live 2026 (MacTeX on a Mac), run `python3 tools/check_setup.py`, which names anything that is missing, and build with `latexmk`.
    - **Overleaf.** Upload the ZIP as a new project, and in the project settings set the compiler to LuaLaTeX and the TeX Live version to 2026. This needs a paid or institutional plan: the free plan stops a build after 10 seconds, which is too short for LuaLaTeX with tagging. The template was not tested on Overleaf.
 4. Write your text in `chapters/`. Each chapter file says what belongs in it. Copy what you need from `examples/` and delete the rest.
-5. Check the PDF with `python3 tools/check_thesis.py thesis.pdf`.
+5. Check the PDF with `tools/check_thesis.py`, as described under [Checking the PDF](#checking-the-pdf).
 
 The first build runs LuaLaTeX four times and takes about a minute for the full example; a later build takes about 15 seconds. LuaLaTeX is required: pdfLaTeX and XeLaTeX cannot write the accessibility tags that the template relies on.
 
@@ -26,6 +26,7 @@ The first build runs LuaLaTeX four times and takes about a minute for the full e
 | Path | What it holds |
 | --- | --- |
 | `thesis.tex` | Start here: your details, six choices, and the list of chapters. |
+| `INSTALL.md` | How to install LaTeX on macOS, Windows and Linux, and how to build the PDF. |
 | `thesis-setup.tex` | The format: page layout, fonts, headings, colours, and the environments for pseudocode, listings and notes. You rarely edit it. |
 | `thesis-macros.tex` | Your own commands and hyphenation exceptions. |
 | `refs.bib` | Your sources, with one sample entry for each kind of source. |
@@ -33,9 +34,10 @@ The first build runs LuaLaTeX four times and takes about a minute for the full e
 | `examples/` | One file for each kind of figure, table and result, with comments that explain it. |
 | `figures/` | Image files, and plots made by scripts. |
 | `data/` | CSV files that charts read. |
-| `tools/` | The checker, the list of open notes, and the scripts that made the sample data and the sample plot. |
+| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, and the scripts that made the sample data and the sample plot. |
 | `docs/` | The example PDF and the preview picture of this page. |
-| `.github/workflows/build.yml` | The automated build and check. |
+| `latexmkrc` | Tells `latexmk` to build `thesis.tex` with LuaLaTeX. |
+| `.github/workflows/` | `build.yml` is the automated build and check. `install-test.yml` runs the steps of `INSTALL.md` on macOS, Windows and Linux. |
 
 ## The choices in thesis.tex
 
@@ -158,10 +160,13 @@ Each prints with a star in the PDF. `python3 tools/notes.py thesis.aux` lists th
 ## Checking the PDF
 
 ```
-python3 -m pip install -r tools/requirements.txt
-python3 tools/check_thesis.py thesis.pdf            # while writing
-python3 tools/check_thesis.py thesis.pdf --final    # before handing in
+python3 -m venv .venv                                        # once
+.venv/bin/python -m pip install -r tools/requirements.txt    # once
+.venv/bin/python tools/check_thesis.py thesis.pdf            # while writing
+.venv/bin/python tools/check_thesis.py thesis.pdf --final    # before handing in
 ```
+
+The first two lines put the two Python packages of the checker into a folder `.venv` beside the thesis. On Windows the commands differ a little: see [INSTALL.md](INSTALL.md#set-up-the-checker-of-the-finished-pdf).
 
 The checker measures the PDF itself, so it does not depend on how the PDF was made. It reports every point of the table above as PASS or FAIL, adds a NOTE where a person has to look or decide, and ends with exit code 1 when a point fails. With `--final` it also fails on placeholders in square brackets, star notes and blanks. It reads `thesis.log` beside the PDF and reports undefined references, missing characters and lines that stick out of the text area.
 
@@ -175,7 +180,7 @@ docker run --rm -v "$PWD:/data" verapdf/cli:v1.28.2 --flavour ua2 --format text 
 
 The two tools test different things. veraPDF passes a PDF in which a picture has no alt text or a table has no header cells, because LaTeX then leaves the picture out of the tags and a table without header cells is still valid. The checker fails both.
 
-`python3 tools/selftest.py` is for people who change the template or the checker. It builds copies of the template with one fault each, such as margins of 0.9 inch, 11-point type, a diagram without alt text or a list typed by hand, and confirms that the checker fails every copy for the right reason.
+`.venv/bin/python tools/selftest.py` is for people who change the template or the checker. It builds copies of the template with one fault each, such as margins of 0.9 inch, 11-point type, a diagram without alt text or a list typed by hand, and confirms that the checker fails every copy for the right reason.
 
 Tested on December 11, 2026 on Linux: with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), with both values of `\thesisheadings` on each, and on TeX Live 2026 with each of the three typeface choices. In every one of these builds the example PDF passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. The builds used the free stand-ins for the three typefaces (see Typefaces below). Overleaf, Windows and macOS were not tested.
 
@@ -202,7 +207,9 @@ The free typefaces come with TeX Live. Arimo and Carlito have the letter widths 
 
 ## When something goes wrong
 
-- **`\DocumentMetadata` is undefined, the key `tagging` is unknown, or the build stops in `thesis-setup.tex`.** The LaTeX installation is too old: the template needs LaTeX 2025-11-01 or later. Update TeX Live, or choose TeX Live 2026 in the project settings on Overleaf.
+- **The build stops with "This template needs LuaLaTeX".** pdfLaTeX or XeLaTeX ran the file. Build with `latexmk`, or choose LuaLaTeX in your editor or in the project settings on Overleaf.
+- **The build stops with "This template needs LaTeX 2025-11-01 or later".** The LaTeX installation is too old. Install TeX Live 2026 as [INSTALL.md](INSTALL.md) describes, or choose TeX Live 2026 in the project settings on Overleaf.
+- **`latexmk` or `lualatex` is not found, or a package or a font is missing.** Run `python3 tools/check_setup.py`. It names what is missing and prints the command that installs it.
 - **"Infinite glue shrinkage found in box being split" with TeX Live 2025.** LaTeX raises and ignores this message itself where a long table crosses a page. The page is not affected, and TeX Live 2026 no longer prints it.
 - **The checker reports that the heading settings do not fit the LaTeX release, or the log holds "Unknown template key".** The department style sets LaTeX's heading code, which is still under development, and a release newer than the tested ones has renamed a setting. Set `\thesisheadings` to `plain` in `thesis.tex`, or build with TeX Live 2026.
 - **The automated build should use another TeX Live.** It uses TeX Live 2026, the release the template was tested with, so that a thesis builds the same way for as long as it is written. The image names are at the top of `.github/workflows/build.yml`.
