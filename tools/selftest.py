@@ -151,6 +151,32 @@ def font_names_case():
             "are recognised" if not wrong else "not recognised: " + ", ".join(wrong))
 
 
+def log_errors_case():
+    """Which lines of a log count as errors, in the forms that three releases of TeX Live write."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import check_thesis
+    stop = "Infinite glue shrinkage found in box being split."
+    here = "./examples/tables/long-table.tex:76: "
+    table = [
+        # the log, the number of errors, the number of reports that LaTeX steps over
+        ("! " + stop + "\n", 0, 1),
+        ((here + stop)[:79] + "\n" + (here + stop)[79:] + "\n", 0, 1),
+        ((here + "ignored: " + stop)[:80] + "\n" + (here + "ignored: " + stop)[80:] + "\n", 0, 1),
+        (here + "ignored: " + stop + "\n", 0, 1),
+        ("! Undefined control sequence.\n" + here + "ignored: " + stop + "\n", 1, 1),
+        ("./chapters/01-introduction.tex:12: Undefined control sequence.\n", 1, 0),
+        ("! Infinite glue shrinkage found in a paragraph.\n", 1, 0),
+        ("./thesis.tex:80: warning: something\nLaTeX Warning: Label(s) may have changed.\n", 0, 0),
+    ]
+    wrong = []
+    for number, (log, errors, stepped_over) in enumerate(table, 1):
+        found = check_thesis.log_errors(check_thesis.joined(log))
+        if (len(found[0]), len(found[1])) != (errors, stepped_over):
+            wrong.append(f"log {number}: {len(found[0])} errors and {len(found[1])} stepped over")
+    return ("log-errors", "the error lines of a build log", not wrong,
+            "are told apart from the reports that LaTeX steps over" if not wrong else "; ".join(wrong))
+
+
 def run(cmd, cwd):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace")
 
@@ -211,6 +237,7 @@ def main():
     ok, line = judge(code, fails, r"placeholder\(s\) in square brackets")
     results.append(("final", "the template with --final", ok, line))
     results.append(font_names_case())
+    results.append(log_errors_case())
     for name, what, change, expected in PDF_CASES:
         target = work / f"{name}.pdf"
         with pikepdf.open(base / "thesis.pdf") as pdf:

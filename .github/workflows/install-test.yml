@@ -60,7 +60,10 @@ jobs:
           for package in $(sed 's/^.* install //' install-commands.txt); do
             grep -q -- "$package" INSTALL.md || { echo "INSTALL.md does not name $package"; exit 1; }
           done
-          while read -r command; do $command < /dev/null; done < install-commands.txt
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          while read -r command; do
+            $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
+          done < install-commands.txt
 
       - name: Set up the checker
         run: |
@@ -68,18 +71,31 @@ jobs:
           .venv/bin/python -m pip install --quiet -r tools/requirements.txt
           curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
 
-      # BasicTeX and MacTeX install TeX Live as it was in March 2026. This
-      # build shows that the template works with it before any update.
+      # BasicTeX and MacTeX install TeX Live as it was in March 2026, with
+      # LaTeX 2025-11-01. This build shows that the template works with it
+      # before any update.
       - name: Build and check with TeX Live as installed
         run: |
           python3 tools/check_setup.py
           latexmk > build-as-installed.log 2>&1 || { tail -60 build-as-installed.log; exit 1; }
           grep -E 'LaTeX2e <|Output written' build-as-installed.log | tail -2
+          grep -n -A1 'Infinite glue' thesis.log || true
           .venv/bin/python tools/check_thesis.py thesis.pdf | tee check-as-installed.txt
           java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee verapdf-as-installed.txt
           grep -q '^PASS ' verapdf-as-installed.txt
 
-      - name: Update TeX Live, as the guide says
+      # A Mac without Homebrew has the Python of Apple's command line tools.
+      - name: The scripts with the Python that comes from Apple
+        run: |
+          /usr/bin/python3 --version
+          /usr/bin/python3 tools/check_setup.py | tail -4
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv-apple"
+          "$RUNNER_TEMP/venv-apple/bin/python" -m pip install --quiet -r tools/requirements.txt
+          "$RUNNER_TEMP/venv-apple/bin/python" -m pip list 2>/dev/null | grep -i -E 'pymupdf|pikepdf'
+          "$RUNNER_TEMP/venv-apple/bin/python" tools/check_thesis.py thesis.pdf | tail -1
+          "$RUNNER_TEMP/venv-apple/bin/python" tools/notes.py | tail -2
+
+      - name: Update TeX Live, which the guide leaves to the reader
         run: sudo tlmgr update --all > tlmgr-update.log 2>&1 || { tail -40 tlmgr-update.log; exit 1; }
 
       - name: Build and check with each typeface
@@ -133,7 +149,16 @@ jobs:
           Invoke-WebRequest -Uri https://mirror.ctan.org/systems/texlive/tlnet/install-tl.zip -OutFile "$env:RUNNER_TEMP\install-tl.zip"
           Expand-Archive "$env:RUNNER_TEMP\install-tl.zip" -DestinationPath "$env:RUNNER_TEMP\install-tl"
           $folder = (Get-ChildItem "$env:RUNNER_TEMP\install-tl" -Directory | Select-Object -First 1).FullName
-          & "$folder\install-tl-windows.bat" -no-gui -no-interaction -scheme small -paper letter -no-doc-install -no-src-install
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          foreach ($try in 1, 2, 3) {
+            & "$folder\install-tl-windows.bat" -no-gui -no-interaction -scheme small -paper letter -no-doc-install -no-src-install
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Output "try $try ended with exit code $LASTEXITCODE"
+            if ($try -lt 3) {
+              if (Test-Path C:\texlive) { Remove-Item C:\texlive -Recurse -Force }
+              Start-Sleep -Seconds 60
+            }
+          }
           if ($LASTEXITCODE -ne 0) { throw "install-tl ended with exit code $LASTEXITCODE" }
           # The installer puts this folder on the PATH of new terminals. A job has to be told.
           $bin = (Get-ChildItem C:\texlive -Directory | Where-Object Name -match '^\d{4}$' | Select-Object -Last 1).FullName + '\bin\windows'
@@ -220,8 +245,18 @@ jobs:
           wget -nv https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
           zcat < install-tl-unx.tar.gz | tar xf -
           cd install-tl-2*
-          perl ./install-tl --no-interaction --paper=letter --scheme=small > /tmp/install-tl.log 2>&1 || { tail -40 /tmp/install-tl.log; exit 1; }
-          tail -25 /tmp/install-tl.log
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          for try in 1 2 3; do
+            if perl ./install-tl --no-interaction --paper=letter --scheme=small > /tmp/install-tl.log 2>&1; then break; fi
+            tail -8 /tmp/install-tl.log
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "try $try failed, once more in a minute"
+            find /usr/local/texlive -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+            sleep 60
+          done
+          grep -m 2 -E 'Installing \[' /tmp/install-tl.log || true
+          tail -12 /tmp/install-tl.log
+          du -sh /usr/local/texlive
           # The guide adds this folder to the PATH in ~/.profile. A job has to be told.
           ls -d /usr/local/texlive/20*/bin/* >> "$GITHUB_PATH"
 
@@ -238,7 +273,9 @@ jobs:
           for package in $(sed 's/^.* install //' install-commands.txt); do
             grep -q -- "$package" INSTALL.md || { echo "INSTALL.md does not name $package"; exit 1; }
           done
-          while read -r command; do $command < /dev/null; done < install-commands.txt
+          while read -r command; do
+            $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
+          done < install-commands.txt
 
       - name: Set up the checker
         run: |
@@ -333,7 +370,7 @@ jobs:
           grep -q -F -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
           $command -y -qq > /tmp/apt-install.log 2>&1 || { tail -40 /tmp/apt-install.log; exit 1; }
           dpkg-query -W -f '${Package} ${Version}\n' texlive-luatex texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures latexmk tex-gyre
-          lualatex --version | head -1
+          lualatex --version | sed -n 1p
 
       - name: Set up the checker
         run: |

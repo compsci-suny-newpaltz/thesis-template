@@ -236,7 +236,7 @@ class Tex:
 
     def how_to_update(self):
         if self.miktex:
-            return "Open MiKTeX Console, choose Updates, and install all updates."
+            return "Open MiKTeX Console, choose Updates, and install all updates. Or run:  miktex packages update"
         if self.vendor:
             return (f"{self.name()} is older than the template needs. Install TeX Live from TUG "
                     f"as {GUIDE} describes; it can stand beside the packaged one.")
@@ -255,7 +255,8 @@ class Tex:
         """The lines that say how to install packages on this computer."""
         packages = " ".join(sorted(set(packages)))
         if self.miktex:
-            return [f"Install in MiKTeX Console, under Packages:  {packages}"]
+            return [f"Install with:  miktex packages install {packages}",
+                    "MiKTeX Console does the same under Packages."]
         if self.own_tlmgr():
             return ["Install with:  " + self.tlmgr("install " + packages),
                     "If tlmgr answers that it has to be updated first:  " + self.tlmgr("update --self")]
@@ -331,7 +332,9 @@ def check_programs(rep, tex, work):
                        [f"Install TeX Live as {GUIDE} describes. After the installation, open a new terminal."])
         return False
     code, out = run([tex.lualatex, "--version"], timeout=120)
-    tex.banner = (out.strip().splitlines() or [""])[0]
+    lines = out.strip().splitlines() or [""]
+    # MiKTeX can print a remark of its own before the line that names the program.
+    tex.banner = next((line for line in lines if line.startswith("This is ")), lines[0])
     if code != 0:
         rep.failed(f"LuaLaTeX is at {tex.lualatex} and does not start", [tex.banner[:200]])
         return False

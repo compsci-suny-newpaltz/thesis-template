@@ -1021,6 +1021,31 @@ def joined(log):
     return "\n".join(out)
 
 
+# "Infinite glue shrinkage found in box being split", with a line break allowed at any letter:
+# the engine breaks a long log line wherever it reaches its limit.
+SPLIT_REPORT = r"\n?".join(re.escape(c) for c in "Infinite glue shrinkage found in box")
+
+
+def log_errors(log):
+    """The error lines of a log, and the reports that LaTeX raises on purpose and steps over.
+
+    An error line starts with "! ", or with file:line: when the build ran with -file-line-error.
+    The LaTeX kernel reads the marks of a page by splitting a copy of it. A page that ends inside a
+    long table holds glue that can shrink without limit, so TeX reports "Infinite glue shrinkage
+    found in box being split" there, and LaTeX carries on. LuaTeX before 1.24 writes the report as
+    an error, LuaTeX 1.24 with LaTeX 2025-11-01 writes it with the word "ignored:", and LaTeX
+    2026-11-01 does not write it at all.
+    """
+    errors, stepped_over = [], []
+    for m in re.finditer(r"^(?:! .+|\S+:\d+: (?!warning).+)$", log, re.M):
+        report = re.search(SPLIT_REPORT, log[m.start():m.end() + 60])
+        if report and report.start() < len(m.group(0)):
+            stepped_over.append(m.group(0))
+        else:
+            errors.append(m.group(0))
+    return errors, stepped_over
+
+
 def check_log(rep, path):
     rep.section(f"Build log ({path.name})")
     log = joined(path.read_text(encoding="utf-8", errors="replace"))
@@ -1033,13 +1058,7 @@ def check_log(rep, path):
     cites = sorted(set(re.findall(r"Citation `([^']+)' on page", log)))
     twice = sorted(set(re.findall(r"LaTeX Warning: Label `([^']+)' multiply defined", log)))
     rerun = bool(re.search(r"Rerun to get|Label\(s\) may have changed|Please rerun", log))
-    errors = re.findall(r"^(?:! .+|\S+:\d+: (?!warning).+)$", log, re.M)
-    # The LaTeX kernel reads the marks of a page by splitting a copy of it. A page that ends inside
-    # a long table holds glue that can shrink without limit, so TeX reports "Infinite glue shrinkage
-    # found in box being split". The kernel provokes and ignores that report on purpose; engines
-    # before LuaTeX 1.24 (TeX Live 2025 and older) still write the line to the log.
-    ignored = [e for e in errors if "Infinite glue shrinkage found in box" in e]
-    errors = [e for e in errors if e not in ignored]
+    errors, ignored = log_errors(log)
     missing = sorted(set(re.findall(r"Missing character: There is no (\S+) ", log)))
     wide = [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log)]
     high = [float(x) for x in re.findall(r"Overfull \\vbox \(([\d.]+)pt too high\)", log)]
@@ -1055,8 +1074,8 @@ def check_log(rep, path):
     rep.check(not errors, "No error in the log", f"{len(errors)} error line(s) in the log, the first: "
               + (errors[0][:150] if errors else ""))
     if ignored:
-        rep.note(f"{len(ignored)} report(s) of infinite shrink where a long table crosses a page. The LaTeX kernel "
-                 "raises and ignores them itself in releases before TeX Live 2026; the pages are not affected")
+        rep.note(f"{len(ignored)} report(s) of infinite shrink where a long table crosses a page. LaTeX raises them "
+                 "itself and carries on, up to the release 2025-11-01; the pages are not affected")
     rep.check(not missing, "No character is missing from a font", "Character(s) missing from a font: " + " ".join(missing[:20]))
     big = [x for x in wide if x > OVERFULL_PT]
     if big:
