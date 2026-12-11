@@ -120,7 +120,7 @@ The first run downloads the image (about 2.5 GB). `--user` makes the PDF belong 
 
 ## If the installation stops
 
-Many servers hold a copy of TeX Live. The installer, `tlmgr` and the address `mirror.ctan.org` pick one of them, and each call can reach another one. A server that is caught in the middle of its daily update answers with files that do not match their checksums, and now and then one has a faulty certificate. The installer then ends with "Installation failed", `tlmgr` with an error, and `wget` or `curl` with a message about a certificate. Run the same command again, at once or an hour later. This happened three times in the tests for this page, once with checksums and twice with a certificate, and each time the same command worked on the next try. The same goes for MiKTeX, whose server did not answer once.
+Many servers hold a copy of TeX Live. The installer, `tlmgr` and the address `mirror.ctan.org` pick one of them, and each call can reach another one. A server that is caught in the middle of its daily update answers with files that do not match their checksums, and now and then one has a faulty certificate. The installer then ends with "Installation failed", `tlmgr` with an error, and `wget` or `curl` with a message about a certificate. Run the same command again, at once or an hour later. This happened several times in the tests for this page, with checksums and with certificates, and each time the same command worked on the next try. The same goes for MiKTeX, whose server did not answer once.
 
 ## Check the installation
 
