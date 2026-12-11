@@ -1,0 +1,271 @@
+% =====================================================================
+%  figure-setup.tex: what every figure of the paper starts with.
+%
+%  A figure of the paper is a small LaTeX file of its own in this folder.
+%  It makes a PDF that is exactly as wide as one column of an IEEE
+%  journal (3.5 in) or as its page (7.16 in), with type of 9 and 10 pt,
+%  and the paper includes that PDF. IEEE asks for every figure as a file
+%  of its own with the final files of an article, in the size in which it
+%  is printed and with its fonts embedded: the PDFs in this folder are
+%  those files.
+%
+%      pdflatex line-chart     builds line-chart.pdf
+%      latexmk                 builds every figure of this folder
+%
+%  A figure file looks like this:
+%
+%      \documentclass[11pt]{article}     % 11pt: see "Type" below
+%      \input{figure-setup}
+%      \begin{document}
+%      \begin{ieeefigure}{column}      % or {page}
+%        \begin{tikzpicture}[diagram, alt={What the picture shows.}]
+%          ...
+%        \end{tikzpicture}
+%      \end{ieeefigure}
+%      \end{document}
+%
+%  The colors and the styles of lines, bars and boxes are those of the
+%  thesis template, so a picture can move between a thesis and a paper
+%  as it is:
+%      diagram                    the first key of every picture
+%      box, tint=<color>, frame   boxes of a diagram
+%      flow, reply                arrows of a diagram, solid and dashed
+%      small text, heading        labels of a diagram
+%      part label                 the (a), (b) under the parts of a figure
+%      coordinate axis, vector=<color>, guide    geometry
+%      thesis chart, thesis chart 3d             the look of an axis
+%      series a to series d, series quiet        lines with marks
+%      bars a to bars d, bar legend              bars and their legend
+%      scale one sided, scale two sided          color scales
+%      color style=<name>         other colors for one picture
+%      \vect{w}, \mat{A}, \norm{x}, \R     notation in formulas (see "Formulas")
+%  The colors are dInk (text and outlines), dGray (quiet lines) and
+%  dFirst, dSecond, dThird and dFourth (the series).
+%
+%  This file is written by tools/make_ieee.py of the thesis template
+%  from thesis-setup.tex, where each of these styles is explained. If
+%  you have the whole template, change the styles there and run the
+%  script. If you have only this folder, change them here.
+% =====================================================================
+
+% --- The one choice --------------------------------------------------
+% The colors of all figures: standard, bright, gray or blues. IEEE prints
+% in black and white unless the authors pay for color, and shows color
+% online. The styles below pair every color with a dash pattern, a mark
+% or a fill pattern, so each of the four choices can be read in gray.
+\newcommand{\figurecolors}{standard}
+
+% --- Type ------------------------------------------------------------
+% Times for text and formulas, as in the paper. IEEE names Times New
+% Roman, Helvetica, Arial, Cambria and Symbol as the fonts for figures;
+% these are the free look-alikes that come with LaTeX, and they are
+% embedded in the PDF.
+%
+% IEEE asks for type of about 9 to 10 pt in a figure at its printed size
+% (its template for IEEE Access: about 8 to 10 pt). The styles below set
+% the small type of a picture with \footnotesize and its normal type with
+% \small. With the class option 11pt of a figure file these are 9 pt and
+% 10 pt. Do not scale a picture: the type would be scaled with it.
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+
+% --- Formulas ----------------------------------------------------------
+% The packages for formulas that the paper loads, and the commands for
+% vectors, matrices and norms that the figures of the thesis template
+% use (thesis-macros.tex there), so that a picture with such a label
+% builds here as it is. A vector is set in bold italic letters, as \bm
+% sets it in the paper. Change a definition here and every figure
+% follows.
+\usepackage{amsmath,amssymb}
+\DeclareMathAlphabet{\mathbfit}{T1}{ptm}{b}{it}
+\newcommand{\vect}[1]{\mathbfit{#1}}               % a vector
+\newcommand{\mat}[1]{\mathbfit{#1}}                % a matrix
+\newcommand{\transpose}{^{\top}}                   % transpose
+\newcommand{\norm}[1]{\lVert #1 \rVert}            % norm
+\newcommand{\abs}[1]{\lvert #1 \rvert}             % absolute value
+\newcommand{\inner}[2]{\langle #1, #2 \rangle}     % inner product
+\newcommand{\R}{\mathbb{R}}                        % the real numbers
+\newcommand{\grad}{\nabla}                         % gradient
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\E}{E}                        % expected value
+
+% --- Drawing ---------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds,
+  shapes.geometric, shapes.misc, decorations.pathreplacing, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics, fillbetween}
+
+% The thesis template writes the alt text of a picture into the tags of
+% the PDF. A figure file keeps the text, so that the picture can go into
+% a thesis as it is; here it is read and not used.
+\tikzset{alt/.code={}}
+
+\newcommand{\thesiscolors}{\figurecolors}
+% --- Colors of diagrams and charts ---------------------------------------
+\definecolor{dInk}{RGB}{26,32,44}           % 16.3:1
+\definecolor{dGray}{RGB}{92,96,102}         %  6.3:1
+\definecolor{standard1}{RGB}{0,90,181}      %  6.7:1  blue
+\definecolor{standard2}{RGB}{176,72,0}      %  5.6:1  orange
+\definecolor{standard3}{RGB}{0,112,84}      %  6.1:1  green
+\definecolor{standard4}{RGB}{110,60,160}    %  7.5:1  purple
+\definecolor{bright1}{RGB}{0,114,178}       %  5.2:1  blue
+\definecolor{bright2}{RGB}{213,94,0}        %  3.9:1  vermilion
+\definecolor{bright3}{RGB}{0,158,115}       %  3.4:1  green
+\definecolor{bright4}{RGB}{204,121,167}     %  3.1:1  pink
+\definecolor{gray1}{RGB}{26,26,26}          % 17.4:1
+\definecolor{gray2}{RGB}{77,77,77}          %  8.5:1
+\definecolor{gray3}{RGB}{115,115,115}       %  4.7:1
+\definecolor{gray4}{RGB}{145,145,145}       %  3.2:1
+\definecolor{blues1}{RGB}{8,48,107}         % 12.8:1
+\definecolor{blues2}{RGB}{8,81,156}         %  7.9:1
+\definecolor{blues3}{RGB}{33,113,181}       %  5.1:1
+\definecolor{blues4}{RGB}{66,146,198}       %  3.4:1
+\makeatletter
+\newcommand{\thesisusecolors}[1]{%
+  \begingroup\edef\thesis@tmp{\endgroup\noexpand\thesis@usecolors{#1}}\thesis@tmp}
+\newcommand{\thesis@usecolors}[1]{%
+  \@ifundefinedcolor{#11}
+    {\PackageError{thesis-setup}{Unknown color style '#1'}
+       {Use standard, bright, gray or blues, or define the colors #11 to
+        #14 beside the colors of those four styles.}}
+    {\colorlet{dFirst}{#11}\colorlet{dSecond}{#12}%
+     \colorlet{dThird}{#13}\colorlet{dFourth}{#14}}}
+\makeatother
+\thesisusecolors{\thesiscolors}
+\tikzset{color style/.code={\thesisusecolors{#1}}}
+
+% --- Shared TikZ styles --------------------------------------------------
+\tikzset{
+  diagram/.style = {font=\small, text=dInk, line cap=round, line join=round,
+                    >={Stealth[length=2.4mm, width=1.9mm]}},
+  box/.style     = {draw=dInk, line width=0.8pt, rounded corners=3pt, fill=white,
+                    align=center, inner xsep=8pt, inner ysep=6pt, minimum height=9mm},
+  tint/.style    = {box, draw=#1, fill=#1!12},
+  frame/.style   = {draw=dGray, line width=0.6pt, rounded corners=6pt, inner sep=9pt},
+  flow/.style    = {->, draw=dInk, line width=0.9pt},
+  reply/.style   = {flow, dashed},
+  small text/.style = {font=\footnotesize, text=dInk, inner sep=2pt},
+  heading/.style = {font=\small, text=dInk},
+  coordinate axis/.style = {->, draw=dInk, line width=0.7pt},
+  vector/.style  = {-{Stealth[length=2.9mm, width=2.3mm]}, draw=#1, line width=1.3pt},
+  vector/.default = dFirst,
+  guide/.style   = {draw=dGray, line width=0.6pt, dashed},
+}
+
+% --- Shared look of the charts -------------------------------------------
+\pgfplotsset{thesis chart/.style={
+    width=0.84\linewidth, height=6.0cm,
+    axis lines*=left, axis line style={draw=dInk, line width=0.7pt},
+    ymajorgrids, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
+  }}
+\pgfplotsset{thesis chart 3d/.style={
+    width=0.74\linewidth, height=7.0cm,
+    axis line style={draw=dInk, line width=0.6pt},
+    grid=major, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
+  }}
+\pgfplotsset{
+  scale one sided/.style={colormap={thesis one sided}{color=(dFirst!8) color=(dFirst!55) color=(dFirst)}},
+  scale two sided/.style={colormap={thesis two sided}{color=(dSecond) color=(white) color=(dFirst)}},
+}
+\pgfplotsset{
+  only rows/.style 2 args={x filter/.code={%
+      \edef\thesisrowvalue{\thisrow{#1}}\edef\thesisrowwanted{#2}%
+      \ifx\thesisrowvalue\thesisrowwanted\else\def\pgfmathresult{}\fi}},
+}
+\pgfplotsset{
+  series a/.style={draw=dFirst, line width=1.1pt, mark=*, mark size=2pt,
+                   mark options={solid, fill=dFirst, draw=dFirst}},
+  series b/.style={draw=dSecond, line width=1.1pt, dashed, mark=square*, mark size=1.9pt,
+                   mark options={solid, fill=dSecond, draw=dSecond}},
+  series c/.style={draw=dThird, line width=1.1pt, dotted, mark=triangle*, mark size=2.4pt,
+                   mark options={solid, fill=dThird, draw=dThird}},
+  series d/.style={draw=dFourth, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.4pt,
+                   mark options={solid, fill=dFourth, draw=dFourth}},
+  series quiet/.style={draw=dGray, line width=0.7pt, mark=none},
+  bars a/.style={draw=dFirst, fill=dFirst!25, line width=0.8pt},
+  bars b/.style={draw=dSecond, line width=0.8pt, pattern=north east lines, pattern color=dSecond},
+  bars c/.style={draw=dThird, line width=0.8pt, pattern=crosshatch dots, pattern color=dThird},
+  bars d/.style={draw=dFourth, fill=dFourth, line width=0.8pt},
+  bar legend/.style={legend image code/.code={
+      \draw[##1, line width=0.8pt] (0cm,-0.12cm) rectangle (0.42cm,0.16cm);}},
+  ybar legend/.style={bar legend},
+  xbar legend/.style={bar legend},
+}
+
+% --- Sizes for a column ------------------------------------------------
+% A chart fills the width of its figure unless it says otherwise. Give a
+% chart with labels beside it a smaller width, such as 0.9\linewidth.
+\pgfplotsset{
+  thesis chart/.append style={width=\linewidth, height=5.4cm},
+  thesis chart 3d/.append style={width=\linewidth, height=6.2cm},
+}
+
+% --- Figures of several parts -----------------------------------------
+% IEEE's template: a figure of several parts is one file, and the labels
+% (a), (b), (c) stand centered below each part in 8 pt Times.
+\tikzset{part label/.style={font=\fontsize{8}{9.5}\selectfont, text=dInk, anchor=north, inner sep=2pt}}
+
+% --- The page of a figure ----------------------------------------------
+% \begin{ieeefigure}{column} sets what follows in a box of 3.5 in, and
+% \begin{ieeefigure}{page} in a box of 7.16 in. The PDF page is that box:
+% as wide as named and as tall as the picture, without a margin. Inside,
+% \linewidth is the width of the figure and the type is 9 pt. A picture
+% that is wider than its figure stops the build with its excess. The
+% third width, photo, is the 1 in of the photograph beside a biography.
+\newlength{\figurewidth}
+\newsavebox{\figurebox}
+\makeatletter
+\newcommand{\figurewidth@column}{3.5in}
+\newcommand{\figurewidth@page}{7.16in}
+\newcommand{\figurewidth@photo}{1in}
+\newenvironment{ieeefigure}[1]{%
+  \@ifundefined{figurewidth@#1}%
+    {\PackageError{figure-setup}{Unknown figure width '#1'}{Write column, page or photo.}%
+     \setlength{\figurewidth}{\figurewidth@column}}%
+    {\setlength{\figurewidth}{\csname figurewidth@#1\endcsname}}%
+  \setlength{\linewidth}{\figurewidth}\setlength{\columnwidth}{\figurewidth}%
+  \setlength{\textwidth}{\figurewidth}\hsize=\figurewidth
+  \footnotesize
+  \begin{lrbox}{\figurebox}\ignorespaces}
+ {\unskip\end{lrbox}%
+  \ifdim\wd\figurebox>\figurewidth
+    \PackageError{figure-setup}{The picture is
+      \the\dimexpr\wd\figurebox-\figurewidth\relax\space wider than its figure
+      (\the\figurewidth)}{Give the chart a smaller width, or the diagram less room.}%
+  \fi
+  \setbox\figurebox\hbox to\figurewidth{\hss\box\figurebox\hss}%
+  \ifdefined\pdfpagewidth
+    \pdfpagewidth=\wd\figurebox
+    \pdfpageheight=\dimexpr\ht\figurebox+\dp\figurebox\relax
+    \pdfhorigin=0pt \pdfvorigin=0pt
+  \else
+    \pagewidth=\wd\figurebox
+    \pageheight=\dimexpr\ht\figurebox+\dp\figurebox\relax
+    \pdfvariable horigin 0pt \pdfvariable vorigin 0pt
+  \fi
+  \hoffset=0pt \voffset=0pt
+  \shipout\box\figurebox}
+\makeatother
+
+% No date and no random identifier in the PDF: on one LaTeX installation
+% the same source gives the same file, so a figure that did not change
+% does not show up as changed in git.
+\ifdefined\pdfinfoomitdate
+  \pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=-1
+\fi

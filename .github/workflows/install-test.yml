@@ -5,6 +5,9 @@
 # tools/check_setup.py name what is missing, installs it with the command
 # that the script printed, builds the thesis with each of the three
 # typefaces, and checks every PDF with tools/check_thesis.py and veraPDF.
+# At its end each job does the same for the article in IEEE journal format:
+# the install command of ieee/README.md, the figures and the paper with
+# pdfLaTeX, and tools/check_paper.py.
 #
 # It does not run on a normal push. Start it by hand (Actions, "Test the
 # install guide", Run workflow), or push a branch whose name starts with
@@ -142,6 +145,26 @@ jobs:
           java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee verapdf-updated.txt
           grep -q '^PASS ' verapdf-updated.txt
 
+      # The article in IEEE journal format (ieee/README.md): the one more
+      # install command that the page gives, then the figures and the paper
+      # with pdfLaTeX, and the checker of the paper.
+      - name: The IEEE paper, with the install command of ieee/README.md
+        if: ${{ !cancelled() }}
+        run: |
+          command=$(grep -m 1 '^tlmgr install ' ieee/README.md)
+          echo "sudo $command"
+          grep -q -F -x -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
+          sudo $command < /dev/null || { echo "once more in a minute"; sleep 60; sudo $command < /dev/null; }
+          cd ieee/figures
+          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          cd ..
+          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          cd ..
+          grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
+          .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
+          grep -q '^RESULT .* 0 failed' check-ieee.txt
+          cp ieee/paper-journal.pdf paper-journal.pdf
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -152,6 +175,8 @@ jobs:
             check-*.txt
             verapdf-*.txt
             build-*.log
+            paper-journal.pdf
+            selftest-ieee.txt
           if-no-files-found: warn
 
   windows:
@@ -260,6 +285,30 @@ jobs:
           }
           Select-String -Path check-*.txt -Pattern '^RESULT|The text is set in' | ForEach-Object { "$($_.Filename): $($_.Line)" }
 
+      # The article in IEEE journal format (ieee/README.md): the one more
+      # install command that the page gives, then the figures and the paper
+      # with pdfLaTeX, and the checker of the paper.
+      - name: The IEEE paper, with the install command of ieee/README.md
+        if: ${{ !cancelled() }}
+        run: |
+          $line = (Select-String -Path ieee\README.md -Pattern '^tlmgr install (.*)$' | Select-Object -First 1).Matches[0].Groups[1].Value.Trim()
+          Write-Output "tlmgr install $line"
+          if (-not (Get-Content INSTALL.md -Raw).Contains("tlmgr install $line")) { throw "INSTALL.md does not have this command" }
+          $packages = $line -split '\s+'
+          tlmgr install @packages
+          if ($LASTEXITCODE -ne 0) { throw "tlmgr ended with exit code $LASTEXITCODE" }
+          Push-Location ieee\figures
+          cmd /c "latexmk > ..\..\build-ieee-figures.log 2>&1"
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\..\build-ieee-figures.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
+          Set-Location ..
+          cmd /c "latexmk > ..\build-ieee-paper.log 2>&1"
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\build-ieee-paper.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
+          Pop-Location
+          Select-String -Path build-ieee-paper.log -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
+          .venv\Scripts\python tools\check_paper.py ieee\paper-journal.pdf | Tee-Object check-ieee.txt
+          if ($LASTEXITCODE -ne 0) { throw "the checker of the paper ended with exit code $LASTEXITCODE" }
+          Copy-Item ieee\paper-journal.pdf paper-journal.pdf
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -270,6 +319,8 @@ jobs:
             check-*.txt
             verapdf-*.txt
             build-*.log
+            paper-journal.pdf
+            selftest-ieee.txt
           if-no-files-found: warn
 
   linux:
@@ -434,6 +485,43 @@ jobs:
           test "$(stat -c %U thesis.pdf)" = "$(id -un)"
           "$GITHUB_WORKSPACE/.venv/bin/python" tools/check_thesis.py thesis.pdf | tail -1
 
+      # The article in IEEE journal format (ieee/README.md): the one more
+      # install command that the page gives, then the figures and the paper
+      # with pdfLaTeX, and the checker of the paper.
+      - name: The IEEE paper, with the install command of ieee/README.md
+        if: ${{ !cancelled() }}
+        run: |
+          command=$(grep -m 1 '^tlmgr install ' ieee/README.md)
+          echo "$command"
+          grep -q -F -x -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
+          $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
+          cd ieee/figures
+          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          cd ..
+          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          cd ..
+          grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
+          .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
+          grep -q '^RESULT .* 0 failed' check-ieee.txt
+          cp ieee/paper-journal.pdf paper-journal.pdf
+
+      # The four commands of ieee/README.md, and the self-test of the checker.
+      - name: The IEEE paper without latexmk, and the self-test of its checker
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir "$RUNNER_TEMP/paper" && cp -r ieee/. "$RUNNER_TEMP/paper/"
+          cd "$RUNNER_TEMP/paper"
+          latexmk -C > /dev/null 2>&1
+          pdflatex -interaction=nonstopmode -halt-on-error paper-journal > manual.log 2>&1 || { tail -40 manual.log; exit 1; }
+          bibtex paper-journal
+          for run in 2 3; do
+            pdflatex -interaction=nonstopmode -halt-on-error paper-journal > manual.log 2>&1 || { tail -40 manual.log; exit 1; }
+          done
+          if grep -E 'Rerun to get|undefined' manual.log; then echo "the third run still asks for another one"; exit 1; fi
+          "$GITHUB_WORKSPACE/.venv/bin/python" "$GITHUB_WORKSPACE/tools/check_paper.py" paper-journal.pdf | grep -E '^RESULT'
+          cd "$GITHUB_WORKSPACE"
+          .venv/bin/python tools/selftest_paper.py | tee selftest-ieee.txt | tail -3
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -444,6 +532,8 @@ jobs:
             check-*.txt
             verapdf-*.txt
             build-*.log
+            paper-journal.pdf
+            selftest-ieee.txt
           if-no-files-found: warn
 
   ubuntu-apt:
@@ -515,6 +605,27 @@ jobs:
           done
           grep -H -E '^RESULT|The text is set in' check-*.txt
 
+      # The article in IEEE journal format (ieee/README.md): the one more
+      # install command that the page gives, then the figures and the paper
+      # with pdfLaTeX, and the checker of the paper.
+      - name: The IEEE paper, with the install command of ieee/README.md
+        if: ${{ !cancelled() }}
+        run: |
+          command=$(grep -m 1 '^sudo apt install ' ieee/README.md)
+          echo "$command"
+          grep -q -F -x -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
+          $command -y -qq > /tmp/apt-ieee.log 2>&1 || { tail -40 /tmp/apt-ieee.log; exit 1; }
+          dpkg-query -W -f '${Package} ${Version}\n' texlive-publishers texlive-science texlive-pictures latexmk
+          cd ieee/figures
+          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          cd ..
+          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          cd ..
+          grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
+          .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
+          grep -q '^RESULT .* 0 failed' check-ieee.txt
+          cp ieee/paper-journal.pdf paper-journal.pdf
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -525,6 +636,8 @@ jobs:
             check-*.txt
             verapdf-*.txt
             build-*.log
+            paper-journal.pdf
+            selftest-ieee.txt
           if-no-files-found: warn
 
   miktex:
@@ -629,6 +742,25 @@ jobs:
           }
           Select-String -Path check-*.txt -Pattern '^RESULT|The text is set in' | ForEach-Object { "$($_.Filename): $($_.Line)" }
 
+      # The article in IEEE journal format (ieee/README.md). MiKTeX fetches
+      # the packages it needs during the build, so there is no install
+      # command here: the figures and the paper with pdfLaTeX, and the
+      # checker of the paper.
+      - name: The IEEE paper
+        if: ${{ !cancelled() }}
+        run: |
+          Push-Location ieee\figures
+          cmd /c "latexmk > ..\..\build-ieee-figures.log 2>&1"
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\..\build-ieee-figures.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
+          Set-Location ..
+          cmd /c "latexmk > ..\build-ieee-paper.log 2>&1"
+          if ($LASTEXITCODE -ne 0) { Get-Content ..\build-ieee-paper.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
+          Pop-Location
+          Select-String -Path build-ieee-paper.log -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
+          .venv\Scripts\python tools\check_paper.py ieee\paper-journal.pdf | Tee-Object check-ieee.txt
+          if ($LASTEXITCODE -ne 0) { throw "the checker of the paper ended with exit code $LASTEXITCODE" }
+          Copy-Item ieee\paper-journal.pdf paper-journal.pdf
+
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -639,4 +771,6 @@ jobs:
             check-*.txt
             verapdf-*.txt
             build-*.log
+            paper-journal.pdf
+            selftest-ieee.txt
           if-no-files-found: warn

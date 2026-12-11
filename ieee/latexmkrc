@@ -1,0 +1,20 @@
+# Settings for latexmk in this folder. With this file, the command
+#     latexmk
+# builds paper-journal.pdf. It builds paper-access.pdf as well once the
+# files of IEEE's template for IEEE Access lie in this folder (see
+# README.md). latexmk runs pdfLaTeX and BibTeX as often as the
+# cross-references need.
+
+# Build with pdfLaTeX: IEEE's classes and fonts are made for it.
+$pdf_mode = 1;
+
+# The files to build when the command names none: each paper that is in
+# the folder, and the one for IEEE Access only where IEEE's class is.
+@default_files = grep { -e $_ } ('paper-journal.tex');
+push @default_files, 'paper-access.tex' if -e 'paper-access.tex' && -e 'ieeeaccess.cls';
+warn "Note: paper-access.tex is not built, because IEEE's class ieeeaccess.cls is not in this folder. README.md says where to get it.\n"
+  if -e 'paper-access.tex' && !-e 'ieeeaccess.cls';
+
+# Stop at the first error, print it as file:line: message, and never wait
+# for an answer at a "?" prompt.
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';

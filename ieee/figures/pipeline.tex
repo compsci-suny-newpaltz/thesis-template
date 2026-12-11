@@ -1,0 +1,38 @@
+% Figure: a pipeline (stages in a row, with what passes between them), as
+% wide as the page.
+%
+% A diagram of the whole system is the usual figure across both columns.
+% The stages are placed with the positioning library (right=of ...), so
+% adding or removing one does not need new coordinates.
+\documentclass[11pt]{article}
+\input{figure-setup}
+\begin{document}
+\begin{ieeefigure}{page}
+  \begin{tikzpicture}[diagram, node distance=13mm,
+      alt={Pipeline of five stages from left to right: collect, clean, extract
+        features, train, evaluate. A solid arrow joins each stage to the next.
+        Under each arrow a label names what passes along it: raw records,
+        clean records, a feature table, and a model. A dashed arrow leads from
+        evaluate back to extract features and is labeled revise the
+        features.},
+      stage/.style={tint=dFirst, minimum width=23mm, minimum height=11mm},
+      passes/.style={small text, text=dInk, align=center}]
+    \node[stage]                         (collect)  {Collect};
+    \node[stage, right=of collect]       (clean)    {Clean};
+    \node[stage, right=of clean]         (features) {Extract\\features};
+    \node[stage, right=of features]      (train)    {Train};
+    \node[tint=dThird, minimum width=23mm, minimum height=11mm, right=of train] (evaluate) {Evaluate};
+    % what passes from one stage to the next
+    \foreach \from/\to/\what in {collect/clean/Raw\\records, clean/features/Clean\\records,
+                                 features/train/Feature\\table, train/evaluate/Model} {
+      \draw[flow] (\from) -- (\to);
+      \node[passes, anchor=north] at ($(\from.east)!0.5!(\to.west)+(0,-0.8)$) {\what};
+      \draw[draw=dGray, line width=0.5pt, dash pattern=on 1.5pt off 1.5pt]
+        ($(\from.east)!0.5!(\to.west)+(0,-0.12)$) -- ++(0,-0.64);
+    }
+    % feedback
+    \draw[reply, draw=dSecond] (evaluate.north) -- ++(0,0.6) -|
+      node[pos=0.25, above, small text] {Revise the features} (features.north);
+  \end{tikzpicture}
+\end{ieeefigure}
+\end{document}

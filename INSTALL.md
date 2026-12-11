@@ -216,6 +216,28 @@ py -m venv .venv
 
 On Debian and Ubuntu, the first command needs the package `python3-venv` (`sudo apt install python3-venv`). The first two commands are needed once; after that, the third one runs the checker. The README says how to read its report.
 
+## The paper in IEEE journal format
+
+The article in the folder `ieee/` is built with pdfLaTeX and needs a few packages that the thesis does not. A complete TeX Live or MacTeX has them. After a small install:
+
+```
+tlmgr install algorithmicx algorithms courier helvetic ieeetran latexmk pgfplots
+```
+
+On a Mac the command starts with `sudo`. On Ubuntu 26.04 with the TeX Live of the distribution:
+
+```
+sudo apt install texlive-publishers texlive-science texlive-pictures latexmk
+```
+
+MiKTeX fetches the packages during the first build. Then, in a terminal in the folder `ieee/`:
+
+```
+latexmk
+```
+
+This writes `paper-journal.pdf` in a few seconds. [ieee/README.md](ieee/README.md) has the rest: the files that the paper for IEEE Access needs from IEEE, the figures, and the checker of the paper, which uses the same folder `.venv` as the checker of the thesis. `tools/check_setup.py` tests the installation for the thesis and does not look at these packages.
+
 ## The three typefaces
 
 The Library accepts Times New Roman, Arial and Calibri. They belong to Microsoft and Apple, so TeX Live cannot include them. The template uses the typeface when the computer has it and a free stand-in from TeX Live when it does not, and nothing has to be installed for a draft. `tools/check_setup.py` lists which of the three LuaLaTeX finds on your computer.

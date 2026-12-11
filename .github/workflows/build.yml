@@ -9,6 +9,11 @@
 # The PDF, the log and the reports are kept with each run: open the run
 # under the Actions tab and download "thesis" at the bottom of its page.
 # The reports are also printed on the summary page of the run.
+#
+# If the repository has a paper in the folder ieee/ (an article in IEEE
+# journal format, see ieee/README.md), the job "IEEE paper" builds it with
+# pdfLaTeX and checks it with tools/check_paper.py against what IEEE asks
+# of an article. The Library's requirements do not apply to a paper.
 name: Build and check the thesis
 
 on:
@@ -226,4 +231,173 @@ jobs:
             onefile/thesis-onefile.log
             onefile-check-report.txt
             onefile-verapdf-report.txt
+          if-no-files-found: warn
+
+  # The article in IEEE journal format, if the repository has the folder
+  # ieee/ (ieee/README.md). pdfLaTeX builds the figures and the paper, and
+  # tools/check_paper.py checks the PDF against what IEEE asks of an
+  # article: the widths, fonts and type of the figures, the resolution of
+  # images, the abstract, the captions and the build log. The Library's
+  # requirements for a thesis do not apply to a paper. Without a paper in
+  # ieee/ the job ends after a few seconds; delete it together with the
+  # folder if you like. The PDF and the report are kept with each run under
+  # the name "paper".
+  paper:
+    name: IEEE paper
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Look for a paper in ieee/
+        id: look
+        run: |
+          if ls ieee/paper-*.tex > /dev/null 2>&1; then
+            echo "paper=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "The repository has no paper in ieee/: there is nothing to build."
+          fi
+
+      - name: Build the figures and the paper with pdfLaTeX
+        if: steps.look.outputs.paper == 'yes'
+        run: |
+          image="$TEXLIVE_TESTED"
+          if ! docker pull --quiet "$image" 2>/dev/null; then
+            echo "Could not pull $image (expected on Docker Hub when TeX Live 2027 comes out): using $TEXLIVE_CURRENT"
+            image="$TEXLIVE_CURRENT"
+            docker pull --quiet "$image"
+          fi
+          cd ieee
+          # Each figure is a small LaTeX file of its own (ieee/figures).
+          if ls figures/*.tex 2> /dev/null | grep -q -v '/figure-setup\.tex$'; then
+            docker run --rm -v "$PWD:/work" -w /work/figures "$image" latexmk
+          fi
+          # The paper for IEEE Access needs IEEE's class and fonts, which
+          # are not in the template's repository (ieee/README.md).
+          if [ -f paper-access.tex ] && [ ! -f ieeeaccess.cls ]; then
+            echo "::notice::ieee/paper-access.tex is not built here: IEEE's class ieeeaccess.cls is not in the repository."
+          fi
+          if [ -f paper-journal.tex ] || [ -f ieeeaccess.cls ]; then
+            docker run --rm -v "$PWD:/work" -w /work "$image" latexmk
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.look.outputs.paper == 'yes'
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checker needs
+        if: steps.look.outputs.paper == 'yes'
+        run: python3 -m pip install --quiet -r tools/requirements.txt
+
+      # In the template's own repository: the two papers and the setup of
+      # the figures are written by a script, and have to be what it writes.
+      - name: Confirm that the files of ieee/ that a script writes are up to date
+        if: ${{ steps.look.outputs.paper == 'yes' && github.repository == 'compsci-suny-newpaltz/thesis-template' }}
+        run: python3 tools/make_ieee.py --check
+
+      # While you write, placeholders are reported as notes. Add --final to
+      # the command below when the paper is ready to be sent: then they
+      # fail the run.
+      - name: Check the paper against what IEEE asks of an article
+        if: ${{ steps.look.outputs.paper == 'yes' && hashFiles('ieee/paper-*.pdf') != '' }}
+        run: |
+          set -o pipefail
+          python3 tools/check_paper.py | tee paper-check-report.txt
+
+      - name: Write the summary of the run
+        if: ${{ always() && steps.look.outputs.paper == 'yes' }}
+        run: |
+          {
+            echo '### Check of the paper against what IEEE asks of an article'
+            echo '```'
+            cat paper-check-report.txt 2>/dev/null || echo 'The check did not run: see the build step.'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() && steps.look.outputs.paper == 'yes' }}
+        with:
+          name: paper
+          path: |
+            ieee/paper-*.pdf
+            ieee/paper-*.log
+            paper-check-report.txt
+          if-no-files-found: warn
+
+  # The paper with the two other releases, as for the thesis above: in the
+  # template's own repository on every push, elsewhere only when the
+  # workflow is started by hand.
+  paper-other-releases:
+    name: IEEE paper with ${{ matrix.name }}
+    if: github.repository == 'compsci-suny-newpaltz/thesis-template' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TeX Live 2025
+            image: texlive/texlive:TL2025-historic
+            artifact: paper-texlive-2025
+          - name: the newest TeX Live
+            image: texlive/texlive:latest
+            artifact: paper-texlive-newest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Look for a paper in ieee/
+        id: look
+        run: |
+          if ls ieee/paper-*.tex > /dev/null 2>&1; then
+            echo "paper=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "The repository has no paper in ieee/: there is nothing to build."
+          fi
+
+      - name: Build the figures and the paper with pdfLaTeX
+        if: steps.look.outputs.paper == 'yes'
+        run: |
+          image="${{ matrix.image }}"
+          docker pull --quiet "$image"
+          cd ieee
+          # Each figure is a small LaTeX file of its own (ieee/figures).
+          if ls figures/*.tex 2> /dev/null | grep -q -v '/figure-setup\.tex$'; then
+            docker run --rm -v "$PWD:/work" -w /work/figures "$image" latexmk
+          fi
+          # The paper for IEEE Access needs IEEE's class and fonts, which
+          # are not in the template's repository (ieee/README.md).
+          if [ -f paper-access.tex ] && [ ! -f ieeeaccess.cls ]; then
+            echo "::notice::ieee/paper-access.tex is not built here: IEEE's class ieeeaccess.cls is not in the repository."
+          fi
+          if [ -f paper-journal.tex ] || [ -f ieeeaccess.cls ]; then
+            docker run --rm -v "$PWD:/work" -w /work "$image" latexmk
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.look.outputs.paper == 'yes'
+        with:
+          python-version: '3.12'
+
+      - name: Install what the checker needs
+        if: steps.look.outputs.paper == 'yes'
+        run: python3 -m pip install --quiet -r tools/requirements.txt
+
+      # While you write, placeholders are reported as notes. Add --final to
+      # the command below when the paper is ready to be sent: then they
+      # fail the run.
+      - name: Check the paper against what IEEE asks of an article
+        if: ${{ steps.look.outputs.paper == 'yes' && hashFiles('ieee/paper-*.pdf') != '' }}
+        run: |
+          set -o pipefail
+          python3 tools/check_paper.py | tee paper-check-report.txt
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ always() && steps.look.outputs.paper == 'yes' }}
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            ieee/paper-*.pdf
+            ieee/paper-*.log
+            paper-check-report.txt
           if-no-files-found: warn

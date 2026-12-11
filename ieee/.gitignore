@@ -1,0 +1,31 @@
+# The files of IEEE's LaTeX template for IEEE Access. paper-access.tex
+# needs them in this folder (README.md says where to get them). IEEE's
+# template comes without a license that allows passing its class, its
+# fonts and its logo on, so these lines keep them out of the repository.
+/ieeeaccess.cls
+/t1-*.pfb
+/t1-*.tfm
+/t1-*.map
+/t1*.fd
+/logo.png
+/notaglinelogo.png
+/bullet.png
+# IEEE's sample article and its pictures
+/access.tex
+/access.pdf
+/access.aux
+/access.log
+/author[0-9]*.png
+/fig1.png
+/equation3.png
+# Three files of the zip that every TeX Live has as well
+/IEEEtran.cls
+/IEEEtran.bst
+/spotcolor.sty
+# The folder that the zip unpacks into
+/ACCESS_latex_template_*/
+*.zip
+
+# The built articles. The PDFs in figures/ are the figures themselves
+# and belong to the repository.
+/paper-*.pdf

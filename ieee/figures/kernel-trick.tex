@@ -1,0 +1,90 @@
+% Figure: the kernel trick (points in the plane lifted into space), as
+% wide as the page, with two parts.
+%
+% IEEE asks for a figure of several parts as one file, with the labels
+% (a), (b) and so on centered under the parts in 8 pt type, which is the
+% style "part label"; the caption then says what each part shows. Part
+% (a) is a flat chart and part (b)
+% an axis in three dimensions with the style "thesis chart 3d". The
+% points of the two classes are typed below as two tables, and the height
+% of each point in part (b) is computed from its two coordinates. pgfplots
+% draws the parts of a three-dimensional picture in the order in which
+% they are typed, so type them from back to front.
+\documentclass[11pt]{article}
+\input{figure-setup}
+\usepackage{pgfplotstable}   % for tables of numbers typed into this file
+\pgfplotstableread[col sep=comma]{
+x1,x2
+-0.12,0.33
+0.17,-0.15
+0.63,-0.22
+-0.47,-0.42
+0.64,0.37
+-0.41,0.09
+-0.71,0.03
+-0.21,0.73
+-0.20,0.09
+-0.67,0.30
+}\innerclass
+\pgfplotstableread[col sep=comma]{
+x1,x2
+1.98,-0.10
+1.91,0.80
+1.05,1.91
+-0.10,2.11
+-0.89,1.70
+-2.01,0.83
+-2.15,-0.06
+-1.82,-0.77
+-1.07,-1.57
+-0.05,-1.95
+1.19,-1.71
+1.83,-1.05
+}\outerclass
+% The height of each point in part (b): a new column, computed from the
+% two typed ones. The parentheses around each \thisrow are needed: a cell
+% is put into the formula as it is typed, and -0.12^2 without them is
+% minus the square of 0.12.
+\pgfplotstablecreatecol[create col/expr={(\thisrow{x1})^2+(\thisrow{x2})^2}]{height}{\innerclass}
+\pgfplotstablecreatecol[create col/expr={(\thisrow{x1})^2+(\thisrow{x2})^2}]{height}{\outerclass}
+\begin{document}
+\begin{ieeefigure}{page}
+  \begin{tikzpicture}[diagram,
+      alt={Two parts. Part a shows two classes of points in the plane: ten
+        points of the inner class, round marks, lie within a distance of 0.8
+        of the origin, and twelve points of the outer class, square marks,
+        lie on a ring at a distance of about 2. A dashed circle of radius 1.5
+        separates them, and no straight line can. Part b shows the same
+        points lifted into space: each point gets the height x1 squared plus
+        x2 squared, so all points lie on a bowl. The inner class lies low, at
+        heights below 0.6, and the outer class lies high, at heights between
+        3.6 and 4.8. A flat plane at height 2.25 separates the two classes.}]
+    \begin{axis}[thesis chart, name=flat, axis equal image, width=0.36\linewidth,
+        xmin=-2.8, xmax=2.8, ymin=-2.8, ymax=2.8, ymajorgrids=false,
+        xlabel={$x_1$}, ylabel={$x_2$},
+      ]
+      \addplot[guide, domain=0:360, samples=73] ({1.5*cos(x)}, {1.5*sin(x)});
+      \addplot[series a, only marks] table[x=x1, y=x2] {\innerclass};
+      \addplot[series b, only marks] table[x=x1, y=x2] {\outerclass};
+    \end{axis}
+    \begin{axis}[thesis chart 3d, name=lifted, at={(flat.outer south east)}, anchor=outer south west, xshift=9mm,
+        width=0.5\linewidth, height=6.4cm, view={30}{16},
+        xmin=-2.8, xmax=2.8, ymin=-2.8, ymax=2.8, zmin=0, zmax=5.2,
+        xlabel={$x_1$}, ylabel={$x_2$}, zlabel={$x_1^2 + x_2^2$},
+      ]
+      % from back to front: lower bowl, inner class, plane, upper bowl, outer class
+      \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=0:1.5, samples=25, samples y=5]
+        ({y*cos(x)}, {y*sin(x)}, {y^2});
+      \addplot3[series a, only marks] table[x=x1, y=x2, z=height] {\innerclass};
+      \addplot3[draw=dThird, line width=0.8pt, fill=dThird!25, fill opacity=0.6]
+        coordinates {(-2.8,-2.8,2.25) (2.8,-2.8,2.25) (2.8,2.8,2.25) (-2.8,2.8,2.25)} -- cycle;
+      \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=1.5:2.25, samples=25, samples y=4]
+        ({y*cos(x)}, {y*sin(x)}, {y^2});
+      \addplot3[series b, only marks] table[x=x1, y=x2, z=height] {\outerclass};
+    \end{axis}
+    % the labels of the parts, centered under each part
+    \node[part label] (a) at ([yshift=-2mm]flat.outer south) {(a)};
+    \node[part label] at (lifted.outer south |- a.north) {(b)};
+  \end{tikzpicture}
+\end{ieeefigure}
+\end{document}

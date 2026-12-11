@@ -1,0 +1,14 @@
+# Settings for latexmk in this folder. With this file, the command
+#     latexmk
+# builds the PDF of every figure file of this folder, and
+#     latexmk line-chart.tex
+# builds one.
+
+# Build with pdfLaTeX. LuaLaTeX works as well (latexmk -lualatex).
+$pdf_mode = 1;
+
+# Every .tex file here is a figure, except the one that all of them read.
+@default_files = ('*.tex');
+@default_excluded_files = ('figure-setup.tex');
+
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';

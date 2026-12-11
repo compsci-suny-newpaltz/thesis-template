@@ -1,5 +1,7 @@
 # What tools/check_thesis.py and tools/selftest.py need (the checker of the
-# finished PDF). INSTALL.md shows how to install it:
+# finished PDF). tools/check_paper.py and tools/selftest_paper.py, for the
+# paper in ieee/, need the first of the two packages. INSTALL.md shows how
+# to install them:
 #     python3 -m venv .venv
 #     .venv/bin/python -m pip install -r tools/requirements.txt
 # tools/check_setup.py and tools/notes.py need nothing but Python.

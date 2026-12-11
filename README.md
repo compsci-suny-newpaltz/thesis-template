@@ -6,6 +6,8 @@ The template comes in two versions with the same format. The one-file version is
 
 The defaults are for an M.S. in Computer Science. The degree, the department and the program are three lines at the top, so the template serves any master's program of the college. The chapters and the examples are written to fit a thesis about a system, about a learning method, about an algorithm or about a proof.
 
+The folder [`ieee/`](ieee/) holds a companion that is not a thesis: an example article in IEEE journal format, for the paper that comes out of the work of a thesis. The Library's requirements do not apply to it, and [A paper in IEEE journal format](#a-paper-in-ieee-journal-format) says what does.
+
 ![Ten pages of the example thesis in two rows. Top row: the title page with the university logo, an architecture diagram and a pipeline, vectors in the plane and a matrix as a map of the plane, the kernel trick with pseudocode of a training loop, and a diagram of how the results of a chapter depend on each other. Bottom row: a theorem and a corollary with their proofs, a heat map of hyperparameters above a table with notes, a quantity charted with its rate of change, a confusion matrix with ROC curves, and the four color styles side by side.](docs/preview.png)
 
 ## The two versions
@@ -72,12 +74,13 @@ For more kinds of figures and tables, paste a file from `examples/` into your fi
 | `examples/` | One file for each kind of figure, table, formula, proof and listing, with comments that explain it. |
 | `figures/` | Image files, and plots made by scripts. |
 | `data/` | CSV files that charts read. |
-| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, the scripts that made the sample data and the sample plot, and the script that writes the one-file version. |
-| `docs/` | The two example PDFs and the preview picture of this page. |
+| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, the scripts that made the sample data and the sample plot, the script that writes the one-file version, and the checker and the script of the paper in `ieee/`. |
+| `docs/` | The example PDFs and the preview pictures. |
 | `thesis-onefile.tex` | The one-file version of the template. |
+| `ieee/` | An example article in IEEE journal format with its figures. It is not part of the thesis: see [A paper in IEEE journal format](#a-paper-in-ieee-journal-format). |
 | `INSTALL.md` | How to install LaTeX on macOS, Windows and Linux, and how to build the PDF. |
 | `latexmkrc` | Tells `latexmk` to build `thesis.tex` with LuaLaTeX. |
-| `.github/workflows/` | `build.yml` is the automated build and check. `install-test.yml` runs the steps of `INSTALL.md` on macOS, Windows and Linux. |
+| `.github/workflows/` | `build.yml` is the automated build and check, of the thesis and of the paper in `ieee/`. `install-test.yml` runs the steps of `INSTALL.md` on macOS, Windows and Linux. |
 
 ### The chapters
 
@@ -277,6 +280,24 @@ Each file in `examples/` is one complete figure, table or block with comments th
 
 All numbers in the examples are made up, and the captions say so. `tools/make_example_data.py` wrote the CSV files in `data/`, and `tools/make_example_figures.py` drew `figures/example-plot.pdf` and `figures/example-image.png`.
 
+## A paper in IEEE journal format
+
+The folder [`ieee/`](ieee/) holds one example article in the two-column format of the IEEE journals, the place to start when work from a thesis becomes a paper. Like the thesis template it is placeholder text with an example of each kind: figures in one column and across the page, tables, numbered formulas, pseudocode, a theorem with its proof, an appendix, references and biographies. [ieee/README.md](ieee/README.md) is its guide.
+
+| | IEEE journals | IEEE Access |
+| --- | --- | --- |
+| File to open | [`ieee/paper-journal.tex`](ieee/paper-journal.tex) | [`ieee/paper-access.tex`](ieee/paper-access.tex) |
+| Class | `IEEEtran`, the class of the IEEE Transactions and Journals, which is part of TeX Live and MiKTeX | `ieeeaccess`, which IEEE hands out with its template for that journal |
+| Example PDF | [docs/example-ieee-journal.pdf](docs/example-ieee-journal.pdf), five pages | None in the repository |
+
+Three things differ from the thesis.
+
+1. **A paper is not a thesis.** The Library's requirements do not apply to it, a paper in this format does not meet them, and it cannot be handed in to the Library in place of the thesis. What applies is what IEEE and the journal ask for. `ieee/README.md` lists that with the pages where IEEE says so, and `tools/check_paper.py` checks the points that can be measured: the width, the fonts and the type of every figure, the resolution of images, the length of the abstract, the captions, and how the text refers to figures, tables and formulas.
+2. **It builds with pdfLaTeX.** In a terminal in `ieee/`, `latexmk` builds the paper in a few seconds. Each figure is a small LaTeX file of its own that builds a PDF of exactly the width of an IEEE column (3.5 in) or page (7.16 in), with the colors and styles of the thesis template, so a figure can move between the thesis and the paper.
+3. **IEEE's files for IEEE Access are not in this repository.** The class, the fonts and the logo of that journal come with IEEE's template, which states no license that allows passing them on. Download the template from IEEE, copy its files into `ieee/`, and the same `latexmk` builds that paper as well. The paper in the class IEEEtran needs none of them.
+
+If you do not write a paper, delete the folder `ieee/` and the files `check_paper.py`, `selftest_paper.py`, `make_ieee.py`, `ieee-paper.tex` and `ieee-figure-setup.tex` in `tools/`. The automated build then has nothing to do for the paper.
+
 ## How the template meets the Library's requirements
 
 The requirements were read on December 11, 2026 from the Library's page, which was last modified on November 1, 2026. Read the page yourself before you hand in: it can change, and it holds the deadlines of each semester.
@@ -406,4 +427,4 @@ Lete Sans Math is a sans-serif math font drawn from Lato, the typeface that Carl
 
 ## License
 
-The template is under the MIT License, see [LICENSE](LICENSE). The thesis you write with it is yours, and it does not have to mention the template. The logo in `figures/newpaltz-logo.png` belongs to SUNY New Paltz and is not covered by the license.
+The template is under the MIT License, see [LICENSE](LICENSE). The thesis you write with it is yours, and it does not have to mention the template. The logo in `figures/newpaltz-logo.png` belongs to SUNY New Paltz and is not covered by the license. IEEE's class, fonts and logo for IEEE Access are not part of this repository. The class IEEEtran, which `ieee/paper-journal.tex` uses, comes with TeX Live and MiKTeX under the LaTeX Project Public License.

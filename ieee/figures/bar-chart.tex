@@ -1,0 +1,38 @@
+% Figure: grouped bars with error bars, one column wide.
+%
+% Each coordinate is (position, mean) +- (0, deviation). The bars of the
+% first group are tinted and those of the second are hatched, so the two
+% can be told apart without color. Say in the caption what the error bars
+% are and over how many runs.
+\documentclass[11pt]{article}
+\input{figure-setup}
+\begin{document}
+\begin{ieeefigure}{column}
+  \begin{tikzpicture}[diagram,
+      alt={Bar chart of mean latency in milliseconds for three configurations
+        under light and heavy load, with error bars of one standard deviation.
+        Baseline: 42 plus or minus 4 under light load, 51 plus or minus 6
+        under heavy load. Variant A: 31 plus or minus 3, and 36 plus or minus
+        4. Variant B: 24 plus or minus 2, and 27 plus or minus 3. Light load
+        bars are tinted; heavy load bars are hatched.}]
+    \begin{axis}[thesis chart,
+        ybar, bar width=11pt,
+        ymin=0, ymax=65,
+        xmin=0.5, xmax=3.5,
+        xtick={1,2,3}, xticklabels={Baseline, Variant A, Variant B},
+        xlabel={Configuration}, ylabel={Mean latency (ms)},
+        legend style={at={(0.98,0.98)}, anchor=north east},
+      ]
+      \addplot[bars a, error bars/.cd, y dir=both, y explicit,
+               error bar style={draw=dInk, line width=0.8pt},
+               error mark options={draw=dInk, line width=0.8pt, mark size=2.4pt, rotate=90}]
+        coordinates {(1,42) +- (0,4) (2,31) +- (0,3) (3,24) +- (0,2)};
+      \addplot[bars b, error bars/.cd, y dir=both, y explicit,
+               error bar style={draw=dInk, line width=0.8pt},
+               error mark options={draw=dInk, line width=0.8pt, mark size=2.4pt, rotate=90}]
+        coordinates {(1,51) +- (0,6) (2,36) +- (0,4) (3,27) +- (0,3)};
+      \legend{Light load, Heavy load}
+    \end{axis}
+  \end{tikzpicture}
+\end{ieeefigure}
+\end{document}

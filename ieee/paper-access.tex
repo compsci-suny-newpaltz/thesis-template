@@ -1,0 +1,628 @@
+% !TEX program = pdflatex
+% =====================================================================
+%  An article in the format of IEEE Access.
+%
+%  This file follows IEEE's own LaTeX template for IEEE Access, dated
+%  May 13, 2026: the same class, ieeeaccess, and for the title, the
+%  authors, the abstract and the keywords the same commands in the same
+%  order. Figures and tables stand in the standard LaTeX environments,
+%  which the class sets in its own style. The text is placeholder text.
+%  Each paragraph says what belongs in its place, and each figure, table,
+%  formula, proof, algorithm and reference is an example to copy, change
+%  or delete.
+%
+%  IEEE's class, its fonts and its logo are not in this folder, because
+%  IEEE's template comes without a license that allows passing them on.
+%  Download the template from IEEE,
+%      https://ieeeaccess.ieee.org/authors/preparing-your-article/
+%  (the button "Download Template" for LaTeX), and copy the files of
+%  that zip into this folder, beside this file. Then build with pdfLaTeX:
+%      latexmk paper-access.tex
+%  or run pdflatex, bibtex, pdflatex, pdflatex on this file.
+%
+%  The same article in the class of the other IEEE journals, IEEEtran,
+%  is paper-journal.tex. It builds without IEEE's files.
+%
+%  What IEEE asks of an article and of its figures is in README.md of
+%  this folder, with the places where IEEE says so. This is a paper and
+%  not a thesis: the Library's rules for a master's thesis do not apply
+%  to it, and it does not take the place of the thesis.
+%
+%  This file is written by tools/make_ieee.py of the thesis template,
+%      https://github.com/compsci-suny-newpaltz/thesis-template
+%  Change your own copy freely. In that repository, change
+%  tools/ieee-paper.tex and run the script.
+% =====================================================================
+\documentclass{ieeeaccess}
+
+% --- Packages --------------------------------------------------------
+% Keep this list short: IEEE works on from the source files with its own
+% LaTeX system, and every package is one more thing that can differ
+% there. IEEE's LaTeX Analyzer, https://latexqc.ieee.org, shows whether
+% a zip of the files builds for IEEE.
+\usepackage{cite}                      % [1]-[3] for three sources in a row
+\usepackage{amsmath,amssymb,amsfonts}
+\interdisplaylinepenalty=2500          % a formula of several lines may break across columns
+\usepackage{algorithm}                 % the numbered block of an algorithm
+\usepackage{algpseudocode}             % \State, \If, \While inside it
+\usepackage{graphicx}
+\usepackage{booktabs}                  % \toprule, \midrule, \bottomrule in tables
+\usepackage{textcomp}
+\usepackage{bm}                        % \bm{w}: bold symbols in formulas
+% Bold formulas in the Times of the text. These lines are part of IEEE's
+% template: leave them as they are.
+\makeatletter
+\AtBeginDocument{\DeclareMathVersion{bold}
+\SetSymbolFont{operators}{bold}{T1}{times}{b}{n}
+\SetSymbolFont{NewLetters}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathrm}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathit}{bold}{T1}{times}{b}{it}
+\SetMathAlphabet{\mathbf}{bold}{T1}{times}{b}{n}
+\SetMathAlphabet{\mathtt}{bold}{OT1}{pcr}{b}{n}
+\SetSymbolFont{symbols}{bold}{OMS}{cmsy}{b}{n}
+\renewcommand\boldmath{\@nomath\boldmath\mathversion{bold}}}
+\makeatother
+
+% The figures are in the folder figures. For the final files, IEEE asks
+% for figure files with names of its own pattern (README.md): if you
+% rename them and put them beside this file then, delete this line.
+\graphicspath{{figures/}}
+
+% --- Your own commands -----------------------------------------------
+% A command defined here once is typed the same way everywhere.
+% A name of several letters in a formula, \var{mid}, in the italic type
+% of the single letters around it.
+\newcommand{\var}[1]{\text{\itshape #1}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+
+% =====================================================================
+%  TITLE, AUTHORS, ABSTRACT, INDEX TERMS
+% =====================================================================
+% IEEE fills in the next two lines.
+\history{Date of publication xxxx 00, 0000, date of current version xxxx 00, 0000.}
+\doi{10.1109/ACCESS.0000.0000000}
+
+% The title in capitals and lowercase letters, without formulas where
+% they can be avoided.
+\title{[Title of the Article]}
+
+% The authors in capitals with the number of their address, and the IEEE
+% membership of those who have one. Delete \IEEEmembership{...} for an
+% author who is not a member.
+\author{\uppercase{[First Author]}\authorrefmark{1}, \IEEEmembership{Student Member, IEEE},
+\uppercase{[Second Author]}\authorrefmark{2},
+AND \uppercase{[Third Author]}\authorrefmark{1}, \IEEEmembership{Member, IEEE}}
+
+\address[1]{[Department], [University], [City, State ZIP, Country] (e-mail: [address])}
+\address[2]{[Department], [Second Institution], [City, State ZIP, Country]}
+
+% Who paid for the work, with the number of the grant. Delete the line
+% if nobody did.
+\tfootnote{This work was supported in part by [sponsor] under Grant [number].}
+
+% The line at the top of the pages: the first author and the title, or
+% a short form of a long title.
+\markboth
+{[First Author] \headeretal: [Short Title of the Article]}
+{[First Author] \headeretal: [Short Title of the Article]}
+
+\corresp{Corresponding author: [First Author] (e-mail: [address]).}
+
+% The abstract: one paragraph of at most 250 words that can be read
+% alone (IEEE Access: 150 to 250 words), without abbreviations,
+% footnotes or references, and without displayed formulas or tables.
+% IEEE's template adds: let it hold three or four of the words by which
+% a reader would search for the article.
+\begin{abstract}
+The abstract says in one paragraph what the article is about, what was
+done, and what was found, so that a reader can decide from it alone whether
+to read on. IEEE asks for at most 250 words, and IEEE Access for at least
+150, without abbreviations, footnotes, references, tables, or displayed
+formulas, because indexes and search results show the abstract without the
+article. This article is a template: every paragraph is placeholder text
+that says what belongs in its place, and every figure, table, formula,
+proof, algorithm, and reference is an example to copy, change, or delete.
+The examples show figures of the
+two widths that IEEE prints, a table in one column and a table across the
+page, formulas with every symbol defined, a statement with its complete
+proof, and sources of the usual kinds. State the main result with its
+number, in the same words as in the conclusion: in the sample data of this
+template, the faster variant lowers the mean latency from 42.0 to 24.0
+milliseconds, a speed-up of 1.75. All numbers in this article are sample
+values that were made up for the template, not measurements. Replace this
+paragraph with your own, and count its words before you submit the article.
+\end{abstract}
+
+% Index terms: words or phrases in alphabetical order, separated by
+% commas; IEEE Access asks for three to ten. Only the first one starts
+% with a capital letter, apart from names and abbreviations.
+\begin{keywords}
+Example article, figure preparation, IEEE format, LaTeX template.
+\end{keywords}
+
+% The space above the title block, as in IEEE's template.
+\titlepgskip=-21pt
+
+\maketitle
+
+% =====================================================================
+%  THE ARTICLE STARTS HERE
+%
+%  Heading levels in order: \section > \subsection > \subsubsection.
+%  Refer to a figure as Fig. 1, also at the start of a sentence, to a
+%  table as Table I or Table 1, as the class numbers it, to a formula by
+%  its number in parentheses, (1), and to a source by its number in
+%  brackets, [1].
+% =====================================================================
+\section{Introduction}
+\label{sec:introduction}
+% The first word starts with a letter two lines tall: \IEEEPARstart{T}{he}
+% for "The".
+\IEEEPARstart{T}{he} introduction tells the reader what problem the article
+addresses, why that problem matters, and what the article adds to what was
+known. A reader who stops after this section should still know what was
+done and what was found. Start with the situation that makes the problem
+worth solving, in terms that a reader from another area of the field can
+follow, and give one concrete example early. Define each abbreviation where
+the text first uses it, even if the abstract has spelled it out.
+
+Support each claim with the source it rests on, at the place where the
+claim is made. A source is cited by its number in brackets: a journal
+article \cite{sample-article}, a conference paper
+\cite{sample-inproceedings}, a book \cite{sample-book}, a thesis
+\cite{sample-thesis}, a technical report \cite{sample-report}, or a web
+page \cite{sample-web}. Several sources go into one pair of brackets
+\cite{sample-article,sample-inproceedings,sample-book}. The number stands
+for the source in a sentence, as in ``the method of \cite{sample-article}
+needs two passes,'' so the words ``reference'' and ``see'' are not needed.
+The sources are numbered in the order in which the text cites them.
+
+Then state the problem in one paragraph, and say what the article
+contributes. A list with one item for each contribution is common:
+\begin{itemize}
+  \item a method that addresses the problem, with a proof of what it
+        guarantees (Section~\ref{sec:method});
+  \item an evaluation that compares the method with a baseline
+        (Section~\ref{sec:results}).
+\end{itemize}
+
+Close the introduction with one paragraph that says how the article is
+organized. Section~\ref{sec:background} gives the background and reviews
+the earlier work. Section~\ref{sec:method} presents the method and proves
+its properties, Section~\ref{sec:results} reports and discusses the
+results, and Section~\ref{sec:conclusion} concludes.
+
+\section{Background and Related Work}
+\label{sec:background}
+The background gives the reader what the later sections assume: the
+concepts, the terms, and the notation. Include a topic only if a later
+section uses it. A figure can explain an idea faster than a paragraph. In
+Fig.~\ref{fig:kernel}(a), no straight line separates the two classes of
+points. Fig.~\ref{fig:kernel}(b) gives each point $(x_1, x_2)$ the third
+coordinate $x_1^2 + x_2^2$, and the plane at the height 2.25 separates the
+classes: this is the idea behind the kernel trick. A figure of several
+parts is one file. The labels (a) and (b) stand under the parts, inside
+the file, and the caption says what each part shows.
+
+% A figure across both columns: figure* in place of figure. LaTeX places
+% it at the top of a page, at the earliest on the page after the one
+% where it is typed: type it early. The caption stands below a figure
+% and ends with a period.
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{kernel-trick}
+  \caption{The idea behind the kernel trick. (a)~In the plane, no straight
+    line separates the inner class from the outer class. (b)~With the third
+    coordinate $x_1^2 + x_2^2$, the plane at the height 2.25 separates
+    them.}
+  \label{fig:kernel}
+\end{figure*}
+
+Then place the article among the work of others: who addressed the same
+problem, how their approaches differ from this one, and what they leave
+open. Group the earlier work by approach and not by year, and say for each
+group what it means for the problem of this article. A table such as
+Table~\ref{tab:related} compares the approaches by the properties that
+matter. The title of a table stands above it. The cells say yes, no, or
+partly in words, because a check mark or a colored cell is lost in a
+black-and-white print and on a reader who cannot see it.
+
+% A table across both columns: table* in place of table. \footnotesize is
+% the 8 pt type of IEEE's tables. The rules are those of the booktabs
+% package, without vertical lines.
+\begin{table*}[!t]
+  \caption{Comparison of Related Approaches by the Properties That Matter for the Problem}
+  \label{tab:related}
+  \centering
+  \footnotesize
+  \begin{tabular}{llllll}
+    \toprule
+    Approach & Source & Property 1 & Property 2 & Property 3 & Evaluated on \\
+    \midrule
+    Sample approach A & \cite{sample-article}       & Yes & No     & Partly & Simulation \\
+    Sample approach B & \cite{sample-inproceedings} & Yes & Partly & No     & One test system \\
+    Sample approach C & \cite{sample-thesis}        & No  & Yes    & No     & Public data set \\
+    This article      & Section~\ref{sec:method}   & Yes & Yes    & Yes    & Two test systems \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Method}
+\label{sec:method}
+The method section presents what the article contributes: a design, a
+model, an algorithm, or a result with its proof. Give the reasons for each
+decision and enough detail for another person to repeat the work.
+
+A diagram of the whole system, such as Fig.~\ref{fig:pipeline}, often
+needs the width of the page as well. IEEE prints a figure either one column
+wide, 3.5~in, or as wide as the page, 7.16~in, and at most 8.5~in deep.
+Every figure of this article is a PDF file of exactly one of these two
+widths, written by a small \LaTeX{} file of its own in the folder
+\texttt{figures}. IEEE can therefore print each figure without changing its
+size, and the type inside, 9 and 10~points, is of the size that IEEE asks
+for.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{pipeline}
+  \caption{A pipeline: stages in a row, the data that passes between them,
+    and one path back.}
+  \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Notation and Formulas}
+\label{sec:notation}
+Fix the notation before the first formula that uses it, and define every
+symbol in the sentence that introduces it. Number a formula that the text
+refers to, and punctuate it as part of its sentence. The speed-up of a new
+method over a baseline is the ratio of their running times,
+\begin{equation}
+  S = \frac{t_{\mathrm{base}}}{t_{\mathrm{new}}},
+  \label{eq:speedup}
+\end{equation}
+where $t_{\mathrm{base}}$ is the running time of the baseline in seconds
+and $t_{\mathrm{new}}$ is that of the new method on the same input. A value
+of $S$ above 1 means that the new method is faster. Refer to a formula by
+its number in parentheses, as in \eqref{eq:speedup}. Only at the start of
+a sentence is the word written out: ``Equation \eqref{eq:speedup} is a
+ratio.''
+
+Several lines can stand in one environment and still carry their own
+numbers, as the mean in \eqref{eq:mean} and the standard deviation in
+\eqref{eq:sd} of $m$ measurements $x_1, \dots, x_m$:
+\begin{align}
+  \bar{x} &= \frac{1}{m} \sum_{i=1}^{m} x_i, \label{eq:mean} \\
+  s &= \sqrt{\frac{1}{m-1} \sum_{i=1}^{m} \left(x_i - \bar{x}\right)^2}. \label{eq:sd}
+\end{align}
+A rule with cases is written with the \texttt{cases} environment. An item
+$x$ goes to the queue
+\begin{equation}
+  q(x) =
+  \begin{cases}
+    \text{fast} & \text{if } \operatorname{size}(x) \le \theta, \\
+    \text{bulk} & \text{otherwise,}
+  \end{cases}
+  \label{eq:route}
+\end{equation}
+where $\operatorname{size}(x)$ is the size of the item in bytes and $\theta$
+is the threshold in bytes.
+
+Vectors are set in bold lowercase letters and matrices in bold capitals,
+with the command \verb|\bm|. One step of gradient descent on a
+differentiable function $f$ is
+\begin{equation}
+  \bm{w}_{k+1} = \bm{w}_k - \eta \, \nabla f(\bm{w}_k),
+  \label{eq:step}
+\end{equation}
+where $\bm{w}_k$ is the vector of weights after $k$ steps, $\eta > 0$ is
+the step size, and $\nabla f(\bm{w}_k)$ is the gradient of $f$ at the point
+$\bm{w}_k$.
+
+\subsection{Algorithms}
+\label{sec:algorithms}
+Give an algorithm as pseudocode, with what it requires and what it
+ensures, and explain in the text why it is correct.
+Algorithm~\ref{alg:search} is a numbered block that \LaTeX{} places at the
+top of a column, and Section~\ref{sec:statements} proves how long it runs.
+Keep the closing lines of each block, such as \textbf{end while}: they say
+where a block ends when the indentation cannot be seen.
+
+\begin{algorithm}[!t]
+  \caption{Binary search in a sorted array}
+  \label{alg:search}
+  \begin{algorithmic}[1]
+    \Require a sorted array $A$ with positions 1 to $n$, and a key $k$
+    \Ensure the position of $k$ in $A$, or 0 if $k$ is absent
+    \State $\var{lo} \gets 1$
+    \State $\var{hi} \gets n$
+    \While{$\var{lo} \le \var{hi}$}
+      \State $\var{mid} \gets \lfloor (\var{lo} + \var{hi}) / 2 \rfloor$
+      \If{$A[\var{mid}] = k$}
+        \State \Return $\var{mid}$
+      \ElsIf{$A[\var{mid}] < k$}
+        \State $\var{lo} \gets \var{mid} + 1$ \Comment{upper half}
+      \Else
+        \State $\var{hi} \gets \var{mid} - 1$ \Comment{lower half}
+      \EndIf
+    \EndWhile
+    \State \Return 0
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Statements and Their Proofs}
+\label{sec:statements}
+A definition fixes a term, a lemma is a step on the way, and a theorem is
+a result that the article is about. Each kind has its own numbers. Define
+each symbol before the first statement that uses it, state every assumption
+inside the statement that needs it, and prove each step: a reader should
+never have to guess why a line follows from the one before. A long proof
+can move to an appendix: the proof of Lemma~\ref{lem:halving} is in
+Appendix~\ref{app:halving}.
+
+\begin{definition}
+\label{def:width}
+In Algorithm~\ref{alg:search}, the \emph{width} of the search is the number
+of positions that can still hold the key, $w = \var{hi} - \var{lo} + 1$.
+\end{definition}
+
+% The name in brackets is optional: Lemma 1 (Halving).
+\begin{lemma}[Halving]
+\label{lem:halving}
+If an iteration of the loop of Algorithm~\ref{alg:search} starts with the
+width $w$ and does not return, the width after it is at most
+$\lfloor w/2 \rfloor$.
+\end{lemma}
+
+\begin{theorem}
+\label{thm:search}
+On a sorted array of $n \ge 1$ items, the loop of
+Algorithm~\ref{alg:search} runs at most $\lfloor \log_2 n \rfloor + 1$
+times.
+\end{theorem}
+
+\begin{IEEEproof}
+The first iteration starts with the width $n$. After $j$ iterations that
+did not return, the width is at most $\lfloor n/2^j \rfloor$. This holds
+for $j = 0$. If it holds for some $j$ and the width at that point is $w$,
+then by Lemma~\ref{lem:halving} the width after one more iteration is at
+most $\lfloor w/2 \rfloor \le \lfloor \lfloor n/2^j \rfloor / 2 \rfloor
+= \lfloor n/2^{j+1} \rfloor$, so it holds for $j + 1$ as well. The loop
+starts its iteration number $r$ only if the width is at least 1 after
+$r - 1$ iterations, that is, only if $\lfloor n/2^{r-1} \rfloor \ge 1$.
+This requires $2^{r-1} \le n$, so $r \le \log_2 n + 1$, and because $r$ is
+a whole number, $r \le \lfloor \log_2 n \rfloor + 1$.
+\end{IEEEproof}
+
+\section{Results}
+\label{sec:results}
+The results section says how the questions of the introduction were
+answered and what was found. Describe the setup first, so that another
+person could repeat the work: the data, the hardware and the software, the
+settings, and the number of runs behind each value. Then take one question
+at a time: state the result in a sentence, show the table or the figure
+that holds it, and say what follows from it. The tables and figures of
+this section show sample values that were made up for the template.
+
+\subsection{Tables}
+\label{sec:tables}
+A table is the right form when the reader needs the exact values.
+Table~\ref{tab:results} reports a mean and a standard deviation for three
+configurations: Variant~B lowers the latency from 42.0~ms to 24.0~ms, a
+speed-up of 1.75 by \eqref{eq:speedup}. Quote a number in the text exactly
+as the table gives it. The unit stands in the heading of a column, once,
+and every number of a column has the same number of decimals. Write a zero
+before a decimal point, as in 0.25, and a space between a number and its
+unit.
+
+% A table in one column. The title says what the numbers are; what a
+% reader needs beyond that goes into the text, or into a line below the
+% table.
+\begin{table}[!t]
+  \caption{Mean and Standard Deviation of Ten Runs Under Light Load (Lower Is Better)}
+  \label{tab:results}
+  \centering
+  \footnotesize
+  \begin{tabular}{lrrr}
+    \toprule
+    Configuration & Latency (ms) & Memory (MB) & Errors (\%) \\
+    \midrule
+    Baseline   & $42.0 \pm 4.0$ & $512 \pm 12$ & $2.4 \pm 0.3$ \\
+    Variant A  & $31.0 \pm 3.0$ & $540 \pm 15$ & $1.9 \pm 0.2$ \\
+    Variant B  & $24.0 \pm 2.0$ & $610 \pm 18$ & $1.1 \pm 0.2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Charts}
+\label{sec:charts}
+A chart is the right form when the reader should see a comparison or a
+trend. Fig.~\ref{fig:errorbars} draws the latencies of
+Table~\ref{tab:results} with their error bars, and Fig.~\ref{fig:lines}
+shows how a quantity changes as another grows. IEEE shows figures in color
+online, and a journal that is also printed prints them in black and white
+unless the authors pay for color. No chart of this template depends on
+color alone: the lines also differ in dash pattern and mark, and the bars
+in their fill pattern. Label an axis with the quantity in words and its
+unit in parentheses, as in ``Mean latency (ms).''
+
+% A figure in one column. \columnwidth is the width of the column: the
+% files in figures/ have it already, in IEEE's measure of 3.5 in.
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{bar-chart}
+  \caption{Grouped bars with error bars: the mean of ten runs, with one
+    standard deviation above and below it.}
+  \label{fig:errorbars}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{line-chart}
+  \caption{A line chart. Each line differs from the others in color, in
+    dash pattern, and in mark.}
+  \label{fig:lines}
+\end{figure}
+
+Fig.~\ref{fig:rate} shows a quantity and its rate of change: the total in
+Fig.~\ref{fig:rate}(a), and the change per step in Fig.~\ref{fig:rate}(b)
+on the same horizontal axis. A bar stands between the two points whose
+difference it shows, so the steepest part of the line is the tallest bar.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{value-and-rate}
+  \caption{A quantity and its rate of change. (a)~The total number of
+    users. (b)~The new users in each week.}
+  \label{fig:rate}
+\end{figure}
+
+On a logarithmic axis, an error that shrinks by a constant factor in every
+step is a straight line, as the linear method in
+Fig.~\ref{fig:convergence} shows. For a function that is smooth and
+strongly convex, the step \eqref{eq:step} with a suitable step size $\eta$
+gives such a line. A heat map shows a quantity over two categories. The
+confusion matrix of Fig.~\ref{fig:heatmap} prints each value in its cell,
+so the shades support the numbers and do not replace them.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{convergence-rates}
+  \caption{Rates of convergence on a logarithmic axis: sublinear, linear (a
+    straight line), and quadratic.}
+  \label{fig:convergence}
+\end{figure}
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{heat-map}
+  \caption{A heat map: the confusion matrix of a classifier, in percent of
+    each true class.}
+  \label{fig:heatmap}
+\end{figure}
+
+\subsection{Images From Files}
+\label{sec:images}
+A photograph, a screenshot, or a plot made by another program is included
+from its file in the same way, at the width of a column or of the page.
+IEEE asks for at least 300~dots per inch at the printed size for a
+photograph and for any image with shades, and for at least 600~dots per
+inch for line art that is not a vector file. A vector file, such as the
+PDF files of this article, has no such limit, but all of its fonts must
+be embedded.
+
+\subsection{Discussion}
+\label{sec:discussion}
+After the results, say what they mean together. Then say what the results
+do not show: where the data are too few, where a second explanation
+remains possible, and what could make the results less general than they
+look. A result that went against the expectation belongs here as well,
+with what was learned from it.
+
+\section{Conclusion}
+\label{sec:conclusion}
+The conclusion says what the article showed, in a form that can be read
+without the sections in between. It brings no new results and no new
+sources, and it does not repeat the abstract sentence for sentence. Give
+the main result with its number, in the same words and with the same value
+as in Section~\ref{sec:results}: in the sample data of this template,
+Variant~B lowers the mean latency from 42.0~ms to 24.0~ms, a speed-up of
+1.75. Close with the limits of the work and with the next steps that the
+results suggest, the most promising first.
+
+% =====================================================================
+%  APPENDIX, ACKNOWLEDGMENT, REFERENCES, BIOGRAPHIES
+% =====================================================================
+% \appendices starts the appendices, which are named Appendix A,
+% Appendix B and so on. Keep \ref out of every heading: IEEE Access sets
+% headings in capitals, and a label in capitals is not found.
+% Each appendix starts with \section{\break Title}.
+\appendices
+\section{\break Proof of the Halving Lemma}
+\label{app:halving}
+An appendix holds what a reader may want to check and what would interrupt
+the sections: a long proof, the full tables behind a summary, or the steps
+that reproduce the results.
+
+\begin{IEEEproof}[Proof of Lemma~\ref{lem:halving}]
+Let the iteration start with the values $\var{lo}$ and $\var{hi}$, so that
+$w = \var{hi} - \var{lo} + 1$. It computes
+$\var{mid} = \lfloor (\var{lo} + \var{hi})/2 \rfloor$. If it does not
+return, it either sets $\var{lo}$ to $\var{mid} + 1$ or sets $\var{hi}$ to
+$\var{mid} - 1$. In the first case the new width is
+\begin{equation*}
+  \var{hi} - \var{mid}
+  = \left\lceil \frac{\var{hi} - \var{lo}}{2} \right\rceil
+  = \left\lceil \frac{w - 1}{2} \right\rceil
+  = \left\lfloor \frac{w}{2} \right\rfloor ,
+\end{equation*}
+where the last step holds because $w$ is a whole number. In the second
+case the new width is
+\begin{equation*}
+  \var{mid} - \var{lo}
+  = \left\lfloor \frac{\var{hi} - \var{lo}}{2} \right\rfloor
+  = \left\lfloor \frac{w - 1}{2} \right\rfloor
+  \le \left\lfloor \frac{w}{2} \right\rfloor .
+\end{equation*}
+In both cases the first step subtracts a whole number, $\var{mid}$ from
+$\var{hi}$ or $\var{lo}$ from $\var{mid}$, inside the rounding.
+\end{IEEEproof}
+
+% The heading is "Acknowledgment", in the singular and without an e
+% after the g. Who paid for the work is named in the first footnote of
+% the article and not here.
+\section*{Acknowledgment}
+Thank here the people who helped and are not authors, each for what they
+did. IEEE requires that content made by an artificial intelligence system,
+whether text, figures, images, or code, is disclosed in this section: name
+the system, the sections where its content is used, and how it was used.
+
+% The sources are in refs.bib, and the style IEEEtran prints them in
+% IEEE's form, numbered in the order in which the text cites them. Send
+% refs.bib with the article: IEEE's template says that an article whose
+% references come from BibTeX needs its .bib file.
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+% A biography for each author, in the order of the title. The first
+% paragraph gives the degrees with their field, institution, place and
+% year. The second gives the work since then and the research interests,
+% and a third can name memberships and awards. The photograph is 1 in
+% wide and 1.25 in high.
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{photo-placeholder}}]{[First Author]}
+(Student Member, IEEE) received the B.S. degree in [field] from
+[university], [city, state, country], in [year]. [He, she, or they] is
+currently pursuing the M.S. degree in [field] at [university].
+
+[His, her, or their] research interests include [first interest], [second
+interest], and [third interest].
+\end{IEEEbiography}
+
+% Without a photograph:
+\begin{IEEEbiographynophoto}{[Second Author]}
+received the B.S. and M.S. degrees in [field] from [university], [city,
+state, country], in [year] and [year].
+
+From [year] to [year], [he, she, or they] was a [position] with
+[employer]. Since [year], [he, she, or they] has been with [department],
+[university], where [he, she, or they] is a [position].
+\end{IEEEbiographynophoto}
+
+\begin{IEEEbiographynophoto}{[Third Author]}
+(Member, IEEE) received the Ph.D. degree in [field] from [university],
+[city, state, country], in [year]. [He, she, or they] is a [position] with
+[department], [university]. [His, her, or their] research interests include
+[first interest] and [second interest].
+\end{IEEEbiographynophoto}
+
+% The mark at the end of an article in IEEE Access.
+\EOD
+
+% Keeps the biographies together at the top of the last column. Delete
+% the line to spread them over the column.
+\vfill
+
+\end{document}

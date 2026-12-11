@@ -1,0 +1,17 @@
+% Figure: a placeholder for the photograph of an author.
+%
+% IEEE prints a photograph of 1 in by 1.25 in beside each biography.
+% Replace this file by the photograph itself, a PNG or JPEG file of at
+% least 300 by 375 pixels (300 dots per inch at that size), and name that
+% file in the biography.
+\documentclass[11pt]{article}
+\input{figure-setup}
+\begin{document}
+\begin{ieeefigure}{photo}
+  \begin{tikzpicture}[diagram, alt={Placeholder for the photograph of an author.}]
+    \fill[dGray!14] (0,0) rectangle (1in,1.25in);
+    \draw[dGray, line width=0.6pt] (0.3pt,0.3pt) rectangle (\dimexpr1in-0.3pt\relax,\dimexpr1.25in-0.3pt\relax);
+    \node[small text, text=dGray, align=center] at (0.5in,0.625in) {Photo\\1 in by 1.25 in};
+  \end{tikzpicture}
+\end{ieeefigure}
+\end{document}

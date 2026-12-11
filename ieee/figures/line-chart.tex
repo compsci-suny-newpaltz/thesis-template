@@ -1,0 +1,32 @@
+% Figure: a line chart, one column wide.
+%
+% Each line differs from the others in color, in dash pattern and in
+% mark, so the chart can be read in a black-and-white print. The lines
+% are labeled at their ends, which needs no legend; the chart is a little
+% narrower than the column to leave room for those labels.
+\documentclass[11pt]{article}
+\input{figure-setup}
+\begin{document}
+\begin{ieeefigure}{column}
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of a sample value against load, from 1 to 6, for three
+        series. Series A, a solid line with round marks, rises evenly from 5
+        to 30. Series B, a dashed line with square marks, stays near 10 up to
+        a load of 4 and then rises to 26. Series C, a dotted line with
+        triangular marks, stays at 8.}]
+    \begin{axis}[thesis chart, width=0.91\linewidth,
+        xmin=0.6, xmax=6.25, ymin=0, ymax=35,
+        xtick={1,...,6},
+        xlabel={Load (sample units)}, ylabel={Sample value (units)},
+        clip=false,
+      ]
+      \addplot[series a] coordinates {(1,5) (2,10) (3,15) (4,20) (5,25) (6,30)}
+        node[pos=1, right=5pt, small text] {Series A};
+      \addplot[series b] coordinates {(1,9) (2,10) (3,10) (4,11) (5,18) (6,26)}
+        node[pos=1, right=5pt, small text] {Series B};
+      \addplot[series c] coordinates {(1,8) (2,8) (3,8) (4,8) (5,8) (6,8)}
+        node[pos=1, right=5pt, small text] {Series C};
+    \end{axis}
+  \end{tikzpicture}
+\end{ieeefigure}
+\end{document}
