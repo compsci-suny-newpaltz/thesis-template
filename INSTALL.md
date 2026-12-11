@@ -14,7 +14,7 @@ You can also skip the installation. Every push to GitHub builds and checks the P
 
 The template needs LuaLaTeX with LaTeX 2025-11-01 or later. TeX Live 2026 has it, and so have MacTeX-2026 as its installer leaves it, TeX Live 2025 with all of its updates, the TeX Live of Ubuntu 26.04, and MiKTeX with its updates. pdfLaTeX and XeLaTeX cannot build the template, and a build with one of them stops with a message that says so.
 
-Each system below has a complete install and a small one. The complete TeX Live takes about 7 GB and an hour or more, and nothing has to be added to it later, which is why the TeX Users Group recommends it. The small one takes about 1 GB and a few minutes, and one more command adds the packages of the template. If you later load a package of your own that the small install lacks, the build stops with "File ... not found", and `tlmgr install` with the name of the package adds it.
+Each system below has a complete install and a small one. The complete TeX Live is a download of about 6 GB that fills about 11 GB of the disk and takes an hour or more. Nothing has to be added to it later, which is why the TeX Users Group recommends it. The small one fills about 1.5 GB, on a Mac less, and takes a few minutes, and one more command adds the packages of the template. If you later load a package of your own that the small install lacks, the build stops with "File ... not found", and `tlmgr install` with the name of the package adds it.
 
 ## macOS
 
@@ -38,7 +38,7 @@ The first time you type `python3`, macOS may offer to install Apple's command li
 ## Windows
 
 1. Download `install-tl-windows.exe` from [tug.org/texlive/windows.html](https://tug.org/texlive/windows.html) and run it.
-2. Press Install and wait. The installer downloads about 7 GB, which takes an hour or more. It installs into `C:\texlive\2026`; if you change the folder, choose a path without accented or other non-English letters.
+2. Press Install and wait. The installer downloads about 6 GB, which takes an hour or more. It installs into `C:\texlive\2026`; if you change the folder, choose a path without accented or other non-English letters.
 3. Open a new terminal (PowerShell or Command Prompt). The installer has put the programs on the PATH of new terminals.
 4. Go on with [Check the installation](#check-the-installation).
 
@@ -92,7 +92,7 @@ cd install-tl-2*
 perl ./install-tl --no-interaction --paper=letter
 ```
 
-The last command downloads about 7 GB and takes an hour or more. When it ends, it prints the folder of the programs, which has to go on your PATH. Add this line at the end of `~/.bashrc`, or of `~/.zshrc` if your shell is zsh, and open a new terminal:
+The last command downloads about 6 GB and takes an hour or more. When it ends, it prints the folder of the programs, which has to go on your PATH. Add this line at the end of `~/.bashrc`, or of `~/.zshrc` if your shell is zsh, and open a new terminal:
 
 ```
 export PATH="/usr/local/texlive/2026/bin/x86_64-linux:$PATH"
@@ -120,11 +120,11 @@ The first run downloads the image (about 2.5 GB). `--user` makes the PDF belong 
 
 ## If the installation stops
 
-The TeX Live installer and `tlmgr` download from a server near you, and these servers copy each day's updates from one another. A server that is caught in the middle of that answers with files that do not match their checksums, and the installer ends with "Installation failed", or `tlmgr` with an error. Run the same command again, at once or an hour later. This happened in the tests for this page.
+Many servers hold a copy of TeX Live. The installer, `tlmgr` and the address `mirror.ctan.org` pick one of them, and each call can reach another one. A server that is caught in the middle of its daily update answers with files that do not match their checksums, and now and then one has a faulty certificate. The installer then ends with "Installation failed", `tlmgr` with an error, and `wget` or `curl` with a message about a certificate. Run the same command again, at once or an hour later. This happened three times in the tests for this page, and each time the same command worked on the next try.
 
 ## Check the installation
 
-In a terminal in the folder of the thesis:
+Open a terminal in the folder of the thesis: type `cd` and a space, drag the folder from the file manager into the terminal window, and press Enter. Then:
 
 ```
 python3 tools/check_setup.py
@@ -228,14 +228,14 @@ On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the 
 
 | Machine | Installed as described above | LaTeX | Type in the three PDFs | Each build |
 | --- | --- | --- | --- | --- |
-| macOS 26, Apple silicon | BasicTeX with Homebrew, then the two `tlmgr` commands | 2025-11-01 as installed, 2026-11-01 after an update | Times New Roman, Arial, Carlito | to be filled in |
+| macOS 26, Apple silicon | BasicTeX with Homebrew, then the two `tlmgr` commands | 2025-11-01 | Times New Roman, Arial, Carlito in place of Calibri | 32 of 32 checks, 31 of 31 with Carlito, veraPDF pass |
 | Windows Server 2025 | TeX Live, small scheme, then the `tlmgr` command | 2026-11-01 | Times New Roman, Arial, Calibri | 32 of 32 checks, veraPDF pass |
 | Windows Server 2025 | MiKTeX 26.5, basic, then the three commands; Perl was on the machine | 2026-11-01 | Times New Roman, Arial, Calibri | 32 of 32 checks, veraPDF pass |
 | Ubuntu 26.04 | TeX Live from the TeX Users Group, small scheme, then the `tlmgr` command | 2026-11-01 | the free stand-ins | 31 of 31 checks, veraPDF pass |
 | Ubuntu 26.04 | The package `texlive`, then the `apt` command | 2025-11-01 | the free stand-ins | 31 of 31 checks, veraPDF pass |
 
-The checker has one point more where the named typeface is installed. On Ubuntu the workflow also ran the five commands without `latexmk` and the Docker command, and each gave a PDF that passes the checker.
+The checker has one point more where the named typeface is installed. On Ubuntu the workflow also ran the five commands without `latexmk` and the Docker command, and each gave a PDF that passes the checker. On the Mac it also ran the scripts with the Python of Apple's command line tools (3.9.6), then updated TeX Live with `sudo tlmgr update --self --all` and built once more, with LaTeX 2026-11-01: 32 of 32 checks, veraPDF pass. In an earlier run that day the same update had ended with an error, which is the case the advice under [Keeping TeX Live current](#keeping-tex-live-current) is written for.
 
-Not run: the complete installs (they hold the small install and more of the same TeX Live), the installers' windows on macOS and Windows (the workflow starts the same installers without them), the editors, Overleaf, an Intel Mac, Calibri on a Mac, and the Microsoft fonts on Linux. The instructions for those follow the documentation of each program.
+Not run: the complete installs (they hold the small install and more of the same TeX Live), the installers' windows on macOS and Windows (the workflow starts the same installers without them), the editors, Overleaf, an Intel Mac, Calibri on a Mac, the Microsoft fonts on Linux, and the repair with `fmtutil-sys --all` after a failed update. The instructions for those follow the documentation of each program.
 
 To run the test again, for example after a change to this page: Actions, "Test the install guide", Run workflow.

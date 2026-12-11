@@ -164,7 +164,17 @@ jobs:
       # the same installer without its windows.
       - name: Install TeX Live, the small scheme
         run: |
-          Invoke-WebRequest -Uri https://mirror.ctan.org/systems/texlive/tlnet/install-tl.zip -OutFile "$env:RUNNER_TEMP\install-tl.zip"
+          # mirror.ctan.org sends each call to another server, and one of them can be out of order.
+          foreach ($try in 1, 2, 3) {
+            try {
+              Invoke-WebRequest -Uri https://mirror.ctan.org/systems/texlive/tlnet/install-tl.zip -OutFile "$env:RUNNER_TEMP\install-tl.zip"
+              break
+            } catch {
+              Write-Output "download try $try failed: $_"
+              if ($try -eq 3) { throw }
+              Start-Sleep -Seconds 10
+            }
+          }
           Expand-Archive "$env:RUNNER_TEMP\install-tl.zip" -DestinationPath "$env:RUNNER_TEMP\install-tl"
           $folder = (Get-ChildItem "$env:RUNNER_TEMP\install-tl" -Directory | Select-Object -First 1).FullName
           # A server that is being updated can answer with files that do not match. The guide says: run it again.
@@ -260,7 +270,14 @@ jobs:
           sudo mkdir -p /usr/local/texlive
           sudo chown "$USER" /usr/local/texlive
           cd /tmp
-          wget -nv https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
+          # mirror.ctan.org sends each call to another server, and one of them can be out of order. The guide says: run it again.
+          for try in 1 2 3; do
+            if wget -nv https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "download try $try failed, once more"
+            rm -f install-tl-unx.tar.gz
+            sleep 10
+          done
           zcat < install-tl-unx.tar.gz | tar xf -
           cd install-tl-2*
           # A server that is being updated can answer with files that do not match. The guide says: run it again.
@@ -335,9 +352,16 @@ jobs:
       - name: The download of the installer with curl
         run: |
           mkdir "$RUNNER_TEMP/curl" && cd "$RUNNER_TEMP/curl"
-          curl -sS -L -O https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz
+          for try in 1 2 3; do
+            if curl -sS -L -O -w '%{url_effective}\n' https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "download try $try failed, once more"
+            rm -f install-tl-unx.tar.gz
+            sleep 10
+          done
           ls -l install-tl-unx.tar.gz
-          zcat < install-tl-unx.tar.gz | tar tf - | grep -m 1 '/install-tl$'
+          zcat < install-tl-unx.tar.gz | tar tf - > files.txt
+          grep -m 1 '/install-tl$' files.txt
 
       - name: Set up the checker
         run: |
