@@ -148,7 +148,7 @@ In a terminal in the folder of the thesis:
 latexmk
 ```
 
-That is the whole command. The file `latexmkrc` in the folder tells `latexmk` to build `thesis.tex` with LuaLaTeX, to stop at the first error, and to print the error with its file and line. For a first build `latexmk` runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and BibTeX in between. That takes two to three minutes for the example thesis. After that it only runs what changed. The result is `thesis.pdf`.
+That is the whole command. The file `latexmkrc` in the folder tells `latexmk` to build `thesis.tex` with LuaLaTeX, to stop at the first error, and to print the error with its file and line. For a first build `latexmk` runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and BibTeX in between. That takes two to four minutes for the example thesis. After that it only runs what changed. The result is `thesis.pdf`.
 
 The one-file version is built by naming it:
 
@@ -232,7 +232,7 @@ The template was tested with TeX Live 2026 as of December 2026. A later TeX Live
 
 ## What was tested
 
-On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the steps of this page on fresh machines of GitHub. That run was made before the example thesis grew from 47 to 78 pages and before Lete Sans Math took the place of Fira Math in the list of packages. On each, `tools/check_setup.py` had to name what was missing and print the command that installs it; with MiKTeX, which fetches packages by itself, it had to pass. After that command, the example thesis was built with each of the three typeface choices, checked with `tools/check_thesis.py` and validated with veraPDF 1.28.2 against PDF/UA-2.
+On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the steps of this page on fresh machines of GitHub. On each, `tools/check_setup.py` had to name what was missing and print the command that installs it; with MiKTeX, which fetches packages by itself, it had to pass. After that command, the example thesis was built with each of the three typeface choices, checked with `tools/check_thesis.py` and validated with veraPDF 1.28.2 against PDF/UA-2.
 
 | Machine | Installed as described above | LaTeX | Type in the three PDFs | Each build |
 | --- | --- | --- | --- | --- |

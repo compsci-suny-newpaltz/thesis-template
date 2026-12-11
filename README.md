@@ -35,7 +35,7 @@ latexmk                                # the full template: writes thesis.pdf
 latexmk -lualatex thesis-onefile.tex   # the one-file version: writes thesis-onefile.pdf
 ```
 
-The first build of the full example runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and takes two to three minutes. The one-file version takes about half a minute. One run over the full example takes about 28 seconds.
+The first build of the full example runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and takes two to four minutes. The one-file version takes about half a minute. One run over the full example takes about 28 seconds.
 
 ## The one-file template
 
@@ -363,7 +363,7 @@ The two tools test different things. veraPDF passes a PDF in which a picture has
 
 Tested on December 11, 2026, on Linux. The example thesis was built with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), and on each of them with both values of `\thesisheadings`, with each of the three typeface choices and with each of the four color styles. The one-file version was built on both as well. Every one of these PDFs passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. In the self-test of the checker, all 23 cases behaved as they should. These builds are set in the free stand-ins for the three typefaces (see Typefaces below).
 
-The steps of [INSTALL.md](INSTALL.md) were run on fresh macOS, Windows and Ubuntu machines of GitHub earlier on the same day, with the example thesis as it was then, 47 pages long and before the examples for proofs, geometry and machine learning were added. The table at the end of that page has the details. Overleaf and the editors were not tested.
+On fresh macOS, Windows and Ubuntu machines of GitHub, the example thesis was built on the same day after an installation by the steps of [INSTALL.md](INSTALL.md): with TeX Live on each, with MiKTeX on Windows and with the TeX Live of Ubuntu 26.04, and with the three typeface choices on every one. Each of these PDFs passes every point of the checker, 31 of them and one more where the named typeface is installed, and veraPDF. The Windows builds are set in Times New Roman, Arial and Calibri, and the macOS builds in Times New Roman, Arial and Carlito (a Mac has no Calibri). The table at the end of that page has the details. Overleaf and the editors were not tested.
 
 ## Before you hand in
 
