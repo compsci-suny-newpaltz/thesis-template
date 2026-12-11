@@ -1,0 +1,59 @@
+% Example: a heat map with a color scale (here a grid of hyperparameters).
+%
+% One cell for each pair of settings; the shade follows the value, and
+% the bar at the right says which shade is which value. Every cell also
+% carries its number, and the best cell has a thick frame, so nothing
+% depends on telling two shades apart. The shades run from white at
+% \lowest to a 40 percent tint at \highest, which keeps the numbers
+% readable in every color style. Type one row of numbers for each row of
+% the grid, from top to bottom.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.5cm, y=0.95cm,
+      alt={Heat map of the validation accuracy in percent for five learning
+        rates and five batch sizes. Learning rate 0.01: 71, 74, 78, 81, 83 for
+        the batch sizes 16, 32, 64, 128 and 256. Learning rate 0.003: 80, 84,
+        87, 88, 87. Learning rate 0.001: 86, 90, 93, 91, 88. Learning rate
+        0.0003: 85, 88, 90, 89, 86. Learning rate 0.0001: 78, 81, 83, 82, 79.
+        The best value, 93 percent, belongs to the learning rate 0.001 with
+        the batch size 64 and has a thick frame. The accuracy falls off in
+        every direction from that cell, fastest toward the largest learning
+        rate with the smallest batch size. A bar at the right shows the
+        shades for 70 to 95 percent.}]
+    \newcommand{\lowest}{70}
+    \newcommand{\highest}{95}
+    % the cells: one row of numbers for each learning rate
+    \foreach \values [count=\row from 0] in
+        {{71,74,78,81,83}, {80,84,87,88,87}, {86,90,93,91,88}, {85,88,90,89,86}, {78,81,83,82,79}} {
+      \foreach \v [count=\col from 0] in \values {
+        \pgfmathsetmacro{\tintamount}{40*(\v-\lowest)/(\highest-\lowest)}
+        \fill[dFirst!\tintamount, draw=white, line width=1pt] (\col,-\row) rectangle ++(1,-1);
+        \node at (\col+0.5,-\row-0.5) {\v};
+      }
+    }
+    \draw[draw=dInk, line width=0.8pt] (0,0) rectangle (5,-5);
+    \draw[draw=dInk, line width=1.6pt] (2,-2) rectangle ++(1,-1);   % the best cell
+    % names of the rows and columns
+    \foreach \name [count=\i from 0] in {16, 32, 64, 128, 256} {
+      \node[small text, anchor=north] at (\i+0.5,-5.08) {\name};
+    }
+    \foreach \name [count=\i from 0] in {0.01, 0.003, 0.001, 0.0003, 0.0001} {
+      \node[small text, anchor=east] at (-0.06,-\i-0.5) {\name};
+    }
+    \node[heading, anchor=north] at (2.5,-5.6) {Batch size};
+    \node[heading, rotate=90, anchor=south] at (-0.8,-2.5) {Learning rate};
+    % the color scale
+    \shade[bottom color=white, top color=dFirst!40] (5.35,-5) rectangle (5.55,0);
+    \draw[draw=dInk, line width=0.6pt] (5.35,-5) rectangle (5.55,0);
+    \foreach \v in {70, 75, 80, 85, 90, 95} {
+      \pgfmathsetmacro{\height}{-5 + 5*(\v-\lowest)/(\highest-\lowest)}
+      \draw[draw=dInk, line width=0.6pt] (5.55,\height) -- (5.62,\height);
+      \node[small text, anchor=west] at (5.64,\height) {\v};
+    }
+    \node[heading, rotate=90, anchor=north] at (6.25,-2.5) {Validation accuracy (\%)};
+  \end{tikzpicture}
+  \caption[A heat map with a color scale]{A heat map with a color scale: validation
+    accuracy over a grid of two hyperparameters, with the best cell framed. The
+    numbers are sample values, not measurements.}
+  \label{fig:grid}
+\end{figure}

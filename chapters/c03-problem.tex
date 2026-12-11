@@ -20,21 +20,50 @@ referred to and described for a reader who listens to the thesis.
 \section{Why the Problem Is Hard}
 \label{sec:hard}
 
-Show what makes the problem difficult, with an argument or a first
-measurement. A plot of the model often makes the point. If requests arrive
-at a rate $\lambda$ and one server completes them at a rate $\mu$, the
-utilization is $\rho = \lambda / \mu$, and in the simplest queueing model
-the mean number of requests in the system is
-\mathalt{L equals rho divided by 1 minus rho}{%
+Show what makes the problem difficult, with an argument or a first result.
+A plot of the model often makes the point. In the simplest model of a
+waiting line, a service desk that is busy for a share $\rho$ of the time
+has on average
+\mathalt{N equals rho divided by 1 minus rho}{%
 \begin{equation}
-  L = \frac{\rho}{1 - \rho},
+  N = \frac{\rho}{1 - \rho}
   \label{eq:mm1}
 \end{equation}}
-which grows without bound as $\rho$ approaches 1. \Cref{fig:function} plots
-\cref{eq:mm1}: a system that is busy 90 percent of the time holds nine
-requests on average, and one that is busy half of the time holds one.
+requests at the desk, counting the one that is being served. This number
+grows without bound as $\rho$ approaches 1. \Cref{fig:function} plots
+\cref{eq:mm1}: a desk that is busy 90 percent of the time has nine
+requests on average, and one that is busy half of the time has one.
 
 \input{examples/figures/function-plot}
+
+Often the point is not the value of a quantity but how fast it changes.
+\Cref{fig:tangent} shows the two rates of change of a function: the
+average rate between two points, which is the slope of the secant through
+them, and the rate at one point, which is the slope of the tangent there.
+
+\input{examples/figures/tangent-and-secant}
+
+A function of two variables is drawn as a surface, as in
+\cref{fig:surface}, or by its contour lines, as in \cref{fig:contour} in
+\cref{ch:analysis}. A surface gives the overall shape at a glance, and
+contour lines let a reader find exact positions.
+
+\input{examples/figures/surface-plot}
+
+\FloatBarrier
+\section{The Problem as an Optimization}
+\label{sec:optimization}
+
+When the problem is to choose the best among many possibilities, state it
+as an optimization problem: what is chosen, what is minimized or
+maximized, and which conditions the choice has to meet. \Cref{fig:margin}
+shows such a problem in the plane, the widest band that separates two
+classes of points, and the paragraph after it states the same problem
+formally.
+
+\input{examples/figures/separating-line}
+
+\input{examples/other/optimization-problem}
 
 \section{Scope and Assumptions}
 \label{sec:scope}
@@ -44,7 +73,8 @@ assumption on which the results depend. A reader who knows the limits
 trusts the results inside them.
 
 \begin{itemize}
-  \item What is inside the scope, and on which systems or data.
+  \item What is inside the scope, and on which data or which class of
+        inputs.
   \item What is outside the scope, and why leaving it out does not change
         the answer to the research questions.
   \item What is assumed about the input, the environment or the user.

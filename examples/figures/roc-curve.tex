@@ -1,0 +1,36 @@
+% Example: a curve that compares two classifiers (here an ROC curve).
+%
+% Each curve is the list of points that the evaluation reports, from
+% (0,0) to (1,1). The diagonal is the classifier that guesses. The area
+% under each curve stands in the legend, so the chart also gives the one
+% number that readers will look for. The same picture serves a
+% precision-recall curve: change the labels and drop the diagonal.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={ROC curves of two models: the true positive rate against the false
+        positive rate, both from 0 to 1. The curve of model A rises steeply:
+        it reaches a true positive rate of 0.75 at a false positive rate of
+        0.10 and 0.95 at 0.35. The curve of model B lies below it everywhere:
+        0.38 at 0.10 and 0.72 at 0.35. A dashed diagonal shows a classifier
+        that guesses. The area under the curve is 0.91 for model A and 0.74
+        for model B.}]
+    \begin{axis}[thesis chart, axis equal image, width=0.62\linewidth,
+        xmin=0, xmax=1, ymin=0, ymax=1,
+        xtick={0,0.2,...,1}, ytick={0,0.2,...,1}, xmajorgrids,
+        xlabel={False positive rate}, ylabel={True positive rate},
+        legend style={at={(1.06,0.5)}, anchor=west},
+      ]
+      \addplot[series a] coordinates
+        {(0,0) (0.02,0.35) (0.05,0.58) (0.10,0.75) (0.20,0.88) (0.35,0.95) (0.60,0.99) (1,1)};
+      \addplot[series b] coordinates
+        {(0,0) (0.05,0.22) (0.10,0.38) (0.20,0.56) (0.35,0.72) (0.50,0.83) (0.75,0.94) (1,1)};
+      \addplot[series quiet, dashed] coordinates {(0,0) (1,1)};
+      \legend{{Model A, area 0.91}, {Model B, area 0.74}, Guessing}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A curve that compares two classifiers]{ROC curves of two models. The closer
+    a curve runs to the upper left corner, the better the model separates the two
+    classes. The numbers are sample values, not measurements.}
+  \label{fig:roc}
+\end{figure}

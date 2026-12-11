@@ -1,0 +1,57 @@
+% Example: a matrix as a map of the plane.
+%
+% The left panel shows a square grid with the two unit vectors, the right
+% panel what the matrix makes of them: its columns are the images of the
+% unit vectors, and the unit square becomes a parallelogram whose area is
+% the determinant. To show another matrix, change the four numbers in
+% \mapx and \mapy and the coordinates that follow from them.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=0.98cm, y=0.98cm,
+      alt={Two panels. The left panel shows a square grid from 0 to 2 in both
+        directions, with the unit vector e1 equals (1, 0), the unit vector e2
+        equals (0, 1) and the unit square between them shaded. An arrow
+        labeled with the matrix A, whose rows are 2, 1 and 0, 1, leads to the
+        right panel. There the grid is sheared and stretched: e1 has become
+        the first column of A, (2, 0), and e2 the second column, (1, 1). The
+        unit square has become a parallelogram with the corners (0, 0), (2,
+        0), (3, 1) and (1, 1). Its area is 2, the determinant of A.}]
+    % the map: (x, y) goes to (2x + y, y)
+    \newcommand{\mapx}[2]{2*#1 + 1*#2}
+    \newcommand{\mapy}[2]{0*#1 + 1*#2}
+    % left: the grid and the unit square
+    \begin{scope}
+      \fill[dThird!14] (0,0) rectangle (1,1);
+      \draw[draw=dGray!45, line width=0.5pt, step=1] (0,0) grid (2,2);
+      \draw[coordinate axis] (-0.4,0) -- (2.7,0) node[right, small text] {$x_1$};
+      \draw[coordinate axis] (0,-0.4) -- (0,2.7) node[above, small text] {$x_2$};
+      \draw[vector=dFirst]  (0,0) -- (1,0);
+      \draw[vector=dSecond] (0,0) -- (0,1);
+      \node[small text, anchor=north] at (0.6,-0.08) {$\vect{e}_1$};
+      \node[small text, anchor=east]  at (-0.08,0.6) {$\vect{e}_2$};
+    \end{scope}
+    % the arrow between the panels
+    \draw[flow] (3.4,1) -- (5.4,1)
+      node[midway, above=3pt, small text] {$\mat{A} = \begin{pmatrix} 2 & 1 \\ 0 & 1 \end{pmatrix}$};
+    % right: the image of the grid and of the unit square
+    \begin{scope}[xshift=6.6cm]
+      \fill[dThird!14] (0,0) -- ({\mapx{1}{0}},{\mapy{1}{0}}) -- ({\mapx{1}{1}},{\mapy{1}{1}})
+        -- ({\mapx{0}{1}},{\mapy{0}{1}}) -- cycle;
+      \foreach \k in {0,1,2} {
+        \draw[draw=dGray!45, line width=0.5pt] ({\mapx{\k}{0}},{\mapy{\k}{0}}) -- ({\mapx{\k}{2}},{\mapy{\k}{2}});
+        \draw[draw=dGray!45, line width=0.5pt] ({\mapx{0}{\k}},{\mapy{0}{\k}}) -- ({\mapx{2}{\k}},{\mapy{2}{\k}});
+      }
+      \draw[coordinate axis] (-0.4,0) -- (6.7,0) node[right, small text] {$x_1$};
+      \draw[coordinate axis] (0,-0.4) -- (0,2.7) node[above, small text] {$x_2$};
+      \draw[vector=dFirst]  (0,0) -- ({\mapx{1}{0}},{\mapy{1}{0}});
+      \draw[vector=dSecond] (0,0) -- ({\mapx{0}{1}},{\mapy{0}{1}});
+      \node[small text, anchor=north] at (1.3,-0.08) {$\mat{A}\vect{e}_1 = (2,0)$};
+      \node[small text, anchor=south west, fill=white] at (1.08,1.08) {$\mat{A}\vect{e}_2 = (1,1)$};
+      \node[small text, anchor=west] at (3.35,0.5) {area $= \det \mat{A} = 2$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption[A matrix as a map of the plane]{A matrix as a map of the plane: the columns
+    of $\mat{A}$ are the images of the unit vectors, and the unit square becomes a
+    parallelogram whose area is $\det \mat{A}$.}
+  \label{fig:linearmap}
+\end{figure}

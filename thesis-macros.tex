@@ -16,6 +16,22 @@
 % Notation that repeats. In math: $\bigO{n \log n}$.
 \newcommand{\bigO}[1]{O(#1)}
 
+% Vectors and matrices in bold, norms, and the other notation of the
+% examples on linear algebra, optimization and machine learning. The
+% files in examples/ use these commands: keep them while you keep those.
+%   $\vect{w}\transpose\vect{x} + b$      $\norm{\mat{A}\vect{x}}$      $\R^{d}$
+\newcommand{\vect}[1]{\symbf{#1}}               % a vector
+\newcommand{\mat}[1]{\symbf{#1}}                % a matrix
+\newcommand{\transpose}{^{\top}}                % transpose
+\newcommand{\norm}[1]{\lVert #1 \rVert}         % norm
+\newcommand{\abs}[1]{\lvert #1 \rvert}          % absolute value
+\newcommand{\inner}[2]{\langle #1, #2 \rangle}  % inner product
+\newcommand{\R}{\symbb{R}}                      % the real numbers
+\newcommand{\grad}{\nabla}                      % gradient
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\E}{E}                     % expected value
+
 % The research questions, stated once, so that the problem statement and
 % the conclusion repeat them in the same words.
 \newcommand{\rqone}{[First research question, written as one sentence that

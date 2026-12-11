@@ -17,7 +17,8 @@ Use the function plot() as the pattern for your own plots. The settings that mat
   not scaled: the text block is 6.5 inches wide, and the examples use 0.84 of it;
 - the type inside the plot is 9 to 10 points, a little smaller than the 12 points of the text;
 - pdf.fonttype 42 embeds the fonts in the PDF, which an accessible PDF requires;
-- the colours are those of thesis-setup.tex, and the two lines also differ in dash pattern;
+- the colors are the blue and the orange of the color style "standard" of thesis-setup.tex, and the two
+  lines also differ in dash pattern;
 - the file has no date in it, so writing it again does not change it.
 """
 from __future__ import annotations

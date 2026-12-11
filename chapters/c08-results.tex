@@ -1,0 +1,306 @@
+\chapter{Results and Discussion}
+\label{ch:results}
+
+% What this chapter is for: what was found, and what it means. One section
+% for each experiment or research question: the result first, then the
+% figure or table that shows it, then what follows from it.
+The results chapter reports what was found and says what the findings
+mean. Take one experiment or one research question at a time: state the
+result in a sentence, show the table or the chart that holds it, and then
+say what follows. Every number in the text should also be in a table, in a
+chart or in a data file of the thesis, so that a reader can check it. The
+tables and charts of this chapter show sample values that were made up for
+the template. Each section is one kind of result with the forms that
+usually present it best.
+
+\section{Reporting Numbers in Tables}
+\label{sec:tables}
+
+A table is the right form when the reader needs the exact values.
+\Cref{tab:results} reports a mean and a standard deviation for three
+configurations: Variant B lowers the latency from 42.0\ms{} to 24.0\ms, a
+speed-up of 1.75 by \cref{eq:speedup}, and uses 98\,MB more memory than the
+baseline. Quote a number in the text exactly as the table gives it.
+
+\input{examples/tables/results-table}
+
+When the columns fall into groups, a second header row names the groups, as
+in \cref{tab:grouped}.
+
+\input{examples/tables/grouped-columns-table}
+
+An ablation table switches the parts of a method on one at a time. In
+\cref{tab:ablation} pretraining alone adds 4.8 points and augmentation
+alone adds 2.2; together they add 6.5, a little less than the sum of the
+two.
+
+\input{examples/tables/ablation-table}
+
+A result that is not there yet can be written as a blank with a note that
+says what it waits for: the error rate under heavy load is \blank{} percent.
+\waiting{the heavy-load runs of experiment E3} The note is printed with a
+star, so a search for that character finds every open point before the
+thesis is handed in.
+
+\FloatBarrier
+\section{Comparing Alternatives}
+\label{sec:comparing}
+
+A bar chart compares a few values side by side. \Cref{fig:bars} shows two
+methods at three input sizes, with the value printed on each bar.
+
+\input{examples/figures/bar-chart}
+
+When each bar is the mean of several runs, error bars show how far the runs
+spread. In \cref{fig:errorbars} the error bars of the two variants lie
+below those of the baseline under both loads, which by the rule of
+\cref{sec:measures} is a difference and not noise. The light-load bars are
+the latencies of \cref{tab:results}.
+
+\input{examples/figures/bar-chart-error-bars}
+
+Horizontal bars suit a ranking, and a speed-up against one reference.
+\Cref{fig:speedup} orders five workloads by their speed-up over the
+baseline.
+
+\input{examples/figures/horizontal-bar-chart}
+
+When the question is whether a difference is real, show each estimate with
+its confidence interval. In \cref{fig:intervals} only the intervals of
+Variants A and B lie entirely to the right of zero, so only these two
+differ from the baseline.
+
+\input{examples/figures/dot-plot-intervals}
+
+For the same items before and after a change, join the two values of each
+item. \Cref{fig:paired} shows at a glance that the error rate fell on five
+of the six tasks and rose by one point on the sixth.
+
+\input{examples/figures/paired-dot-chart}
+
+\FloatBarrier
+\section{Parts of a Whole}
+\label{sec:parts}
+
+Stacked bars show what a total is made of. \Cref{fig:stacked} divides the
+time of a request into three parts, and shows that the gain from
+Configuration 1 to Configuration 4 comes almost entirely from the transfer.
+
+\input{examples/figures/stacked-bar-chart}
+
+A pie chart shows the parts of a single whole. It works for a handful of
+parts, as in \cref{fig:pie}, and when the message is a simple one: here,
+that one class holds almost half of the items.
+
+\input{examples/figures/pie-chart}
+
+When the parts change over time, a stacked area chart shows the parts and
+how they shift. In \cref{fig:area} the share of approach C grows from 10 to
+40 percent while that of approach A falls from 60 to 25 percent.
+
+\input{examples/figures/stacked-area-chart}
+
+\FloatBarrier
+\section{Trends and Scaling}
+\label{sec:trends}
+
+A line chart shows how a quantity changes as another grows.
+\Cref{fig:lines} has three series, told apart by line style and by the
+shape of their marks, and labeled at the ends of the lines.
+
+\input{examples/figures/line-chart}
+
+When the chart is about one series, draw that one in color and the others
+in gray, as in \cref{fig:highlight}.
+
+\input{examples/figures/highlight-chart}
+
+Series that are steps of one quantity, such as the sizes of a model, read
+best in shades of one color, from dark to light, as in \cref{fig:ordered}.
+
+\input{examples/figures/ordered-series-chart}
+
+When the quantities span several powers of ten, logarithmic axes keep the
+small values visible. \Cref{fig:scaling} reads its points from a data file
+and shows where two algorithms cross.
+
+\input{examples/figures/log-scale-chart}
+
+A mean over several runs is drawn with a band that shows their spread.
+\Cref{fig:band} plots the training and the validation loss of a model: the
+validation loss stops falling near epoch 20 while the training loss
+continues, which is where training should stop.
+
+\input{examples/figures/line-chart-with-band}
+
+Two charts that share an axis belong in one figure. In \cref{fig:panels}
+both panels have the same vertical scale, so the heights can be compared
+across the panels.
+
+\input{examples/figures/two-panel-chart}
+
+Two quantities with different units can share one chart when the point is
+how one reacts to the other. In \cref{fig:twoaxes} each drop of the
+training loss follows a cut of the learning rate.
+
+\input{examples/figures/two-axis-chart}
+
+A quantity that changes in jumps is drawn as steps, as in
+\cref{fig:steps}: a sloping line between two values would show values that
+never occurred.
+
+\input{examples/figures/step-chart}
+
+\FloatBarrier
+\section{Rates of Change}
+\label{sec:rates}
+
+How fast a quantity changes is often the result itself. Show the quantity
+and its change together, one above the other: in \cref{fig:rate} the total
+grows fastest in week 5, which is where the upper line is steepest and the
+bar below it is tallest.
+
+\input{examples/figures/value-and-rate-chart}
+
+A change against the period before is reported in percent, with decline
+set apart from growth by its place below the zero line and by its fill, as
+in \cref{fig:growth}.
+
+\input{examples/figures/growth-rate-chart}
+
+Two more charts of rates stand in other chapters: the rate of change of a
+function, as the slope of a tangent, in \cref{fig:tangent}, and the rate at
+which the error of an iterative method shrinks in \cref{fig:convergence}.
+
+\FloatBarrier
+\section{Distributions}
+\label{sec:distributions}
+
+A mean can hide what matters. A histogram shows the shape of a
+distribution (\cref{fig:histogram}), and a cumulative distribution shows
+its tail: in \cref{fig:cdf} the two systems have medians of 6\ms{} and
+8\ms, and 99th percentiles of 20\ms{} and 300\ms.
+
+\input{examples/figures/histogram}
+
+\input{examples/figures/cdf-chart}
+
+Box plots compare the spread of several groups in little space, as in
+\cref{fig:boxplot}.
+
+\input{examples/figures/box-plot}
+
+\FloatBarrier
+\section{Relations Between Quantities}
+\label{sec:relations}
+
+A scatter plot shows every run as a point and makes a relation visible.
+In \cref{fig:scatter} the processing time grows linearly with the input
+size: the least-squares line has a slope of 2.22 seconds per megabyte, and
+it explains 95 percent of the variation in the time.
+
+\input{examples/figures/scatter-plot}
+
+Points that belong to groups get one mark for each group. In
+\cref{fig:groups} the three groups lie clearly apart, and a cross marks
+the middle of each.
+
+\input{examples/figures/scatter-plot-groups}
+
+A third quantity can be shown as the size of the mark. In
+\cref{fig:bubbles} the accuracy levels off after model C, while the time
+and the size of the models keep growing.
+
+\input{examples/figures/bubble-chart}
+
+A correlation matrix summarizes how several quantities move together. In
+\cref{fig:correlation} the test error falls as each of the other four
+quantities grows, and the number of parameters and the training time are
+linked most closely.
+
+\input{examples/figures/correlation-matrix}
+
+\FloatBarrier
+\section{Results of a Classifier}
+\label{sec:classifier}
+
+A heat map shows a quantity over two categories. The confusion matrix of
+\cref{fig:heatmap} prints each value in its cell, so the shades support
+the numbers and do not replace them.
+
+\input{examples/figures/heat-map}
+
+A curve compares two classifiers over all of their thresholds. In
+\cref{fig:roc} the curve of model A lies above that of model B everywhere,
+and the areas under the curves, 0.91 and 0.74, put the difference into one
+number.
+
+\input{examples/figures/roc-curve}
+
+When a heat map has too many cells for numbers, the pattern is the
+message, and the text has to say what the pattern is. In
+\cref{fig:attention} every word of the output puts most of its weight on
+the word of the input at the same position.
+
+\input{examples/figures/attention-map}
+
+\FloatBarrier
+\section{Several Criteria and Surveys}
+\label{sec:surveys}
+
+A radar chart gives the profile of a few alternatives on several criteria.
+\Cref{fig:radar} shows that method A is ahead in accuracy, robustness and
+ease of use, and method B in speed and memory use.
+
+\input{examples/figures/radar-chart}
+
+Answers on a scale from disagreement to agreement are drawn as bars that
+are centered on the neutral answer. In \cref{fig:likert} agreement
+outweighs disagreement for every statement except the one about the
+documentation.
+
+\input{examples/figures/likert-chart}
+
+\FloatBarrier
+\section{Color in Charts}
+\label{sec:color}
+
+The colors of every chart and diagram follow one choice in
+\code{thesis.tex}, the line that defines \verb|\thesiscolors|.
+\Cref{fig:colorstyles} shows the four styles. The standard colors are dark
+enough to be used for text as well. The bright colors are easier to tell
+apart, also for readers with a color vision deficiency. The grays are for
+a thesis that is printed in black and white, and the blues for series that
+have an order. In every style a series also differs from the others in its
+dash pattern and its mark, or in its fill pattern, so that no chart depends
+on color alone.
+
+\input{examples/figures/color-styles}
+
+\FloatBarrier
+\section{Figures From Other Programs}
+\label{sec:other-programs}
+
+A plot made by an analysis program is included as a PDF file, as in
+\cref{fig:script-plot}. The program that wrote it is in the folder
+\code{tools} and uses the page width, the type size and the colors of the
+other charts.
+
+\input{examples/figures/plot-from-script}
+
+A figure whose result is not there yet gets a placeholder that says what it
+waits for, as \cref{fig:pending} does. The placeholder has its number and
+its caption already, so the text around it can be written first.
+
+\input{examples/figures/pending-figure}
+
+\FloatBarrier
+\section{Discussion}
+\label{sec:discussion}
+
+After the results, say what they mean together. Answer each research
+question in a sentence and name the result that supports the answer. Then
+say what the results do not show: where the data are too few, where a
+second explanation remains possible, and which of the threats of
+\cref{sec:threats} apply. A result that went against the expectation
+belongs here as well, with what was learned from it.

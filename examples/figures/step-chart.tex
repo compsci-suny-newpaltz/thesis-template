@@ -1,0 +1,33 @@
+% Example: a step chart (a quantity that changes in jumps).
+%
+% "const plot mark right" holds each value up to its x coordinate and then
+% jumps, which is the honest picture of a quantity that does not change in
+% between: a capacity, a counter, a price, a schedule. Type one coordinate
+% at the end of every step. The dashed line is drawn for comparison.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Step chart of the capacity of an array that doubles whenever it is
+        full, against the number of items stored in it, from 0 to 20. The
+        capacity is 1 for one item, 2 for two items, 4 for three or four
+        items, 8 for five to eight items, 16 for nine to sixteen items and 32
+        from the seventeenth item on. A dashed straight line shows the number
+        of items itself. The capacity is never less than the number of items
+        and never more than twice that number.}]
+    \begin{axis}[thesis chart,
+        xmin=0, xmax=20.5, ymin=0, ymax=35,
+        xtick={0,2,4,8,16,20}, ytick={0,4,8,16,32},
+        xlabel={Items stored}, ylabel={Slots},
+        clip=false,
+      ]
+      \addplot[series a, mark=none, const plot mark right] coordinates
+        {(0,1) (1,1) (2,2) (4,4) (8,8) (16,16) (20,32)}
+        node[pos=1, right=5pt, small text] {Capacity};
+      \addplot[series b, mark=none, domain=0:20, samples=2] {x}
+        node[pos=1, right=5pt, small text] {Items};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A step chart]{A step chart: the capacity of an array that doubles when it
+    is full, against the number of items it holds.}
+  \label{fig:steps}
+\end{figure}

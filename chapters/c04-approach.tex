@@ -1,0 +1,106 @@
+\chapter{Approach}
+\label{ch:approach}
+
+% What this chapter is for: the solution and the reasons for it. For a
+% system this is its design; for a learning method, the model and how it
+% is trained; for a theoretical thesis, the construction or the algorithm
+% whose properties the next chapter proves. Name the chapter after what it
+% holds: Design, Model, Method or Algorithm.
+The approach chapter presents the solution and the reasons for each
+decision: what the alternatives were, and why this one was chosen. Describe
+the approach at the level of its ideas, and leave the code to
+\cref{ch:implementation}. The figures of this chapter are the kinds of
+diagrams that an approach usually needs. Each is drawn in the text with
+TikZ, in one set of colors and line styles, and each carries alt text that
+tells a reader who cannot see it what it shows.
+
+\section{Overview}
+\label{sec:overview}
+
+Begin with one picture of the whole approach and a paragraph that walks
+through it. \Cref{fig:architecture} shows the parts of a layered system and
+the two paths that data can take through it.
+
+\input{examples/figures/architecture-diagram}
+
+When the approach is a sequence of stages, a pipeline such as
+\cref{fig:pipeline} shows the stages and what passes from one to the next.
+
+\input{examples/figures/pipeline-diagram}
+
+\section{Behavior}
+\label{sec:behavior}
+
+Describe how the parts work together over time. A sequence diagram shows
+the messages between two parties in the order in which they are sent
+(\cref{fig:sequence}), and a state diagram shows the states of one part and
+the events that move it from one state to the next (\cref{fig:states}).
+
+\input{examples/figures/sequence-diagram}
+
+\input{examples/figures/state-diagram}
+
+A comparison of two alternatives is clearest side by side.
+\Cref{fig:queues} sets the existing one, in panel (a), against the
+proposed one, in panel (b), in one figure with one caption.
+
+\input{examples/figures/two-panel-diagram}
+
+\section{Data Formats and Structures}
+\label{sec:formats}
+
+Define every format that crosses a boundary of the approach: a message, a
+file or a record. \Cref{fig:bytes} draws the fields of a message to scale.
+
+\input{examples/figures/byte-layout}
+
+Data structures are drawn as trees and graphs. \Cref{fig:tree} marks the
+path of one search in a binary search tree, and \cref{fig:graph} marks the
+shortest path between two nodes of a weighted graph. In both, the marked
+path differs from the rest in line width as well as in color.
+
+\input{examples/figures/tree-diagram}
+
+\input{examples/figures/graph-diagram}
+
+\FloatBarrier
+\section{Algorithms}
+\label{sec:algorithms}
+
+Give each algorithm as pseudocode, with what it requires and what it
+ensures, and explain in the text why it is correct. A flowchart can show
+the same procedure as a picture: \cref{fig:flowchart} and \cref{alg:route}
+describe one procedure in two forms.
+
+\input{examples/figures/flowchart}
+
+\input{examples/other/pseudocode-routing}
+
+\Cref{alg:search} is the binary search whose running time is proved in
+\cref{sec:statements}.
+
+\input{examples/other/pseudocode}
+
+\FloatBarrier
+\section{Models}
+\label{sec:models}
+
+When the approach is a model that learns from data, describe three things:
+the model itself, what it is trained to minimize, and how it is trained. A
+diagram such as \cref{fig:network} shows the structure of a small network;
+for a large one, draw each layer as a box.
+
+\input{examples/figures/network-diagram}
+
+An idea behind a model is often best shown on a toy example in two or three
+dimensions. \Cref{fig:kernel} shows why adding a coordinate can make two
+classes separable: no straight line separates them in the plane, and a
+flat plane separates them in space.
+
+\input{examples/figures/kernel-trick}
+
+The training procedure is an algorithm like any other and is given as
+pseudocode. \Cref{alg:sgd} is the loop that most models are trained with;
+its loss function can be the cross-entropy of \cref{eq:crossentropy}.
+
+\input{examples/other/pseudocode-training}

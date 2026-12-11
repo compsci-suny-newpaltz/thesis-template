@@ -1,0 +1,49 @@
+% Example: a lower bound proved by contradiction.
+%
+% A proof by contradiction assumes that the statement is false and derives
+% something impossible. Say at the start that this is the plan, say which
+% assumption is the one to be refuted, and say at the end what contradicts
+% what. A lower bound speaks about every algorithm of a kind, so the
+% statement has to say exactly which algorithms it covers.
+\begin{theorem}\label[theorem]{thm:maximum}%
+Let an algorithm find the largest of $n \ge 1$ distinct items. Assume that
+the algorithm is deterministic and that it learns about the items only by
+comparing two of them at a time. If it returns the largest item on every
+input, then it makes at least $n - 1$ comparisons on every input.
+\end{theorem}
+
+\begin{proof}
+For $n = 1$ the statement asks for at least 0 comparisons and is true, so
+let $n \ge 2$. The proof is by contradiction: assume that the algorithm is
+correct on every input, but makes at most $n - 2$ comparisons on some input
+$I$.
+
+Call the smaller item of a comparison its \emph{loser}. Each comparison
+has one loser, so on $I$ at most $n - 2$ of the $n$ items lose a comparison,
+and at least two items never lose one. Let $m$ be the item that the
+algorithm returns on $I$. At least one of the two items that never lose
+differs from $m$; call it $c$.
+
+Now change the input: give $c$ a value larger than the values of all other
+items and leave the other items as they are. Call the new input $I'$, and
+follow the algorithm on $I'$ step by step. Its first comparison is the
+same as on $I$, because a deterministic algorithm that has seen no outcome
+yet always starts in the same way. Whenever it makes the same comparison
+as on $I$, the outcome is the same too: if the comparison does not involve
+$c$, the two items have not changed, and if it involves $c$, then $c$ won
+it on $I$ and is larger still on $I'$. And because the algorithm sees only
+the outcomes of its comparisons, the same outcomes so far lead to the same
+next step. So on $I'$ the algorithm makes the same comparisons as on $I$,
+one after the other, and returns the same item $m$.
+
+But the largest item of $I'$ is $c$, and $c \ne m$. The algorithm
+therefore returns a wrong answer on $I'$, which contradicts the assumption
+that it is correct on every input. Hence it makes at least $n - 1$
+comparisons on every input.
+\end{proof}
+
+\begin{remark}\label[remark]{rem:tight}%
+The bound of \cref{thm:maximum} cannot be improved: the algorithm that
+keeps the largest item seen so far and compares it with each of the other
+$n - 1$ items in turn makes exactly $n - 1$ comparisons.
+\end{remark}

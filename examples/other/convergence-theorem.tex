@@ -1,0 +1,178 @@
+% Example: a chain of results (definitions, two lemmas, a theorem, a
+% corollary, an example and a remark).
+%
+% A longer argument reads best as a chain of short statements, each with
+% its own proof and each used by name in the next. State the assumptions
+% as definitions, so that the theorem can name them. In a derivation of
+% several lines, say after it which fact justifies each step. The figure
+% examples/figures/proof-dependencies.tex draws this chain.
+Throughout this section, $f$ is a differentiable function from $\R^{d}$ to
+$\R$, $\grad f(\vect{x})$ is its gradient at the point $\vect{x}$, and
+$\norm{\vect{v}}$ is the Euclidean norm of a vector $\vect{v}$.
+
+\begin{definition}\label[definition]{def:smooth}%
+Let $L > 0$. The function $f$ is \emph{$L$-smooth} if
+$\norm{\grad f(\vect{x}) - \grad f(\vect{y})} \le L \norm{\vect{x} - \vect{y}}$
+for all $\vect{x}$ and $\vect{y}$ in $\R^{d}$.
+\end{definition}
+
+\begin{lemma}\label[lemma]{lem:upper}%
+If $f$ is $L$-smooth, then for all $\vect{x}$ and $\vect{y}$ in $\R^{d}$,
+\mathalt{f of y is at most f of x, plus the inner product of the gradient of
+  f at x with y minus x, plus L over 2 times the squared norm of y minus
+  x}{%
+\begin{equation}
+  f(\vect{y}) \le f(\vect{x}) + \grad f(\vect{x})\transpose (\vect{y} - \vect{x})
+    + \frac{L}{2} \norm{\vect{y} - \vect{x}}^2 .
+  \label{eq:upper}
+\end{equation}}
+\end{lemma}
+
+\begin{proof}
+Fix $\vect{x}$ and $\vect{y}$, write $\vect{d} = \vect{y} - \vect{x}$, and
+let $g(t) = f(\vect{x} + t \vect{d})$ for $0 \le t \le 1$. By the chain
+rule, $g'(t) = \grad f(\vect{x} + t \vect{d})\transpose \vect{d}$. The
+gradient of an $L$-smooth function is continuous, so $g'$ is continuous,
+and the fundamental theorem of calculus gives
+$f(\vect{y}) - f(\vect{x}) = g(1) - g(0) = \int_0^1 g'(t) \, dt$. Therefore
+\mathalt{Three lines. f of y minus f of x minus the inner product of the
+  gradient at x with d equals the integral from 0 to 1 of the inner product
+  of the gradient at x plus t d minus the gradient at x, with d. This is at
+  most the integral from 0 to 1 of the norm of that difference of gradients
+  times the norm of d. This is at most the integral from 0 to 1 of L t times
+  the squared norm of d, which equals L over 2 times the squared norm of
+  d.}{%
+\begin{align*}
+  f(\vect{y}) - f(\vect{x}) - \grad f(\vect{x})\transpose \vect{d}
+    &= \int_0^1 \bigl(\grad f(\vect{x} + t \vect{d}) - \grad f(\vect{x})\bigr)\transpose \vect{d} \, dt \\
+    &\le \int_0^1 \norm{\grad f(\vect{x} + t \vect{d}) - \grad f(\vect{x})} \, \norm{\vect{d}} \, dt \\
+    &\le \int_0^1 L t \norm{\vect{d}}^2 \, dt = \frac{L}{2} \norm{\vect{d}}^2 .
+\end{align*}}
+The first line subtracts
+$\grad f(\vect{x})\transpose \vect{d} = \int_0^1 \grad f(\vect{x})\transpose \vect{d} \, dt$
+from both sides. The second line is the Cauchy--Schwarz inequality under
+the integral. The third line uses \cref{def:smooth} for the points
+$\vect{x} + t \vect{d}$ and $\vect{x}$, whose distance is
+$t \norm{\vect{d}}$.
+\end{proof}
+
+\begin{lemma}\label[lemma]{lem:descent}%
+If $f$ is $L$-smooth and
+$\vect{x}^{+} = \vect{x} - \frac{1}{L} \grad f(\vect{x})$, then
+\mathalt{f of x plus is at most f of x minus 1 over 2 L times the squared
+  norm of the gradient of f at x}{%
+\begin{equation}
+  f(\vect{x}^{+}) \le f(\vect{x}) - \frac{1}{2L} \norm{\grad f(\vect{x})}^2 .
+  \label{eq:descent}
+\end{equation}}
+\end{lemma}
+
+\begin{proof}
+Use \cref{eq:upper} with $\vect{y} = \vect{x}^{+}$, so that
+$\vect{y} - \vect{x} = -\frac{1}{L} \grad f(\vect{x})$. The middle term
+becomes $-\frac{1}{L} \norm{\grad f(\vect{x})}^2$ and the last term
+$\frac{L}{2} \cdot \frac{1}{L^2} \norm{\grad f(\vect{x})}^2
+= \frac{1}{2L} \norm{\grad f(\vect{x})}^2$. Their sum is
+$-\frac{1}{2L} \norm{\grad f(\vect{x})}^2$.
+\end{proof}
+
+\begin{definition}\label[definition]{def:pl}%
+Let $\mu > 0$. The function $f$ satisfies the
+\emph{Polyak--\L{}ojasiewicz condition} with the constant $\mu$ if it has a
+smallest value $f^{\star}$ and
+$\frac{1}{2} \norm{\grad f(\vect{x})}^2 \ge \mu \bigl(f(\vect{x}) - f^{\star}\bigr)$
+for all $\vect{x}$ in $\R^{d}$.
+\end{definition}
+
+\begin{theorem}\label[theorem]{thm:linear}%
+Let $f$ be $L$-smooth and satisfy the Polyak--\L{}ojasiewicz condition with
+the constant $\mu$. Let $\vect{x}_0$ be any point of $\R^{d}$, and let
+$\vect{x}_{k+1} = \vect{x}_k - \frac{1}{L} \grad f(\vect{x}_k)$ for
+$k = 0, 1, 2, \dots$ Then $\mu \le L$ unless $f$ is constant, and for every
+$k \ge 0$,
+\mathalt{f of x k minus f star is at most 1 minus mu over L, to the power k,
+  times f of x 0 minus f star}{%
+\begin{equation}
+  f(\vect{x}_k) - f^{\star} \le \Bigl(1 - \frac{\mu}{L}\Bigr)^{k}
+    \bigl(f(\vect{x}_0) - f^{\star}\bigr) .
+  \label{eq:linear}
+\end{equation}}
+\end{theorem}
+
+\begin{proof}
+Write $a_k = f(\vect{x}_k) - f^{\star}$; every $a_k$ is at least 0 because
+$f^{\star}$ is the smallest value of $f$. If $f$ is constant, every $a_k$
+is 0 and \cref{eq:linear} holds. Assume from now on that $f$ is not
+constant.
+
+First, $\mu \le L$. For any point $\vect{x}$, \cref{lem:descent} and
+$f^{\star} \le f(\vect{x}^{+})$ give
+$\frac{1}{2} \norm{\grad f(\vect{x})}^2 \le L \bigl(f(\vect{x}) - f^{\star}\bigr)$.
+Together with \cref{def:pl},
+$\mu \bigl(f(\vect{x}) - f^{\star}\bigr) \le L \bigl(f(\vect{x}) - f^{\star}\bigr)$.
+Because $f$ is not constant, some point has $f(\vect{x}) > f^{\star}$, and
+dividing by $f(\vect{x}) - f^{\star}$ gives $\mu \le L$. So the number
+$q = 1 - \mu / L$ satisfies $0 \le q < 1$.
+
+Second, one step shrinks $a_k$ by the factor $q$. By \cref{lem:descent} for
+the point $\vect{x}_k$ and then by \cref{def:pl},
+\mathalt{a k plus 1 is at most a k minus 1 over 2 L times the squared norm of
+  the gradient at x k, which is at most a k minus mu over L times a k, which
+  equals q times a k}{%
+\[
+  a_{k+1} \le a_k - \frac{1}{2L} \norm{\grad f(\vect{x}_k)}^2
+          \le a_k - \frac{\mu}{L} a_k = q a_k .
+\]}
+Finally, \cref{eq:linear} says $a_k \le q^k a_0$, and this follows by
+induction on $k$. It holds for $k = 0$. If it holds for some $k$, then
+$a_{k+1} \le q a_k \le q \cdot q^k a_0 = q^{k+1} a_0$, where the second step
+multiplies the inequality $a_k \le q^k a_0$ by $q \ge 0$.
+\end{proof}
+
+\begin{corollary}\label[corollary]{cor:iterations}%
+Under the assumptions of \cref{thm:linear}, let $\varepsilon > 0$ and
+$f(\vect{x}_0) > f^{\star}$. Then
+$f(\vect{x}_k) - f^{\star} \le \varepsilon$ for every
+\mathalt{k at least L over mu times the natural logarithm of f of x 0 minus
+  f star, divided by epsilon}{%
+\[
+  k \ge \frac{L}{\mu} \ln \frac{f(\vect{x}_0) - f^{\star}}{\varepsilon} .
+\]}
+\end{corollary}
+
+\begin{proof}
+Because $f(\vect{x}_0) > f^{\star}$, the function $f$ is not constant, so
+$1 - \mu / L \ge 0$ by \cref{thm:linear}. For every real number $t$,
+$1 - t \le e^{-t}$. With $t = \mu / L$ this gives
+$0 \le 1 - \mu / L \le e^{-\mu / L}$, and raising both sides to the power
+$k$ gives $(1 - \mu / L)^k \le e^{-k \mu / L}$. By \cref{eq:linear} it is
+therefore enough that
+$e^{-k \mu / L} \bigl(f(\vect{x}_0) - f^{\star}\bigr) \le \varepsilon$.
+Taking logarithms, this is the condition on $k$ in the statement.
+\end{proof}
+
+\begin{example}\label[example]{ex:quadratic}%
+Let $f(\vect{x}) = \frac{1}{2} \vect{x}\transpose \mat{A} \vect{x}$ for a
+symmetric matrix $\mat{A}$ whose eigenvalues
+$\lambda_1 \le \dots \le \lambda_d$ are all positive. Then
+$\grad f(\vect{x}) = \mat{A} \vect{x}$ and $f^{\star} = 0$. The function is
+$L$-smooth with $L = \lambda_d$, because
+$\norm{\mat{A} \vect{x} - \mat{A} \vect{y}} \le \lambda_d \norm{\vect{x} - \vect{y}}$.
+It satisfies \cref{def:pl} with $\mu = \lambda_1$: if $c_1, \dots, c_d$ are
+the coordinates of $\vect{x}$ in an orthonormal basis of eigenvectors of
+$\mat{A}$, then
+$\norm{\mat{A} \vect{x}}^2 = \sum_i \lambda_i^2 c_i^2
+\ge \lambda_1 \sum_i \lambda_i c_i^2 = 2 \lambda_1 f(\vect{x})$. By
+\cref{thm:linear} the error shrinks in every step at least by the factor
+$1 - \lambda_1 / \lambda_d$. For the function of \cref{fig:contour},
+$\mat{A}$ has the eigenvalues 2 and 8, so $L = 8$ and $\mu = 2$, and with
+the step $\frac{1}{8}$ this factor is $0.75$.
+\end{example}
+
+\begin{remark}\label[remark]{rem:step}%
+The step size matters. For $f(x) = \frac{L}{2} x^2$ in one dimension, the
+step $\frac{1}{L}$ of \cref{thm:linear} reaches the minimum in one step,
+because $x - \frac{1}{L} \cdot L x = 0$. The step $\frac{2}{L}$ gives
+$x - \frac{2}{L} \cdot L x = -x$: for $x_0 \ne 0$ the points jump between
+$x_0$ and $-x_0$ forever and never approach the minimum.
+\end{remark}

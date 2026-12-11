@@ -1,0 +1,61 @@
+% Example: the kernel trick (points in the plane lifted into space).
+%
+% Panel (a) is a flat chart, panel (b) an axis in three dimensions with
+% the style "thesis chart 3d". Both read the points from
+% data/example-rings.csv, whose third column names the class of a point:
+% "only rows" takes the rows of one class. In panel (b) the height of a
+% point is computed from its two coordinates (z expr).
+%
+% pgfplots draws the parts of a three-dimensional picture in the order in
+% which they are typed, so type them from back to front: here the lower
+% part of the bowl, the inner class, the plane, the upper part of the
+% bowl, the outer class. The plane is drawn half transparent, so that the
+% points below it stay visible. The view is set with view={turn}{tilt}.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Two panels. Panel a shows two classes of points in the plane: ten
+        points of the inner class, round marks, lie within a distance of 0.8
+        of the origin, and twelve points of the outer class, square marks,
+        lie on a ring at a distance of about 2. A dashed circle of radius 1.5
+        separates them, and no straight line can. Panel b shows the same
+        points lifted into space: each point gets the height x1 squared plus
+        x2 squared, so all points lie on a bowl. The inner class lies low, at
+        heights below 0.6, and the outer class lies high, at heights between
+        3.6 and 4.8. A flat plane at height 2.25 separates the two classes.
+        The points are in the file data/example-rings.csv.}]
+    \begin{axis}[thesis chart, name=flat, axis equal image, width=0.43\linewidth,
+        xmin=-2.8, xmax=2.8, ymin=-2.8, ymax=2.8, ymajorgrids=false,
+        xlabel={$x_1$}, ylabel={$x_2$}, title={(a) In the plane},
+      ]
+      \addplot[guide, domain=0:360, samples=73] ({1.5*cos(x)}, {1.5*sin(x)});
+      \addplot[series a, only marks, only rows={class}{inner}]
+        table[col sep=comma, x=x1, y=x2] {data/example-rings.csv};
+      \addplot[series b, only marks, only rows={class}{outer}]
+        table[col sep=comma, x=x1, y=x2] {data/example-rings.csv};
+    \end{axis}
+    \begin{axis}[thesis chart 3d, at={(flat.outer south east)}, anchor=outer south west, xshift=2mm,
+        width=0.58\linewidth, height=7.2cm, view={30}{16},
+        xmin=-2.8, xmax=2.8, ymin=-2.8, ymax=2.8, zmin=0, zmax=5.2,
+        xlabel={$x_1$}, ylabel={$x_2$}, zlabel={$x_1^2 + x_2^2$},
+        title={(b) Lifted into space},
+      ]
+      % from back to front: lower bowl, inner class, plane, upper bowl, outer class
+      \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=0:1.5, samples=25, samples y=5]
+        ({y*cos(x)}, {y*sin(x)}, {y^2});
+      \addplot3[series a, only marks, only rows={class}{inner}]
+        table[col sep=comma, x=x1, y=x2, z expr=\thisrow{x1}^2+\thisrow{x2}^2] {data/example-rings.csv};
+      \addplot3[draw=dThird, line width=0.8pt, fill=dThird!25, fill opacity=0.6]
+        coordinates {(-2.8,-2.8,2.25) (2.8,-2.8,2.25) (2.8,2.8,2.25) (-2.8,2.8,2.25)} -- cycle;
+      \addplot3[mesh, draw=dGray!70, line width=0.4pt, domain=0:360, y domain=1.5:2.25, samples=25, samples y=4]
+        ({y*cos(x)}, {y*sin(x)}, {y^2});
+      \addplot3[series b, only marks, only rows={class}{outer}]
+        table[col sep=comma, x=x1, y=x2, z expr=\thisrow{x1}^2+\thisrow{x2}^2] {data/example-rings.csv};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[The kernel trick: points lifted into space]{The idea behind the kernel
+    trick. (a)~No straight line separates the inner class from the outer class.
+    (b)~With the third coordinate $x_1^2 + x_2^2$ the plane at height 2.25
+    separates them. The points are sample values, not measurements.}
+  \label{fig:kernel}
+\end{figure}

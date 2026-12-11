@@ -1,0 +1,38 @@
+% Example: a diagram of how the results of a chapter depend on each other.
+%
+% A small map like this helps a reader through a chapter of proofs: an
+% arrow from A to B means that the proof of B uses A. The starred form
+% \cref* prints the number of a statement without making it a link, which
+% is what a picture needs. Assumptions and definitions are tinted in one
+% color and proved results in another, and every box names its kind.
+% A box breaks its text where it is full; \\ sets a break by hand, which
+% keeps a short word from being hyphenated in a narrow box.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, node distance=9mm and 12mm,
+      alt={Diagram of how six statements depend on each other, drawn as boxes
+        with arrows. The definition of an L-smooth function leads to the
+        lemma with the quadratic upper bound. That lemma leads to the descent
+        lemma. The descent lemma and the definition of the
+        Polyak-Lojasiewicz condition both lead to the theorem on linear
+        convergence. The theorem leads to the corollary on the number of
+        iterations.},
+      given/.style={tint=dSecond, text width=33mm, font=\footnotesize},
+      proved/.style={tint=dFirst, text width=33mm, font=\footnotesize}]
+    \node[given]  (smooth)  {\cref*{def:smooth}\\$L$-smooth function};
+    \node[proved, right=of smooth]  (upper)   {\cref*{lem:upper}\\quadratic\\upper bound};
+    \node[proved, right=of upper]   (descent) {\cref*{lem:descent}\\one step of descent};
+    \node[proved, below=of descent] (linear)  {\cref*{thm:linear}\\linear convergence};
+    \node[given,  left=of linear]   (pl)      {\cref*{def:pl}\\Polyak--\L{}ojasiewicz condition};
+    \node[proved, below=of linear]  (count)   {\cref*{cor:iterations}\\number of iterations};
+    \draw[flow] (smooth) -- (upper);
+    \draw[flow] (upper) -- (descent);
+    \draw[flow] (descent) -- (linear);
+    \draw[flow] (pl) -- (linear);
+    \draw[flow] (linear) -- (count);
+  \end{tikzpicture}
+  \caption[How the results of a chapter depend on each other]{How the results of
+    \cref{sec:chain} depend on each other. An arrow from one statement to another
+    means that the proof of the second uses the first.}
+  \label{fig:dependencies}
+\end{figure}

@@ -1,0 +1,41 @@
+% Example: a quantity and its rate of change, one above the other.
+%
+% The upper chart shows the quantity, the lower chart how much it changed
+% in each step; both share the horizontal axis. A bar stands between the
+% two points whose difference it shows. This is the clearest way to make a
+% reader see where growth speeds up and where it slows down: the steepest
+% part of the upper line is the tallest bar below. The lower values are
+% the differences of the upper ones, typed here by hand.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Two charts above each other with a shared horizontal axis, the
+        weeks 0 to 10. The upper chart is a line chart of the total number of
+        users in thousands: 0, 2, 5, 9, 14, 20, 25, 29, 32, 34 and 35. It
+        rises slowly, then fast, then slowly again. The lower chart is a bar
+        chart of the new users in each week, in thousands: 2, 3, 4, 5, 6, 5,
+        4, 3, 2 and 1. The growth is fastest in week 5, with 6 thousand new
+        users, which is where the upper line is steepest, and falls back to 1
+        thousand in week 10.}]
+    \begin{axis}[thesis chart, name=value, height=4.8cm,
+        xmin=0, xmax=10.4, ymin=0, ymax=40,
+        xtick={0,...,10}, xticklabels={},
+        ylabel={Users (thousands)},
+      ]
+      \addplot[series a] coordinates
+        {(0,0) (1,2) (2,5) (3,9) (4,14) (5,20) (6,25) (7,29) (8,32) (9,34) (10,35)};
+    \end{axis}
+    \begin{axis}[thesis chart, at={(value.south west)}, anchor=north west, yshift=-5mm, height=3.9cm,
+        xmin=0, xmax=10.4, ymin=0, ymax=7.5,
+        xtick={0,...,10}, ytick={0,2,4,6},
+        xlabel={Week}, ylabel={New per week},
+        ybar, bar width=17pt,
+      ]
+      \addplot[bars a] coordinates
+        {(0.5,2) (1.5,3) (2.5,4) (3.5,5) (4.5,6) (5.5,5) (6.5,4) (7.5,3) (8.5,2) (9.5,1)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A quantity and its rate of change]{A quantity (above) and its change per
+    step (below). The numbers are sample values, not measurements.}
+  \label{fig:rate}
+\end{figure}

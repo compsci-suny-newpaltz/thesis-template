@@ -162,3 +162,68 @@ jobs:
             thesis.log
             check-report.txt
           if-no-files-found: warn
+
+  # The template in one file. Every push to the template's own repository
+  # confirms that thesis-onefile.tex is what tools/make_onefile.py writes
+  # from the files of the full template, builds it alone in an empty
+  # folder with the oldest and the newest TeX Live that the template
+  # supports, and checks the PDF. A thesis made from the full template
+  # does not need that file, so the job runs nowhere else.
+  one-file:
+    name: One-file version with ${{ matrix.name }}
+    if: github.repository == 'compsci-suny-newpaltz/thesis-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TeX Live 2025
+            image: texlive/texlive:TL2025-historic
+            artifact: onefile-texlive-2025
+          - name: the newest TeX Live
+            image: texlive/texlive:latest
+            artifact: onefile-texlive-newest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Confirm that thesis-onefile.tex is up to date
+        run: python3 tools/make_onefile.py --check
+
+      # Alone in an empty folder, as a student has it.
+      - name: Build thesis-onefile.pdf alone in an empty folder
+        run: |
+          mkdir onefile
+          cp thesis-onefile.tex onefile/
+          docker run --rm -v "$PWD/onefile:/work" -w /work ${{ matrix.image }} \
+            latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis-onefile.tex
+
+      - name: Install what the checker needs
+        run: python3 -m pip install --quiet -r tools/requirements.txt
+
+      - name: Check the PDF against the Library's requirements
+        run: |
+          set -o pipefail
+          python3 tools/check_thesis.py onefile/thesis-onefile.pdf | tee onefile-check-report.txt
+
+      - name: Validate the accessibility tags with veraPDF (PDF/UA-2)
+        run: |
+          set -o pipefail
+          docker run --rm -v "$PWD/onefile:/data" verapdf/cli:v1.28.2 \
+            --flavour ua2 --format text --verbose thesis-onefile.pdf | tee onefile-verapdf-report.txt
+          grep -q '^PASS ' onefile-verapdf-report.txt
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            onefile/thesis-onefile.pdf
+            onefile/thesis-onefile.log
+            onefile-check-report.txt
+            onefile-verapdf-report.txt
+          if-no-files-found: warn

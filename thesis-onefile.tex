@@ -1,0 +1,1556 @@
+% !TEX program = lualatex
+% =====================================================================
+%  Master's thesis template in one file, State University of New York
+%  at New Paltz.
+%
+%  This file is the whole template. Copy it into an empty folder and
+%  build it. Fill in the block "Thesis details" below, pass over the
+%  block "THE FORMAT", and write your text after the line "YOUR THESIS
+%  STARTS HERE".
+%
+%  Compile with LuaLaTeX, LaTeX 2025-11-01 or later (TeX Live 2026, or
+%  TeX Live 2025 with all of its updates). In a terminal in the folder
+%  of this file:
+%      latexmk -lualatex thesis-onefile.tex
+%  On Overleaf, in the project settings: compiler LuaLaTeX, TeX Live 2026.
+%
+%  The PDF follows the Library's format rules (one-inch margins, Times New
+%  Roman, Calibri or Arial at 12 points, double spacing, every page
+%  numbered, title page and committee approval page first) and is tagged
+%  for accessibility (PDF/UA-2): it has a title, a language, headings,
+%  alt text for every figure and formula, and tables with header cells.
+%
+%  Fix every LaTeX error before you trust the PDF. A build that stops on
+%  an error can leave the accessibility tags incomplete.
+%
+%  The full template has a file for each chapter, many more examples of
+%  figures, tables, proofs and listings, an install guide for macOS,
+%  Windows and Linux (INSTALL.md), and a script that checks the finished
+%  PDF against the Library's requirements:
+%      https://github.com/compsci-suny-newpaltz/thesis-template
+%  The university logo is printed on the title page when its file from
+%  that repository lies beside this file as figures/newpaltz-logo.png.
+%
+%  This file is written by tools/make_onefile.py of that repository.
+%  Change your own copy freely. In the repository, change the files it
+%  is made from and run the script again.
+% =====================================================================
+
+% Stops the build with one plain message when a program other than
+% LuaLaTeX, or a LaTeX release that is too old, runs this file.
+\ifdefined\directlua\else
+  \scrollmode
+  \errmessage{This template needs LuaLaTeX. Build it with "latexmk -lualatex", or
+    choose LuaLaTeX in your editor (see the top of this file)}
+  \csname @@end\expandafter\endcsname
+\fi
+\csname @ifl@t@r\endcsname\fmtversion{2025/11/01}{}{%
+  \scrollmode
+  \errmessage{This template needs LaTeX 2025-11-01 or later, and this is
+    LaTeX \fmtversion. Update your TeX installation (see the top of this file)}
+  \csname @@end\endcsname}
+
+% Must come before \documentclass. Turns tagging on, declares the
+% language, and asks for PDF/UA-2.
+%   math/setup = mathml-SE   stores each formula as MathML.
+%   math/alt/use = true      also gives each formula alt text.
+% If a checker only understands PDF/UA-1, write
+%   pdfstandard = ua-1, pdfversion = 1.7
+% and delete the tagging-setup line (formulas keep their alt text).
+% While writing, tagging = off makes builds faster. Turn it back on to
+% check the PDF and to hand it in.
+\DocumentMetadata{
+  lang          = en-US,
+  pdfstandard   = ua-2,
+  tagging       = on,
+  tagging-setup = {math/setup = mathml-SE, math/alt/use = true},
+}
+
+\documentclass[12pt,letterpaper,oneside]{report}
+
+% --- Thesis details: edit these lines --------------------------------
+% The title is printed in capitals on the title page and the approval
+% page, and it becomes the title of the PDF. If it holds a formula or a
+% line break, also define \thesispdftitle with the same title in plain
+% words.
+\newcommand{\thesistitle}{[Title of the Thesis]}
+\newcommand{\thesisauthor}{[Author Name]}
+\newcommand{\thesisdegree}{Master of Science}      % or Master of Arts
+\newcommand{\thesisdept}{Computer Science}         % The Department of ...
+\newcommand{\thesisprogram}{Computer Science}      % ... degree in ...
+\newcommand{\thesisdate}{[Month Year]}             % month and year of the degree
+
+% The committee, the advisor first: \committeemember{name}{role}{department}.
+% The names are typed. Signatures go on the SOAR Thesis Release Form, which
+% is sent to the Library as a separate PDF.
+\newcommand{\thesiscommittee}{%
+  \committeemember{[Advisor Name]}{Thesis Advisor}{Department of Computer Science}
+  \committeemember{[Member Name]}{Thesis Committee Member}{Department of Computer Science}
+  \committeemember{[Member Name]}{Thesis Committee Member}{Department of Computer Science}
+}
+
+% --- Choices: one word each -------------------------------------------
+\newcommand{\thesisfont}{times}          % times, arial or calibri (the three the Library accepts)
+\newcommand{\thesislogo}{yes}            % yes or no: the university logo on the title page
+\newcommand{\thesisdedication}{no}       % yes or no: a Dedication page after the Abstract
+\newcommand{\thesisnotes}{yes}           % yes or no: print the notes that start with a star (*)
+\newcommand{\thesisfrontnumbers}{no}     % yes or no: print the page number on the title and approval pages
+\newcommand{\thesisheadings}{department} % department or plain (the headings of the report class)
+\newcommand{\thesiscolors}{standard}     % standard, bright, gray or blues: the colors of charts and diagrams
+
+% =====================================================================
+%  THE FORMAT: page layout, fonts, headings, colors and environments.
+%
+%  There is normally nothing to change from here to the line "YOUR OWN
+%  COMMANDS". The same lines, with a comment on every part, are the file
+%  thesis-setup.tex of the full template.
+% =====================================================================
+% --- The choices, with their defaults ----------------------------------
+\providecommand{\thesisfont}{times}
+\providecommand{\thesislogo}{yes}
+\providecommand{\thesisdedication}{no}
+\providecommand{\thesisnotes}{yes}
+\providecommand{\thesisfrontnumbers}{no}
+\providecommand{\thesisheadings}{department}
+\providecommand{\thesiscolors}{standard}
+\providecommand{\thesispdftitle}{\thesistitle}
+
+\ExplSyntaxOn
+\NewDocumentCommand{\IfThesisChoiceTF}{m m m m}
+  { \str_if_eq:eeTF {#1} {#2} {#3} {#4} }
+\NewDocumentCommand{\ThesisChoiceCase}{m m m}
+  { \str_case_e:nnF {#1} {#2} {#3} }
+\ExplSyntaxOff
+\newif\ifshowlogo
+\newif\ifshowdedication
+\newif\ifshownotes
+\newif\ifnumberfrontpages
+\IfThesisChoiceTF{\thesislogo}{yes}{\showlogotrue}{\showlogofalse}
+\IfThesisChoiceTF{\thesisdedication}{yes}{\showdedicationtrue}{\showdedicationfalse}
+\IfThesisChoiceTF{\thesisnotes}{yes}{\shownotestrue}{\shownotesfalse}
+\IfThesisChoiceTF{\thesisfrontnumbers}{yes}{\numberfrontpagestrue}{\numberfrontpagesfalse}
+
+% --- Math and fonts --------------------------------------------------
+\usepackage{amsmath,amsthm}
+\usepackage{unicode-math}
+\newcommand{\thesissansmath}{%
+  \IfFontExistsTF{Lete Sans Math}
+    {\setmathfont{Lete Sans Math}[Scale=MatchLowercase]}
+    {\IfFontExistsTF{Fira Math}{\setmathfont{Fira Math}}{}}}
+\ThesisChoiceCase{\thesisfont}{
+  {times}{%
+    \IfFontExistsTF{Times New Roman}
+      {\setmainfont{Times New Roman}}
+      {\setmainfont{TeX Gyre Termes}}%
+    \setmathfont{TeX Gyre Termes Math}}
+  {arial}{%
+    \IfFontExistsTF{Arial}
+      {\setmainfont{Arial}}
+      {\IfFontExistsTF{Arimo}{\setmainfont{Arimo}}{\setmainfont{TeX Gyre Heros}}}%
+    \thesissansmath}
+  {calibri}{%
+    \IfFontExistsTF{Calibri}
+      {\setmainfont{Calibri}}
+      {\setmainfont{Carlito}}%
+    \thesissansmath}
+}{\PackageError{thesis-setup}{Unknown font choice '\thesisfont'}
+   {Set \string\thesisfont\space to times, arial or calibri in the lines "Choices".}}
+
+% --- Page layout -----------------------------------------------------
+\usepackage[letterpaper, margin=1in, bottom=1.083in]{geometry}
+\usepackage{setspace}
+\doublespacing
+\pagestyle{plain}
+\clubpenalty=10000
+\widowpenalty=10000
+\emergencystretch=2em
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
+\setlength{\intextsep}{22pt plus 4pt minus 4pt}
+\setlength{\textfloatsep}{24pt plus 4pt minus 4pt}
+\setlength{\floatsep}{20pt plus 4pt minus 4pt}
+
+% --- Figures, tables, diagrams, pseudocode ---------------------------
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}     % tables that run over a page
+\usepackage{xurl}          % URLs may break at any character
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, backgrounds,
+  shapes.geometric, shapes.misc, decorations.pathreplacing, patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{statistics, fillbetween}
+\usepackage{algpseudocode}
+\makeatletter
+\IfFileExists{placeins.sty}{\usepackage{placeins}}{%
+  \def\FloatBarrier{\par\begingroup \let\@elt\relax
+    \edef\@tempa{\@botlist\@deferlist\@dbldeferlist}%
+    \ifx\@tempa\@empty
+    \else
+      \ifx\@fltovf\relax
+        \if@firstcolumn \clearpage \else \null\newpage\FloatBarrier \fi
+      \else
+        \newpage \let\@fltovf\relax \FloatBarrier
+      \fi
+    \fi \endgroup
+    \suppressfloats[t]}}
+\makeatother
+
+% --- Theorem-like environments ---------------------------------------
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
+\makeatletter
+\AddToHook{build/column/before}{\if@endpe \@endpefalse \aftergroup\@endpetrue \fi}
+\@ifundefined{deferred@thm@head}{}{%
+  \AddToHook{env/theorem/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/proposition/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/lemma/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/corollary/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/definition/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/assumption/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/example/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/remark/begin}{\partopsep=0pt plus 1pt\relax}%
+  \NewCommandCopy\thesis@proof\proof
+  \NewCommandCopy\thesis@endproof\endproof
+  \renewenvironment{proof}[1][\proofname]
+    {\thesis@proof[#1]\leavevmode
+     \setbox\z@\lastbox
+     \ifvoid\z@\else
+       \ifdim\wd\z@=\parindent \hskip-1\p@ \@plus 1\p@ \@minus 1\p@
+       \else \box\z@ \fi
+     \fi
+     \ignorespaces}
+    {\thesis@endproof}%
+}
+\makeatother
+
+% --- Contents, bibliography, links -----------------------------------
+\usepackage[nottoc]{tocbibind}        % lists and bibliography show in the contents
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{linkblue}{RGB}{0,51,153} % contrast 10.9:1 against white
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle           = {\thesispdftitle},
+  pdfauthor          = {\thesisauthor},
+  pdfsubject         = {Master's thesis, State University of New York at New Paltz},
+  pdfdisplaydoctitle = true,
+  hidelinks,
+}
+\usepackage{bookmark}
+\usepackage{cleveref}                 % after amsmath and hyperref
+
+\setcounter{tocdepth}{1}
+
+% --- Tables ------------------------------------------------------------
+\tagpdfsetup{table/header-rows={1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\AddToHook{env/tabular/begin}{\renewcommand{\arraystretch}{1.3}}
+\AddToHook{env/longtable/begin}{\renewcommand{\arraystretch}{1.3}}
+\AddToHook{begindocument}{\setlength{\LTcapwidth}{\linewidth}}
+\AddToHook{env/table/begin}{\setlength{\abovecaptionskip}{2pt}\setlength{\belowcaptionskip}{8pt}}
+\newenvironment{tightblock}{\par\begingroup\setstretch{1}\small}{\par\endgroup}
+
+% --- Colors of diagrams and charts ---------------------------------------
+\definecolor{dInk}{RGB}{26,32,44}           % 16.3:1
+\definecolor{dGray}{RGB}{92,96,102}         %  6.3:1
+\definecolor{standard1}{RGB}{0,90,181}      %  6.7:1  blue
+\definecolor{standard2}{RGB}{176,72,0}      %  5.6:1  orange
+\definecolor{standard3}{RGB}{0,112,84}      %  6.1:1  green
+\definecolor{standard4}{RGB}{110,60,160}    %  7.5:1  purple
+\definecolor{bright1}{RGB}{0,114,178}       %  5.2:1  blue
+\definecolor{bright2}{RGB}{213,94,0}        %  3.9:1  vermilion
+\definecolor{bright3}{RGB}{0,158,115}       %  3.4:1  green
+\definecolor{bright4}{RGB}{204,121,167}     %  3.1:1  pink
+\definecolor{gray1}{RGB}{26,26,26}          % 17.4:1
+\definecolor{gray2}{RGB}{77,77,77}          %  8.5:1
+\definecolor{gray3}{RGB}{115,115,115}       %  4.7:1
+\definecolor{gray4}{RGB}{145,145,145}       %  3.2:1
+\definecolor{blues1}{RGB}{8,48,107}         % 12.8:1
+\definecolor{blues2}{RGB}{8,81,156}         %  7.9:1
+\definecolor{blues3}{RGB}{33,113,181}       %  5.1:1
+\definecolor{blues4}{RGB}{66,146,198}       %  3.4:1
+\makeatletter
+\newcommand{\thesisusecolors}[1]{%
+  \begingroup\edef\thesis@tmp{\endgroup\noexpand\thesis@usecolors{#1}}\thesis@tmp}
+\newcommand{\thesis@usecolors}[1]{%
+  \@ifundefinedcolor{#11}
+    {\PackageError{thesis-setup}{Unknown color style '#1'}
+       {Use standard, bright, gray or blues, or define the colors #11 to
+        #14 beside the colors of those four styles.}}
+    {\colorlet{dFirst}{#11}\colorlet{dSecond}{#12}%
+     \colorlet{dThird}{#13}\colorlet{dFourth}{#14}}}
+\makeatother
+\thesisusecolors{\thesiscolors}
+\tikzset{color style/.code={\thesisusecolors{#1}}}
+
+% --- Shared TikZ styles --------------------------------------------------
+\tikzset{
+  diagram/.style = {font=\small, text=dInk, line cap=round, line join=round,
+                    >={Stealth[length=2.4mm, width=1.9mm]}},
+  box/.style     = {draw=dInk, line width=0.8pt, rounded corners=3pt, fill=white,
+                    align=center, inner xsep=8pt, inner ysep=6pt, minimum height=9mm},
+  tint/.style    = {box, draw=#1, fill=#1!12},
+  frame/.style   = {draw=dGray, line width=0.6pt, rounded corners=6pt, inner sep=9pt},
+  flow/.style    = {->, draw=dInk, line width=0.9pt},
+  reply/.style   = {flow, dashed},
+  small text/.style = {font=\footnotesize, text=dInk, inner sep=2pt},
+  heading/.style = {font=\small, text=dInk},
+  coordinate axis/.style = {->, draw=dInk, line width=0.7pt},
+  vector/.style  = {-{Stealth[length=2.9mm, width=2.3mm]}, draw=#1, line width=1.3pt},
+  vector/.default = dFirst,
+  guide/.style   = {draw=dGray, line width=0.6pt, dashed},
+}
+
+% --- Shared look of the charts -------------------------------------------
+\pgfplotsset{thesis chart/.style={
+    width=0.84\linewidth, height=6.0cm,
+    axis lines*=left, axis line style={draw=dInk, line width=0.7pt},
+    ymajorgrids, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
+  }}
+\pgfplotsset{thesis chart 3d/.style={
+    width=0.74\linewidth, height=7.0cm,
+    axis line style={draw=dInk, line width=0.6pt},
+    grid=major, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
+  }}
+\pgfplotsset{
+  scale one sided/.style={colormap={thesis one sided}{color=(dFirst!8) color=(dFirst!55) color=(dFirst)}},
+  scale two sided/.style={colormap={thesis two sided}{color=(dSecond) color=(white) color=(dFirst)}},
+}
+\pgfplotsset{
+  only rows/.style 2 args={x filter/.code={%
+      \edef\thesisrowvalue{\thisrow{#1}}\edef\thesisrowwanted{#2}%
+      \ifx\thesisrowvalue\thesisrowwanted\else\def\pgfmathresult{}\fi}},
+}
+\pgfplotsset{
+  series a/.style={draw=dFirst, line width=1.1pt, mark=*, mark size=2pt,
+                   mark options={solid, fill=dFirst, draw=dFirst}},
+  series b/.style={draw=dSecond, line width=1.1pt, dashed, mark=square*, mark size=1.9pt,
+                   mark options={solid, fill=dSecond, draw=dSecond}},
+  series c/.style={draw=dThird, line width=1.1pt, dotted, mark=triangle*, mark size=2.4pt,
+                   mark options={solid, fill=dThird, draw=dThird}},
+  series d/.style={draw=dFourth, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.4pt,
+                   mark options={solid, fill=dFourth, draw=dFourth}},
+  series quiet/.style={draw=dGray, line width=0.7pt, mark=none},
+  bars a/.style={draw=dFirst, fill=dFirst!25, line width=0.8pt},
+  bars b/.style={draw=dSecond, line width=0.8pt, pattern=north east lines, pattern color=dSecond},
+  bars c/.style={draw=dThird, line width=0.8pt, pattern=crosshatch dots, pattern color=dThird},
+  bars d/.style={draw=dFourth, fill=dFourth, line width=0.8pt},
+  bar legend/.style={legend image code/.code={
+      \draw[##1, line width=0.8pt] (0cm,-0.12cm) rectangle (0.42cm,0.16cm);}},
+  ybar legend/.style={bar legend},
+  xbar legend/.style={bar legend},
+}
+
+% --- Alt text for math -------------------------------------------------------
+\ExplSyntaxOn
+\tl_if_exist:NF \l__math_content_template_tl { \tl_new:N \l__math_content_template_tl }
+\NewDocumentCommand{\mathalt}{m +m}
+  {
+    \group_begin:
+    \tl_set:Nn \l__math_content_template_tl { \exp_not:n {#1} }
+    #2
+    \group_end:
+  }
+\ExplSyntaxOff
+\newcommand{\var}[1]{\mathit{#1}}   % a multi-letter variable name in math
+
+\NewDocumentCommand{\code}{m}{\texttt{\detokenize{#1}}}
+
+% --- Pseudocode ------------------------------------------------------------
+\newcounter{algorithm}[chapter]
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+\makeatletter
+\newbox\thesis@block
+\newdimen\thesis@blockheight
+\newdimen\thesis@room
+\newenvironment{pseudocode}[2]{%
+  \par
+  \setbox\thesis@block=\vbox\bgroup
+    \hsize=\linewidth \parindent=\z@ \parskip=\z@skip
+    \setstretch{1}%
+    \hrule height 0.9pt \nobreak\vskip 5pt
+    \noindent\refstepcounter{algorithm}\label{#2}%
+    \textbf{Algorithm \thealgorithm.} #1\par
+    \nobreak\vskip 5pt \hrule height 0.4pt \nobreak\vskip 4pt
+    \begin{algorithmic}[1]}%
+  {\end{algorithmic}\par
+    \nobreak\vskip 4pt \hrule height 0.9pt
+  \egroup
+  \thesis@placeblock}
+\newcommand{\thesis@measureroom}{%
+  \ifdim\pagegoal=\maxdimen
+    \thesis@room=\vsize
+  \else
+    \thesis@room=\dimexpr\pagegoal-\pagetotal-\baselineskip\relax
+  \fi}
+\newcommand{\thesis@placeblock}{%
+  \thesis@blockheight=\dimexpr\ht\thesis@block+\dp\thesis@block\relax
+  \ifdim\thesis@blockheight>\dimexpr\textheight-\baselineskip\relax
+    \addvspace{\baselineskip}\unvbox\thesis@block
+  \else
+    \thesis@measureroom
+    \ifdim\thesis@blockheight>\thesis@room \newpage \fi
+    \thesis@skipshortpage\thesis@skipshortpage\thesis@skipshortpage
+    \addvspace{\baselineskip}\nointerlineskip
+    \box\thesis@block
+    \nointerlineskip
+  \fi
+  \par\addvspace{\baselineskip}}
+\newcommand{\thesis@skipshortpage}{%
+  \thesis@measureroom
+  \ifdim\thesis@blockheight>\thesis@room \null\newpage \fi}
+\newcounter{pseudocodeblock}
+\AddToHook{env/algorithmic/begin}{\stepcounter{pseudocodeblock}}
+\def\theHALG@line{\arabic{pseudocodeblock}.\arabic{ALG@line}}
+\makeatother
+\algrenewcommand{\algorithmiccomment}[1]{\hfill\textit{// #1}}
+
+% --- Code listings -----------------------------------------------------------
+\newcounter{listing}[chapter]
+\renewcommand{\thelisting}{\thechapter.\arabic{listing}}
+\makeatletter
+\newenvironment{listing}[2]{%
+  \par\addvspace{\baselineskip}%
+  \begingroup
+  \setstretch{1}%
+  \@beginparpenalty=\@M
+  \hrule height 0.9pt \nobreak\vskip 5pt
+  \noindent\refstepcounter{listing}\label{#2}%
+  \textbf{Listing \thelisting.} #1\par
+  \nobreak\vskip 5pt \hrule height 0.4pt \nobreak
+  \small}%
+  {\par\nobreak\vskip 2pt \hrule height 0.9pt
+   \endgroup\par\addvspace{\baselineskip}}
+\makeatother
+
+% --- Front matter and run-in labels --------------------------------------------
+\newcommand{\frontchapter}[1]{%
+  \chapter*{#1}%
+  \addcontentsline{toc}{chapter}{#1}}
+
+\newcommand{\committeemember}[3]{%
+  #1, #2\par
+  #3, SUNY New Paltz\par
+  \vspace{2.5\baselineskip}}
+
+\RenewDocumentCommand{\paragraph}{s o m}{%
+  \par\noindent\textit{#3}\hspace{0.6em}\ignorespaces}
+
+% --- Headings in the form of the department's theses ----------------------
+\renewcommand{\contentsname}{CONTENTS}
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\renewcommand{\listtablename}{LIST OF TABLES}
+\renewcommand{\bibname}{BIBLIOGRAPHY}
+\newif\ifdepartmentheadings
+\IfThesisChoiceTF{\thesisheadings}{plain}{\departmentheadingsfalse}{\departmentheadingstrue}
+\ExplSyntaxOn
+\NewDocumentCommand{\ThesisTemplateErrors}{m}
+  { \msg_redirect_module:nnn { template } { error } {#1} }
+\ExplSyntaxOff
+\makeatletter
+\ifdepartmentheadings
+\IfInstanceExistsTF{heading}{chapter}
+  {%
+    \ThesisTemplateErrors{warning}%
+    \IfPackageAtLeastTF{latex-lab-testphase-sec-template}{2026-10-05}
+      {% release 3
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 36pt,
+          after-vspace         = 30pt,
+          text                 = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          separator-b = \par \nobreak \vspace{2pt},
+        }
+        \EditInstance{heading}{part}{
+          text          = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
+      {% release 2
+        \EditInstance{heading}{chapter}{
+          after-penalty-vspace = 24pt,
+          after-vspace         = 30pt,
+          prefix               = \MakeUppercase{\@chapapp},
+          heading-decls        = \centering \parindent0pt \normalfont \bfseries \large,
+          title-decls          = \large,
+        }
+        \EditInstance{headformat}{chapter}{
+          number-title-sep = 2pt,
+        }
+        \EditInstance{heading}{part}{
+          prefix        = \MakeUppercase{\partname},
+          heading-decls = \centering \normalfont \bfseries \Large,
+          title-decls   = \Large,
+        }
+      }
+    \EditInstance{heading}{section}{heading-decls = \normalfont \large \bfseries}
+    \EditInstance{heading}{subsection}{heading-decls = \normalfont \normalsize \bfseries}
+    \EditInstance{heading}{subsubsection}{heading-decls = \normalfont \normalsize \itshape}
+    \ThesisTemplateErrors{}%
+  }
+  {%
+    \def\@makechapterhead#1{%
+      \vspace*{24\p@}%
+      {\parindent \z@ \centering \normalfont
+        \ifnum \c@secnumdepth >\m@ne
+          \large\bfseries \MakeUppercase{\@chapapp}\space \thechapter
+          \par\nobreak
+          \vskip 2\p@
+        \fi
+        \interlinepenalty\@M
+        \large \bfseries #1\par\nobreak
+        \vskip 30\p@
+      }}
+    \def\@makeschapterhead#1{%
+      \vspace*{24\p@}%
+      {\parindent \z@ \centering \normalfont
+        \interlinepenalty\@M
+        \large \bfseries #1\par\nobreak
+        \vskip 30\p@
+      }}
+    \def\@part[#1]#2{%
+      \ifnum \c@secnumdepth >-2\relax
+        \refstepcounter{part}%
+        \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+      \else
+        \addcontentsline{toc}{part}{#1}%
+      \fi
+      \markboth{}{}%
+      {\centering
+       \interlinepenalty \@M
+       \normalfont
+       \ifnum \c@secnumdepth >-2\relax
+         \Large\bfseries \MakeUppercase{\partname}\nobreakspace\thepart
+         \par
+         \vskip 30\p@
+       \fi
+       \Large \bfseries #2\par}%
+      \@endpart}
+    \renewcommand\section{\@startsection{section}{1}{\z@}%
+      {-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus .2ex}%
+      {\normalfont\large\bfseries}}
+    \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+      {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+      {\normalfont\normalsize\bfseries}}
+    \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+      {-3.25ex \@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}%
+      {\normalfont\normalsize\itshape}}
+  }
+\fi
+\makeatother
+
+% --- Star notes: things to fix, fill in or remove ------------------------
+\newcommand{\blank}{\mbox{\_\_\_\_\_}}
+\makeatletter
+\newcommand{\thesisnote}[2]{}   % read back from the .aux file; prints nothing
+\NewDocumentCommand{\thesislognote}{+m}{%
+  \protected@write\@auxout{}{\string\thesisnote{\thepage}{\detokenize{#1}}}}
+\makeatother
+\NewDocumentCommand{\fixnote}{+m}{%
+  \ifshownotes
+    \thesislognote{#1}%
+    \textbf{*}\,\textit{#1}%
+  \fi}
+\NewDocumentCommand{\waiting}{m}{\fixnote{Waiting for #1.}}
+
+% --- Placeholder for a figure that waits for a result --------------------
+\newcommand{\thesispendingbox}[3]{%
+  \begin{tikzpicture}[diagram, alt={#1}]
+    \node[draw=dInk, dashed, line width=0.8pt, fill=white,
+          text width=0.88\linewidth, align=left, inner sep=9pt, font=\small]
+      {\parfillskip=0pt plus 1fil\relax
+       \textbf{*\,Waiting for #2.}\par\smallskip
+       To produce this figure:\par #3};
+  \end{tikzpicture}}
+\ExplSyntaxOn
+\seq_new:N \l__thesis_steps_seq
+\tl_new:N \l__thesis_alt_tl
+\tl_new:N \l__thesis_raw_tl
+\tl_new:N \l__thesis_disp_tl
+\int_new:N \l__thesis_step_int
+\cs_new_protected:Npn \__thesis_box:nnn #1#2#3 { \thesispendingbox {#1} {#2} {#3} }
+\cs_generate_variant:Nn \__thesis_box:nnn { VnV }
+\NewDocumentCommand{\pendingfigure}{m m +v +v}
+  {
+    \tl_set:Nn \l__thesis_raw_tl {#4}
+    \regex_replace_all:nnN { \s* \;\; \s* } { ;; } \l__thesis_raw_tl
+    \regex_replace_all:nnN { \A \s+ | \s+ \Z } { } \l__thesis_raw_tl
+    \seq_set_split:NnV \l__thesis_steps_seq { ;; } \l__thesis_raw_tl
+    \tl_set:Nn \l__thesis_alt_tl { Placeholder~for~a~figure.~Waiting~for~#3.~To~produce~it:~ }
+    \tl_clear:N \l__thesis_disp_tl
+    \int_zero:N \l__thesis_step_int
+    \seq_map_inline:Nn \l__thesis_steps_seq
+      {
+        \int_incr:N \l__thesis_step_int
+        \tl_put_right:Ne \l__thesis_alt_tl { Step~\int_use:N \l__thesis_step_int :~ \exp_not:n {##1} .~ }
+        \tl_put_right:Ne \l__thesis_disp_tl { \int_use:N \l__thesis_step_int .~ \exp_not:n {##1} \exp_not:N \par }
+      }
+    \tl_replace_all:Nnn \l__thesis_disp_tl { -- } { - \kern 0pt - }
+    \begin{figure}[htbp]
+      \centering
+      \thesislognote{Waiting~for~#3.~(placeholder~figure:~#2)}
+      \__thesis_box:VnV \l__thesis_alt_tl {#3} \l__thesis_disp_tl
+      \caption[#2]{#2.}
+      \label{#1}
+    \end{figure}
+  }
+\ExplSyntaxOff
+
+% --- Reference names, written out and capitalized ---------------------------
+\crefname{figure}{Figure}{Figures}
+\crefname{table}{Table}{Tables}
+\crefname{chapter}{Chapter}{Chapters}
+\crefname{section}{Section}{Sections}
+\crefname{appendix}{Appendix}{Appendices}
+\crefname{equation}{Equation}{Equations}
+\crefname{theorem}{Theorem}{Theorems}
+\crefname{proposition}{Proposition}{Propositions}
+\crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
+\crefname{algorithm}{Algorithm}{Algorithms}
+\crefname{listing}{Listing}{Listings}
+\crefname{part}{Part}{Parts}
+\makeatletter
+\AddToHook{cmd/appendix/after}{\@namedef{cref@chapter@alias}{appendix}}
+\makeatother
+
+% =====================================================================
+%  YOUR OWN COMMANDS. The lines below are examples: keep what helps,
+%  delete the rest, and add your own. A command defined here once is
+%  typed the same way everywhere.
+% =====================================================================
+% Words that LaTeX hyphenates badly: say where they may break.
+\hyphenation{data-base time-stamp work-load}
+
+% Units. Write 12\ms and 250\us.
+\newcommand{\ms}{\,ms}             % milliseconds
+\newcommand{\us}{\,\textmu s}      % microseconds
+
+% Notation that repeats. In math: $\bigO{n \log n}$.
+\newcommand{\bigO}[1]{O(#1)}
+
+% Vectors and matrices in bold, norms, and other notation of linear
+% algebra, optimization and machine learning.
+%   $\vect{w}\transpose\vect{x} + b$      $\norm{\mat{A}\vect{x}}$      $\R^{d}$
+\newcommand{\vect}[1]{\symbf{#1}}               % a vector
+\newcommand{\mat}[1]{\symbf{#1}}                % a matrix
+\newcommand{\transpose}{^{\top}}                % transpose
+\newcommand{\norm}[1]{\lVert #1 \rVert}         % norm
+\newcommand{\abs}[1]{\lvert #1 \rvert}          % absolute value
+\newcommand{\inner}[2]{\langle #1, #2 \rangle}  % inner product
+\newcommand{\R}{\symbb{R}}                      % the real numbers
+\newcommand{\grad}{\nabla}                      % gradient
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator{\E}{E}                     % expected value
+
+% The research questions, stated once, so that the problem statement and
+% the conclusion repeat them in the same words.
+\newcommand{\rqone}{[First research question, written as one sentence that
+  ends in a question mark?]}
+\newcommand{\rqtwo}{[Second research question?]}
+
+\begin{document}
+
+% =====================================================================
+%  FRONT MATTER (roman page numbers)
+%  Title page, committee approval page, abstract, acknowledgments,
+%  contents, lists of figures and tables.
+%
+%  The title page and the committee approval page follow the Library's
+%  sample (Committee_Approval.pdf, linked from the Library's guidelines)
+%  and the form of theses accepted in the Department of Computer Science:
+%  the same lines in the same order, centered, with the title in capitals.
+%  Their text comes from the block "Thesis details", so there is normally
+%  nothing to edit on these two pages.
+%
+%  Both pages are counted (i and ii) and, as in the Library's sample,
+%  carry no printed number. Every later page prints its number. Set
+%  \thesisfrontnumbers to yes to print i and ii as well.
+% =====================================================================
+\pagenumbering{roman}
+
+% --- Title page ------------------------------------------------------
+\begin{center}
+  \ifnumberfrontpages\thispagestyle{plain}\else\thispagestyle{empty}\fi
+  \setstretch{1}
+  \ifshowlogo
+    \IfFileExists{figures/newpaltz-logo.png}{%
+      \includegraphics[width=2.2in,
+        alt={Logo of SUNY New Paltz: the words New Paltz, State University of New York,
+          beside a blue and orange mark.}]{figures/newpaltz-logo.png}\par
+      \vspace{0.45in}}{\vspace*{0.6in}}
+  \else
+    \vspace*{0.6in}
+  \fi
+  % para/tag=Title marks this paragraph as the document title in the tags.
+  {\tagpdfsetup{para/tag=Title}\large \MakeUppercase{\thesistitle}\par}
+  \vfill
+  by\par
+  \vspace{2\baselineskip}
+  \thesisauthor\par
+  \vspace{2\baselineskip}
+  In Partial Fulfillment of the Requirements for the Degree of\par
+  \vspace{0.6\baselineskip}
+  {\large \MakeUppercase{\thesisdegree}\par}
+  \vfill
+  in\par
+  \vspace{\baselineskip}
+  The Department of \thesisdept\par
+  \vspace{\baselineskip}
+  State University of New York\par
+  New Paltz, New York 12561\par
+  \vspace{2\baselineskip}
+  \thesisdate\par
+  \vspace*{0.4in}
+\end{center}
+\clearpage
+
+% --- Committee approval page: typed names, no signatures -------------
+% Signatures go on the SOAR Thesis Release Form, not on this page. The
+% members are the lines of \thesiscommittee at the top of this file. Each member
+% takes two lines: name and role, then department.
+\begin{center}
+  \ifnumberfrontpages\thispagestyle{plain}\else\thispagestyle{empty}\fi
+  \setstretch{1}
+  \vspace*{0.6in}
+  {\large \MakeUppercase{\thesistitle}\par}
+  \vspace{2.5\baselineskip}
+  \thesisauthor\par
+  \vspace{2\baselineskip}
+  State University of New York at New Paltz\par
+  \vspace{2\baselineskip}
+  We, the thesis committee for the above candidate for the \thesisdegree{} degree, hereby
+  recommend acceptance of this thesis.\par
+  \vspace{3\baselineskip}
+  \thesiscommittee
+  \vfill
+  Submitted in partial fulfillment of the requirements for the \thesisdegree{} degree in
+  \thesisprogram{} at the State University of New York at New Paltz\par
+  \vspace*{0.4in}
+\end{center}
+\clearpage
+
+% --- Abstract ------------------------------------------------------------
+\frontchapter{ABSTRACT}
+% The abstract. One or two paragraphs, about 150 to 350 words: the problem,
+% what was done, the main results with their numbers, and what follows from
+% them. It must make sense on its own: no citations, no references to
+% figures, and no abbreviation that is not spelled out here.
+This is placeholder text for the abstract. The first sentences state the
+problem that the thesis addresses and why it matters to the reader. The
+next sentences say what was built, proved or measured, and by which method.
+
+The second paragraph gives the main results as numbers with their units,
+and closes with the conclusion that the results support. Replace both
+paragraphs with your own text, and keep the abstract on one page.
+
+% --- Dedication (optional) and Acknowledgments -----------------------------
+% The Dedication is left out until \thesisdedication is set to yes at
+% the top of this file.
+\ifshowdedication
+  \frontchapter{DEDICATION}
+% The Dedication (optional). It appears when \thesisdedication is set to
+% yes at the top of this file. One short line is usual.
+\begin{center}
+  This is placeholder text for the dedication.
+\end{center}
+\fi
+
+\frontchapter{ACKNOWLEDGMENTS}
+% The Acknowledgments. Thank the people and the organizations that helped:
+% the advisor and the committee, those who gave data, equipment or funding
+% (name the grant if there is one), and family and friends.
+This is placeholder text for the acknowledgments. Thank your advisor and
+your committee, then anyone who supplied data, equipment or funding, and
+then the people who supported you while you wrote. Replace this paragraph
+with your own text.
+
+% --- Contents and lists -------------------------------------------------------
+% The three lists are set with tighter line spacing than the body text.
+\begingroup
+\setstretch{1.15}
+\tableofcontents
+% In the two lists the gap between the entries of two chapters is 4pt, where
+% the class leaves 10pt.
+\makeatletter
+\let\thesis@addvspace\addvspace
+\renewcommand{\addvspace}[1]{\skip@=#1\relax\thesis@addvspace{0.4\skip@}}
+\makeatother
+\listoffigures
+\listoftables
+\clearpage
+\endgroup
+
+% --- Terms and symbols (optional) -----------------------------------------
+% A list of terms and abbreviations, or of symbols, goes here, as a table
+% with one row for each:
+%   \frontchapter{TERMS AND ABBREVIATIONS}
+%   \begin{tightblock}
+%   \begin{longtable}{L{3.3cm}L{11.2cm}}
+%     \toprule
+%     Term & Meaning \\
+%     \midrule
+%     \endhead
+%     Baseline & The existing method against which a new method is compared. \\
+%     \bottomrule
+%   \end{longtable}
+%   \end{tightblock}
+
+% =====================================================================
+%  YOUR THESIS STARTS HERE: MAIN MATTER (arabic page numbers)
+%
+%  Everything from here on is placeholder text. Each paragraph says what
+%  belongs in its place, and each figure, table, equation, proof and
+%  listing is an example to copy, change or delete. Add, remove and
+%  rename chapters freely. Heading levels in order, never skipping one:
+%      \chapter > \section > \subsection > \subsubsection
+%  Never fake a heading with bold or large text.
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+% What this chapter is for: the problem, why it matters, and what the
+% thesis adds. A reader who stops after this chapter should still know
+% what was done and what was found.
+The introduction tells the reader what problem the thesis addresses, why
+that problem matters, and what the thesis adds to what was known. A reader
+who stops after this chapter should still know what was done and what was
+found. Everything in this chapter and in the chapters after it is
+placeholder text. Each paragraph says what belongs in its place, and each
+figure, table, equation, proof and listing is an example to copy, change or
+delete. The five chapters are a plan that serves a thesis that builds a
+system, one that trains and evaluates models, and one that proves results:
+rename them and add chapters to fit yours.
+
+\section{Motivation}
+\label{sec:motivation}
+
+Start with the situation that makes the problem worth solving, in terms
+that a reader from another area of your discipline can follow. One concrete
+example early in the chapter does more than a general statement. Support
+each claim with the source it rests on, at the place where the claim is
+made: a journal article \citep{sample-article}, a conference paper
+\citep{sample-inproceedings}, a book \citep{sample-book}, a thesis
+\citep{sample-thesis}, a technical report \citep{sample-report} or a web
+page \citep{sample-web}. Several sources go into one citation
+\citep{sample-article,sample-inproceedings,sample-book}, and a section or
+a page is named inside it \citep[Section~3]{sample-book}. When the author
+is part of the sentence, as in the method of \citet{sample-article}, the
+name is printed with the number.
+
+\section{Problem and Research Questions}
+\label{sec:questions}
+
+State the problem in one paragraph, and then the questions that the thesis
+answers. A question is good when a result can answer it: it names what is
+compared, on what, and by which measure. The two questions below are
+defined once, among your own commands before the start of the document, so
+that the conclusion repeats them word for word.
+
+\begin{enumerate}
+  \item \rqone
+  \item \rqtwo
+\end{enumerate}
+
+\section{Contributions and Outline}
+\label{sec:contributions}
+
+Say what the thesis contributes, one item for each contribution, with the
+chapter that holds it. The list below is typed with the \code{enumerate}
+environment, which makes it a real list in the PDF: a screen reader
+announces a list of two items and reads their numbers.
+
+\begin{enumerate}
+  \item A method that addresses the problem, with the reasons for each
+        decision and a proof of what it guarantees (\cref{ch:approach}).
+  \item An evaluation that answers the research questions with data
+        (\cref{ch:results}).
+\end{enumerate}
+
+Close with one paragraph that says how the chapters follow from one
+another. \Cref{ch:background} gives the background and the notation that
+the later chapters assume. \Cref{ch:approach} presents the approach and
+proves its properties, \cref{ch:results} reports and discusses the results,
+and \cref{ch:conclusion} concludes.
+
+\chapter{Background}
+\label{ch:background}
+
+% What this chapter is for: what the reader has to know before the
+% approach and the results can be followed, and the work of others.
+The background gives the reader what the later chapters assume: the
+concepts, the terms, the notation and the earlier work on which the thesis
+builds. Include a topic only if a later chapter uses it, and say where.
+Place the thesis among the work of others as well, here or in a chapter of
+its own: who addressed the same problem, how their approaches differ from
+this one, and what they leave open.
+
+\section{Concepts}
+\label{sec:concepts}
+
+Explain each concept that the thesis uses, in the order in which the later
+chapters need them, and define each term at its first use. A diagram such
+as \cref{fig:pipeline} shows the parts of a process and what passes between
+them. Refer to every figure in the text before it appears. Its caption
+stands under it, and its alt text says in words what the picture shows.
+
+% Example: a pipeline (stages in a row, with what passes between them).
+%
+% The same picture serves for a data pipeline, a compiler, a build process
+% or the steps of a study. The stages are placed with the positioning
+% library (right=of ...), so adding or removing one does not need new
+% coordinates.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, node distance=8mm,
+      alt={Pipeline of five stages from left to right: collect, clean, extract
+        features, train, evaluate. A solid arrow joins each stage to the next.
+        Under each arrow a label names what passes along it: raw records,
+        clean records, a feature table, and a model. A dashed arrow leads from
+        evaluate back to extract features and is labeled revise the
+        features.},
+      stage/.style={tint=dFirst, minimum width=23mm, minimum height=13mm},
+      passes/.style={small text, text=dInk, align=center}]
+    \node[stage]                         (collect)  {Collect};
+    \node[stage, right=of collect]       (clean)    {Clean};
+    \node[stage, right=of clean]         (features) {Extract\\features};
+    \node[stage, right=of features]      (train)    {Train};
+    \node[tint=dThird, minimum width=23mm, minimum height=13mm, right=of train] (evaluate) {Evaluate};
+    % what passes from one stage to the next
+    \foreach \from/\to/\what in {collect/clean/Raw\\records, clean/features/Clean\\records,
+                                 features/train/Feature\\table, train/evaluate/Model} {
+      \draw[flow] (\from) -- (\to);
+      \node[passes, anchor=north] at ($(\from.east)!0.5!(\to.west)+(0,-0.95)$) {\what};
+      \draw[draw=dGray, line width=0.5pt, dash pattern=on 1.5pt off 1.5pt]
+        ($(\from.east)!0.5!(\to.west)+(0,-0.12)$) -- ++(0,-0.78);
+    }
+    % feedback
+    \draw[reply, draw=dSecond] (evaluate.north) -- ++(0,0.75) -|
+      node[pos=0.25, above, small text] {Revise the features} (features.north);
+  \end{tikzpicture}
+  \caption[A pipeline]{A pipeline: stages in a row, the data that passes between them,
+    and one path back.}
+  \label{fig:pipeline}
+\end{figure}
+
+A statement that must be given in the words of its author is set as a
+quotation, with its source:
+
+\begin{quote}
+  This sentence stands for a quotation of more than three lines. Shorter
+  quotations stay in the paragraph, between quotation marks.
+  \citep{sample-book}
+\end{quote}
+
+A remark that would interrupt the argument can go in a footnote.\footnote{A
+footnote holds a remark or a pointer, never a step of the argument. Its
+number in the text and the note itself are linked in the tagged PDF.} Use
+few of them.
+
+\section{Notation}
+\label{sec:notation}
+
+Fix the notation once, before the first chapter that uses it, and define
+every symbol in the sentence that introduces it. The equations below show
+the three forms that a thesis needs most: one numbered equation, several
+lines under one description, and a rule with cases.
+
+% Example: equations.
+%
+% Every formula gets alt text automatically: its LaTeX source.
+% \mathalt{words}{formula} replaces that with words you write, which is
+% what a listener wants for the equations that matter. Use plain words, no
+% macros, and describe the whole formula.
+%
+% Number an equation with the equation environment and refer to it with
+% \cref. Define every symbol in the sentence after the equation, the first
+% time it appears, and add it to the list of symbols if the thesis has one.
+% Punctuate an equation as part of its sentence.
+The speed-up of a new method over a baseline is the ratio of their running
+times,
+\mathalt{S equals t base divided by t new}{%
+\begin{equation}
+  S = \frac{t_{\text{base}}}{t_{\text{new}}},
+  \label{eq:speedup}
+\end{equation}}
+where $t_{\text{base}}$ is the running time of the baseline in seconds and
+$t_{\text{new}}$ is that of the new method on the same input. A value of $S$
+above 1 means that the new method is faster.
+
+Several lines can share one description and still carry their own numbers,
+as the mean in \cref{eq:mean} and the standard deviation in \cref{eq:sd} of
+$m$ measurements $x_1, \dots, x_m$:
+\mathalt{Two equations. First: x bar equals 1 over m times the sum, for i from
+  1 to m, of x i. Second: s equals the square root of 1 over m minus 1 times
+  the sum, for i from 1 to m, of the square of x i minus x bar.}{%
+\begin{align}
+  \bar{x} &= \frac{1}{m} \sum_{i=1}^{m} x_i, \label{eq:mean} \\
+  s &= \sqrt{\frac{1}{m-1} \sum_{i=1}^{m} \left(x_i - \bar{x}\right)^2}. \label{eq:sd}
+\end{align}}
+
+A rule with cases is written with the cases environment. An item $x$ goes to
+the queue
+\mathalt{q of x equals fast if the size of x is at most t, and bulk
+  otherwise}{%
+\begin{equation}
+  q(x) =
+  \begin{cases}
+    \text{fast} & \text{if } \operatorname{size}(x) \le t, \\
+    \text{bulk} & \text{otherwise,}
+  \end{cases}
+  \label{eq:route}
+\end{equation}}
+where $t$ is the threshold in bytes. A formula left alone in the text, such
+as $\bigO{n \log n}$, still gets alt text: its LaTeX source.
+
+\chapter{Approach}
+\label{ch:approach}
+
+% What this chapter is for: what was designed, built or proved, and why.
+The approach chapter presents what the thesis contributes: a design, a
+model, an algorithm, or a result with its proof. Give the reasons for each
+decision, and name the alternatives that were set aside and why.
+
+\section{Algorithms}
+\label{sec:algorithms}
+
+Give each algorithm as pseudocode, with what it requires and what it
+ensures, and explain in the text why it is correct. \Cref{alg:search} is a
+numbered block that stays on one page, and \cref{sec:statements} proves how
+long it runs.
+
+% Example: pseudocode.
+%
+% \begin{pseudocode}{title}{label} ... \end{pseudocode} is a numbered,
+% titled block that stays on one page. Each line becomes one list item in
+% the tag tree, so a screen reader can step through it line by line. Keep
+% the closing lines (end if, end while): they say where a block ends when
+% the indentation cannot be seen. Wrap each formula in \mathalt{words}{...}
+% so that it is read as words. \Comment{...} adds a remark at the right.
+\begin{pseudocode}{Binary search in a sorted array}{alg:search}
+  \Require a sorted array \textit{A} with positions 1 to \textit{n}, and a key \textit{k}
+  \Ensure the position of \textit{k} in \textit{A}, or 0 if \textit{k} is absent
+  \State \mathalt{lo gets 1}{$\var{lo} \gets 1$}
+  \State \mathalt{hi gets n}{$\var{hi} \gets n$}
+  \While{\mathalt{lo is at most hi}{$\var{lo} \le \var{hi}$}}
+    \State \mathalt{mid gets the floor of lo plus hi, divided by 2}%
+      {$\var{mid} \gets \lfloor (\var{lo} + \var{hi}) / 2 \rfloor$}
+    \If{\mathalt{A at mid equals k}{$A[\var{mid}] = k$}}
+      \State \Return \textit{mid}
+    \ElsIf{\mathalt{A at mid is less than k}{$A[\var{mid}] < k$}}
+      \State \mathalt{lo gets mid plus 1}{$\var{lo} \gets \var{mid} + 1$}
+        \Comment{search the upper half}
+    \Else
+      \State \mathalt{hi gets mid minus 1}{$\var{hi} \gets \var{mid} - 1$}
+        \Comment{search the lower half}
+    \EndIf
+  \EndWhile
+  \State \Return 0
+\end{pseudocode}
+
+\section{Statements and Their Proofs}
+\label{sec:statements}
+
+A definition fixes a term, a lemma is a step on the way, and a theorem is a
+result that the thesis is about. All of them are numbered in one sequence
+and can be referred to from anywhere, as \cref{thm:search} is here. Define
+each symbol before the first statement that uses it, state every assumption
+inside the statement that needs it, and prove each step: a reader should
+never have to guess why a line follows from the one before.
+
+% Example: a definition, a lemma, a theorem and their proofs.
+%
+% The environments definition, lemma, proposition, theorem and corollary
+% share one counter. Label each statement with its kind named,
+% \label[lemma]{lem:name}, so that \cref prints the right word, and end
+% the line of the label with a percent sign. A proof stands in the proof
+% environment and ends with a square. State what is assumed, prove every
+% step, and say which earlier result each step uses.
+\begin{definition}\label[definition]{def:width}%
+In \cref{alg:search}, the \emph{width} of the search is the number of
+positions that can still hold the key, $w = \var{hi} - \var{lo} + 1$.
+\end{definition}
+
+\begin{lemma}\label[lemma]{lem:halving}%
+If an iteration of the loop of \cref{alg:search} starts with width $w$ and
+does not return, the width after it is at most $\lfloor w/2 \rfloor$.
+\end{lemma}
+
+\begin{proof}
+The iteration computes $\var{mid} = \lfloor (\var{lo} + \var{hi})/2 \rfloor$.
+If it does not return, it either sets $\var{lo}$ to $\var{mid} + 1$ or sets
+$\var{hi}$ to $\var{mid} - 1$. In the first case the new width is
+$\var{hi} - \var{mid} = \lceil (\var{hi} - \var{lo})/2 \rceil
+= \lceil (w-1)/2 \rceil = \lfloor w/2 \rfloor$. In the second case it is
+$\var{mid} - \var{lo} = \lfloor (\var{hi} - \var{lo})/2 \rfloor
+= \lfloor (w-1)/2 \rfloor \le \lfloor w/2 \rfloor$.
+\end{proof}
+
+\begin{theorem}\label[theorem]{thm:search}%
+On a sorted array of $n \ge 1$ items, the loop of \cref{alg:search} runs at
+most $\lfloor \log_2 n \rfloor + 1$ times.
+\end{theorem}
+
+\begin{proof}
+The first iteration starts with width $n$. By \cref{lem:halving} and
+induction on $j$, the width after $j$ iterations that did not return is at
+most $\lfloor n/2^j \rfloor$, because
+$\lfloor \lfloor n/2^j \rfloor / 2 \rfloor = \lfloor n/2^{j+1} \rfloor$. The
+loop starts its iteration number $k$ only if the width is at least 1 after
+$k-1$ iterations, that is, only if $\lfloor n/2^{k-1} \rfloor \ge 1$. This
+requires $2^{k-1} \le n$, so $k \le \log_2 n + 1$, and since $k$ is a whole
+number, $k \le \lfloor \log_2 n \rfloor + 1$.
+\end{proof}
+
+\section{Implementation}
+\label{sec:implementation}
+
+Say how the approach became something that runs: the language and the
+libraries, the parts of the code, and the problems that had to be solved on
+the way. Show code only where the text discusses it, and show it as text.
+\Cref{lst:summary} is a listing with a number and a title. Names from the
+code are set with \verb|\code|, as in \code{read_block}, which needs no
+special treatment of the underscore.
+
+% Example: a code listing.
+%
+% Code is text, never a screenshot: it can then be read aloud, searched
+% and copied. \begin{listing}{title}{label} gives the block a number, a
+% title and rules; the code itself stands in a verbatim environment, which
+% prints it exactly as typed. Keep lines under 80 characters, or they run
+% into the margin. Show the part that the text discusses and put the rest
+% in the repository of the thesis, with its address in an appendix.
+%
+% The listings and minted packages color the code, but they do not build
+% on every LaTeX release with tagging on. verbatim does.
+\begin{listing}{Reading the measurements of one experiment and summarizing them}{lst:summary}
+\begin{verbatim}
+import csv
+import statistics
+
+
+def summarize(path, column):
+    """Mean and standard deviation of one column of a CSV file."""
+    with open(path, newline="") as handle:
+        values = [float(row[column]) for row in csv.DictReader(handle)]
+    return statistics.mean(values), statistics.stdev(values)
+
+
+mean, deviation = summarize("data/example-scatter.csv", "time_s")
+print(f"{mean:.1f} s, standard deviation {deviation:.1f} s")
+\end{verbatim}
+\end{listing}
+
+The function of \cref{lst:summary} reads a file once and keeps one column in
+memory. Explain such decisions where the code shows them.
+
+\chapter{Results}
+\label{ch:results}
+
+% What this chapter is for: how the questions were answered, and what was
+% found. A long thesis gives the method a chapter of its own.
+The results chapter says how the research questions were answered and what
+was found. Describe the method first, so that another person could repeat
+the work: the data, the setup, the settings, and the rules under which a
+number is reported. Then take one question at a time: state the result in a
+sentence, show the table or the chart that holds it, and say what follows.
+The tables and charts of this chapter show sample values that were made up
+for the template.
+
+\section{Tables}
+\label{sec:tables}
+
+A table is the right form when the reader needs the exact values.
+\Cref{tab:results} reports a mean and a standard deviation for three
+configurations: Variant B lowers the latency from 42.0\ms{} to 24.0\ms, a
+speed-up of 1.75 by \cref{eq:speedup}. Quote a number in the text exactly as
+the table gives it. The caption of a table stands above it, and its first
+row is its header row.
+
+% Example: a table of results (mean and standard deviation, with units).
+%
+% The unit stands in the column heading, once. Every number of a column
+% has the same number of decimals, so the decimal points line up in a
+% flush-right column. The plus-minus sign is the text character
+% \textpm{}, which a screen reader reads as "plus or minus"; a formula in
+% every cell would be read out as LaTeX code. The caption says what the
+% numbers are, how many runs they summarize and which direction is better.
+%
+% Do not mark the best value by bold type or by color alone: say it in
+% the caption or in the text, where every reader finds it.
+\begin{table}[htbp]
+  \centering
+  \caption[A table of results]{A table of results: the mean of ten runs under light
+    load and one standard deviation. Lower is better in every column, and Variant B
+    is lowest in latency and in errors. The numbers are sample values, not
+    measurements.}
+  \label{tab:results}
+  \begin{tabular}{lrrr}
+    \toprule
+    Configuration & Latency (ms) & Memory (MB) & Errors (\%) \\
+    \midrule
+    Baseline  & 42.0 \textpm{} 4.0 & 512 \textpm{} 12 & 2.4 \textpm{} 0.3 \\
+    Variant A & 31.0 \textpm{} 3.0 & 540 \textpm{} 15 & 1.9 \textpm{} 0.2 \\
+    Variant B & 24.0 \textpm{} 2.0 & 610 \textpm{} 18 & 1.1 \textpm{} 0.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Charts}
+\label{sec:charts}
+
+A chart is the right form when the reader should see a comparison or a
+trend. \Cref{fig:errorbars} draws the latencies of \cref{tab:results} with
+their error bars, and \cref{fig:lines} shows how a quantity changes as
+another grows. The colors of every chart follow one choice, the line near
+the top of this file that defines \verb|\thesiscolors|, and no chart depends
+on color alone: the lines also differ in dash pattern and mark, and the bars
+in their fill pattern.
+
+% Example: grouped bars with error bars (mean and standard deviation).
+%
+% Each coordinate is (position, mean) +- (0, deviation). Say in the caption
+% what the error bars are (one standard deviation, a 95 percent confidence
+% interval, minimum and maximum) and over how many runs. The positions are
+% numbers and the names under them are the xticklabels.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Bar chart of mean latency in milliseconds for three configurations
+        under light and heavy load, with error bars of one standard deviation.
+        Baseline: 42 plus or minus 4 under light load, 51 plus or minus 6
+        under heavy load. Variant A: 31 plus or minus 3, and 36 plus or minus
+        4. Variant B: 24 plus or minus 2, and 27 plus or minus 3. Both
+        variants are faster than the baseline under both loads, and their
+        error bars do not overlap those of the baseline. Light load bars are
+        tinted; heavy load bars are hatched.}]
+    \begin{axis}[thesis chart,
+        ybar, bar width=15pt,
+        ymin=0, ymax=65,
+        xmin=0.5, xmax=3.5,
+        xtick={1,2,3}, xticklabels={Baseline, Variant A, Variant B},
+        xlabel={Configuration}, ylabel={Mean latency (ms)},
+        legend style={at={(0.97,0.98)}, anchor=north east},
+      ]
+      \addplot[bars a, error bars/.cd, y dir=both, y explicit,
+               error bar style={draw=dInk, line width=0.8pt},
+               error mark options={draw=dInk, line width=0.8pt, mark size=3pt, rotate=90}]
+        coordinates {(1,42) +- (0,4) (2,31) +- (0,3) (3,24) +- (0,2)};
+      \addplot[bars b, error bars/.cd, y dir=both, y explicit,
+               error bar style={draw=dInk, line width=0.8pt},
+               error mark options={draw=dInk, line width=0.8pt, mark size=3pt, rotate=90}]
+        coordinates {(1,51) +- (0,6) (2,36) +- (0,4) (3,27) +- (0,3)};
+      \legend{Light load, Heavy load}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Grouped bars with error bars]{Grouped bars with error bars: the mean of ten
+    runs, with one standard deviation above and below it. The numbers are sample
+    values, not measurements.}
+  \label{fig:errorbars}
+\end{figure}
+
+% Example: a line chart (three series against load).
+%
+% The styles series a to series d of the format differ in color,
+% in dash pattern and in mark, so the lines can be told apart in a
+% black-and-white print and by a reader who does not see color. Each line
+% is labeled at its end, which is easier to read than a legend.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of a sample value against load, for loads 1 to 6, with
+        three series. Series A rises steadily from 5 to 30. Series B stays near
+        10 until load 4, then climbs to 26. Series C stays flat at 8.
+        Series A is a solid line with round marks, series B a dashed line with
+        square marks, and series C a dotted line with triangle marks.}]
+    \begin{axis}[thesis chart,
+        xmin=0.6, xmax=6.25, ymin=0, ymax=35,
+        xtick={1,...,6},
+        xlabel={Load (sample units)}, ylabel={Sample value (units)},
+        clip=false,
+      ]
+      \addplot[series a] coordinates {(1,5) (2,10) (3,15) (4,20) (5,25) (6,30)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series A};
+      \addplot[series b] coordinates {(1,9) (2,10) (3,10) (4,11) (5,18) (6,26)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series B};
+      \addplot[series c] coordinates {(1,8) (2,8) (3,8) (4,8) (5,8) (6,8)}
+        node[pos=1, right=5pt, font=\footnotesize, text=dInk, fill=white, inner sep=1.5pt] {Series C};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A line chart]{A line chart with each line labeled at its end. The numbers
+    are sample values, not measurements.}
+  \label{fig:lines}
+\end{figure}
+
+A heat map shows a quantity over two categories. The confusion matrix of
+\cref{fig:heatmap} prints each value in its cell, so the shades support the
+numbers and do not replace them.
+
+% Example: a heat map (here a confusion matrix of a classifier).
+%
+% The shade of a cell follows its value, and the value is also printed in
+% the cell, so nothing depends on telling two shades apart. The darkest
+% shade is a 40 percent tint, which keeps the near-black numbers readable
+% in every color style (contrast of 6:1 or more). Change the rows of
+% numbers in the first \foreach and the class names in the last two.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.45cm, y=1.45cm,
+      alt={Confusion matrix of a classifier with four classes, A to D, in
+        percent of the items of each true class. True class A: predicted A 91,
+        B 5, C 3, D 1. True class B: predicted A 6, B 84, C 8, D 2. True class
+        C: predicted A 2, B 9, C 80, D 9. True class D: predicted A 1, B 3, C
+        11, D 85. The diagonal holds the correct predictions, between 80 and
+        91 percent. The largest confusion is between classes C and D: 11
+        percent of class D is predicted as C, and 9 percent of class C as D.}]
+    % cells: one row of numbers for each true class
+    \foreach \values [count=\row from 0] in {{91,5,3,1}, {6,84,8,2}, {2,9,80,9}, {1,3,11,85}} {
+      \foreach \v [count=\col from 0] in \values {
+        \pgfmathsetmacro{\tintamount}{0.40*\v}
+        \fill[dFirst!\tintamount] (\col,-\row) rectangle ++(1,-1);
+        \node at (\col+0.5,-\row-0.5) {\v};
+      }
+    }
+    % grid and frame
+    \foreach \i in {1,2,3} {
+      \draw[draw=white, line width=1.2pt] (\i,0) -- (\i,-4);
+      \draw[draw=white, line width=1.2pt] (0,-\i) -- (4,-\i);
+    }
+    \draw[draw=dInk, line width=0.8pt] (0,0) rectangle (4,-4);
+    % class names
+    \foreach \name [count=\i from 0] in {A, B, C, D} {
+      \node[small text, anchor=south] at (\i+0.5,0.05)  {\name};
+      \node[small text, anchor=east]  at (-0.1,-\i-0.5) {\name};
+    }
+    \node[heading, anchor=south] at (2,0.45) {Predicted class};
+    \node[heading, rotate=90, anchor=south] at (-0.55,-2) {True class};
+  \end{tikzpicture}
+  \caption[A heat map]{A heat map: the confusion matrix of a classifier, in percent of
+    each true class, with the value printed in every cell. The numbers are sample
+    values, not measurements.}
+  \label{fig:heatmap}
+\end{figure}
+
+% A photograph, a screenshot or a plot made by another program is included
+% from a file. Every \includegraphics needs alt={...}: say what the image
+% shows, in the words you would use to describe it on the phone.
+%   \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.6\linewidth,
+%       alt={What the image shows, in words.}]{my-image.png}
+%     \caption[Short caption for the list of figures]{The caption.}
+%     \label{fig:image}
+%   \end{figure}
+
+\FloatBarrier
+\section{Results That Are Not There Yet}
+\label{sec:pending}
+
+A result that is not there yet can be written as a blank with a note that
+says what it waits for: the error rate under heavy load is \blank{} percent.
+\waiting{the heavy-load runs} The note is printed with a star, so a search
+for that character finds every open point before the thesis is handed in. A
+figure whose result is not there yet gets a placeholder that says what it
+waits for, as \cref{fig:pending} does. The placeholder has its number and
+its caption already, so the text around it can be written first.
+
+% Example: a placeholder for a figure whose result does not exist yet.
+%
+% \pendingfigure{label}{caption}{what it waits for}{step ;; step ;; ...}
+% draws a dashed box that starts with a star, so it is found by a search
+% for *, and lists what has to happen before the real figure can be drawn.
+% The figure already has its number, its caption and its place in the list
+% of figures, so the text can refer to it while the result is produced.
+\pendingfigure{fig:pending}{A figure that waits for a result}{the results of the second experiment}{Run the second experiment with the settings of the method chapter ;; Copy the file it writes into the folder data ;; Replace this placeholder by a chart that reads that file}
+
+\section{Discussion}
+\label{sec:discussion}
+
+After the results, say what they mean together. Then say what the results
+do not show: where the data are too few, where a second explanation remains
+possible, and what could make the results less general than they look. A
+result that went against the expectation belongs here as well, with what
+was learned from it.
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+% What this chapter is for: what the thesis showed, in a form that can be
+% read without the chapters before it, and what should be done next.
+The conclusion says what the thesis showed. It is read by people who have
+read only the introduction, so it has to stand without the chapters in
+between. It brings no new results and no new sources. Restate the problem
+in one or two sentences, say what was built or proved, and give the main
+results with their numbers, in the same words and with the same values as
+in \cref{ch:results}.
+
+\section{Answers to the Research Questions}
+\label{sec:answers}
+
+Repeat each question in the words of \cref{sec:questions} and answer it.
+
+\begin{enumerate}
+  \item \rqone{} \fixnote{Answer the first question in two or three
+        sentences and name the result that supports the answer.}
+  \item \rqtwo{} \fixnote{Answer the second question in the same way.}
+\end{enumerate}
+
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+Say plainly what the thesis did not do and what its results do not cover.
+Then name the next steps that the results suggest, the most promising
+first, and say for each one what would have to be built, proved or
+measured.
+
+% =====================================================================
+%  BACK MATTER: bibliography, then the appendices
+%
+%  The sources stand in the block below. LaTeX writes them into a file
+%  with the name of this file and the ending .bib each time it runs, and
+%  BibTeX reads that file. To keep the sources in a file of their own,
+%  delete the block and put the name of your file in \bibliography{...}.
+% =====================================================================
+\appendix
+\begin{filecontents*}[overwrite]{\jobname.bib}
+% =====================================================================
+%  The bibliography.
+%
+%  One entry for each source, with a short key that you choose. Cite in
+%  the text with \citep{key} for "[3]" and \citet{key} for "Author [3]".
+%  Only the sources that the text cites are printed, in alphabetical
+%  order of the first author.
+%
+%  The six entries below are made up. They show the fields of the usual
+%  kinds of sources: replace them with your own. Take the data of an
+%  entry from the publisher's page of the source, not from a search
+%  result, and open every address once to see that it leads to the source.
+%  Put capital letters that must stay capital in braces: {RDMA}, {P}ython.
+% =====================================================================
+
+% An article in a journal.
+@article{sample-article,
+  author  = {Lastname, Firstname and Coauthor, Second},
+  title   = {Title of a Sample Journal Article},
+  journal = {Journal of Sample Studies},
+  year    = {2024},
+  volume  = {12},
+  number  = {3},
+  pages   = {45--67},
+  doi     = {10.5555/12345678},
+}
+
+% A paper in the proceedings of a conference.
+@inproceedings{sample-inproceedings,
+  author    = {Author, First and Author, Second and Author, Third},
+  title     = {Title of a Sample Conference Paper},
+  booktitle = {Proceedings of the Sample Conference on Computing},
+  year      = {2025},
+  pages     = {101--112},
+  publisher = {Sample Society Press},
+  address   = {Sample City},
+}
+
+% A book.
+@book{sample-book,
+  author    = {Writer, Sample},
+  title     = {Title of a Sample Book},
+  publisher = {Sample Publisher},
+  address   = {Sample City},
+  year      = {2023},
+  edition   = {2nd},
+}
+
+% A thesis.
+@mastersthesis{sample-thesis,
+  author = {Student, Sample},
+  title  = {Title of a Sample Master's Thesis},
+  school = {State University of New York at New Paltz},
+  year   = {2025},
+}
+
+% A technical report or a standard.
+@techreport{sample-report,
+  author      = {{Sample Standards Group}},
+  title       = {Title of a Sample Technical Report},
+  institution = {Sample Institute},
+  number      = {TR-2024-01},
+  year        = {2024},
+}
+
+% A web page, a manual or a piece of software. Give the date on which you
+% read it, because the page can change.
+@misc{sample-web,
+  author = {{Sample Project}},
+  title  = {Title of a Sample Web Page or Manual},
+  year   = {2026},
+  url    = {https://example.org/sample-page},
+  note   = {Accessed December 1, 2026},
+}
+\end{filecontents*}
+% The entries of the bibliography are single-spaced, with a small gap between
+% two entries. Delete the next line to set them double-spaced like the text.
+\AddToHook{env/thebibliography/begin}{\setstretch{1}\setlength{\bibsep}{6pt plus 2pt}}
+\bibliographystyle{plainnat}
+\bibliography{\jobname}
+
+\chapter{Supplementary Material}
+\label{app:supplementary}
+
+% What an appendix is for: material that a reader may want to check and
+% that would interrupt the chapters. Each appendix is referred to from
+% the text.
+An appendix holds what a reader may want to check and what would interrupt
+the chapters: the full tables behind the summaries, a long proof, a file
+format, the questions of a survey, or the steps that reproduce the results.
+Refer to each appendix from the chapter that uses it. Commands are given
+exactly as they are typed. The verbatim environment prints them without
+changes, single-spaced inside the \code{tightblock} environment:
+
+\begin{tightblock}
+\begin{verbatim}
+git clone https://example.org/your-repository
+cd your-repository
+./run-experiments.sh results/       # about two hours
+\end{verbatim}
+\end{tightblock}
+
+Say which file each step writes and which table or figure reads it, so that
+a reader can check one result without running everything.
+
+\end{document}

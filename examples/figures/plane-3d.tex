@@ -1,0 +1,49 @@
+% Example: a plane in space with its normal vector.
+%
+% Drawn with the three-dimensional coordinates of TikZ: x, y and z below
+% say where the three axes point on the paper, and every point is then
+% typed as (x,y,z). Nothing is hidden automatically, so draw from back to
+% front: the axes, then the plane, then what stands on it. The points are
+% computed by hand from the plane x3 = 2.6 - 0.2 x1 + 0.1 x2.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x={(-0.62cm,-0.42cm)}, y={(1.15cm,0cm)}, z={(0cm,1.15cm)},
+      alt={A tilted plane in space, drawn as a shaded four-sided patch above
+        the three coordinate axes x1, x2 and x3. A point p0 lies on the plane,
+        and the normal vector n stands on the plane at p0 at a right angle. A
+        point x lies above the plane. A dashed line drops from x at a right
+        angle to the plane and meets it in the point x prime. The length of
+        that line is the distance d from x to the plane. A thin line joins p0
+        and x: d is the length of the part of that line in the direction of
+        n.}]
+    % the coordinate axes
+    \draw[coordinate axis] (0,0,0) -- (5.4,0,0) node[below left=-1pt, small text] {$x_1$};
+    \draw[coordinate axis] (0,0,0) -- (0,5.6,0) node[right, small text] {$x_2$};
+    \draw[coordinate axis] (0,0,0) -- (0,0,4.6) node[above, small text] {$x_3$};
+    % the patch of the plane above the square from 0.5 to 4.5
+    \filldraw[draw=dFirst, line width=0.8pt, fill=dFirst!14]
+      (0.5,0.5,2.55) -- (4.5,0.5,1.75) -- (4.5,4.5,2.15) -- (0.5,4.5,2.95) -- cycle;
+    % the point p0 on the plane, the normal vector, a point x and its foot x'
+    \coordinate (p0) at (2,2,2.4);
+    \coordinate (n)  at (2.29,1.85,3.86);
+    \coordinate (x)  at (3.0,3.2,4.3);
+    \coordinate (xp) at (2.62,3.39,2.41);
+    \draw[guide] (x) -- (xp);
+    \draw[draw=dGray, line width=0.6pt] (p0) -- (x);
+    \draw[vector=dSecond] (p0) -- (n);
+    \fill[dInk] (p0) circle[radius=1.6pt];
+    \fill[dInk] (x)  circle[radius=1.6pt];
+    \fill[dInk] (xp) circle[radius=1.6pt];
+    \node[small text, anchor=north east] at (p0) {$\vect{p}_0$};
+    \node[small text, anchor=south east] at (n) {$\vect{n}$};
+    \node[small text, anchor=south west] at (x) {$\vect{x}$};
+    \node[small text, anchor=north west] at (xp) {$\vect{x}'$};
+    \node[small text, anchor=west] at ($(x)!0.5!(xp)$) {$d$};
+    \node[small text, anchor=south west] at (0.5,4.5,3.0) {$\vect{n}\transpose(\vect{x} - \vect{p}_0) = 0$};
+  \end{tikzpicture}
+  \caption[A plane in space with its normal vector]{A plane in space: all points
+    $\vect{x}$ with $\vect{n}\transpose(\vect{x} - \vect{p}_0) = 0$. The distance of
+    any point $\vect{x}$ from the plane is
+    $d = \abs{\vect{n}\transpose(\vect{x} - \vect{p}_0)} / \norm{\vect{n}}$.}
+  \label{fig:plane}
+\end{figure}

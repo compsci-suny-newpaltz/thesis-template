@@ -1,0 +1,53 @@
+% Example: the four color styles side by side.
+%
+% The choice \thesiscolors in thesis.tex sets the colors of every chart
+% and diagram: standard, bright, gray or blues. This figure draws the same
+% lines and the same bars in each of them, so that you can choose. One
+% picture, or one part of a picture, can also set its own style with the
+% key "color style", which is how the four columns are drawn here.
+%
+% In every style a series differs from the others in more than its color:
+% a line in its dash pattern and its mark, a bar in its fill pattern. That
+% is why the gray column loses nothing.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Four columns, one for each color style: standard, bright, gray and
+        blues. Each column shows the same small line chart with four lines
+        above the same small bar chart with four bars. In every column the
+        first line is solid with round marks, the second dashed with square
+        marks, the third dotted with triangle marks and the fourth dash-dotted
+        with diamond marks; the first bar is tinted, the second hatched, the
+        third dotted and the fourth solid. Only the colors change. Standard
+        uses a dark blue, orange, green and purple. Bright uses a lighter
+        blue, vermilion, green and pink. Gray uses four grays from near black
+        to mid gray. Blues uses four blues from dark to light.}]
+    \foreach \style [count=\i from 0] in {standard, bright, gray, blues} {
+      \begin{scope}[color style=\style, xshift=\i*4.0cm]
+        % the lines
+        \begin{axis}[thesis chart, scale only axis, width=3.3cm, height=2.7cm,
+            title={\strut\style}, ticks=none, ymajorgrids=false,
+            xmin=0.6, xmax=5.4, ymin=0, ymax=10]
+          \addplot[series a] coordinates {(1,2.0) (2,4.2) (3,6.0) (4,7.6) (5,9.0)};
+          \addplot[series b] coordinates {(1,5.6) (2,5.9) (3,6.9) (4,6.4) (5,7.2)};
+          \addplot[series c] coordinates {(1,3.6) (2,3.2) (3,3.9) (4,4.6) (5,4.9)};
+          \addplot[series d] coordinates {(1,1.0) (2,1.6) (3,1.4) (4,2.3) (5,2.9)};
+        \end{axis}
+        % the bars
+        \begin{axis}[thesis chart, scale only axis, width=3.3cm, height=2.1cm, yshift=-2.75cm,
+            ybar, bar shift=0pt, bar width=14pt, ymajorgrids=false,
+            xmin=0.3, xmax=4.7, ymin=0, ymax=10,
+            xtick={1,2,3,4}, xticklabels={\strut a,\strut b,\strut c,\strut d}, ytick=\empty,
+            x tick style={draw=none}]
+          \addplot[bars a] coordinates {(1,5.5)};
+          \addplot[bars b] coordinates {(2,8.0)};
+          \addplot[bars c] coordinates {(3,6.5)};
+          \addplot[bars d] coordinates {(4,4.0)};
+        \end{axis}
+      \end{scope}
+    }
+  \end{tikzpicture}
+  \caption[The four color styles]{The four color styles of the template, each with
+    the line styles series a to series d and the bar styles bars a to bars d.}
+  \label{fig:colorstyles}
+\end{figure}

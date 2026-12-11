@@ -1,0 +1,38 @@
+% Example: rates of convergence on a logarithmic axis.
+%
+% On a logarithmic vertical axis an error that shrinks by a constant
+% factor in every step is a straight line. An error that shrinks more
+% slowly bends away above that line, and one that shrinks faster drops
+% below it. This is the usual chart for comparing iterative methods. Each
+% line is labeled at its end.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Line chart of the error against the iteration, from 0 to 20, with
+        a logarithmic vertical axis from 1 down to 10 to the power of minus
+        10, for three methods. The error of the sublinear method is 1 over k
+        plus 1: it falls from 1 only to 0.05 after 20 iterations, and its
+        line flattens. The error of the linear method is 0.6 to the power k:
+        a straight line that reaches 0.00004 after 20 iterations. The error
+        of the quadratic method is squared in every iteration, starting from
+        0.5: its line bends downward and falls below 10 to the power of minus
+        9 after 5 iterations.}]
+    \begin{axis}[thesis chart, width=0.72\linewidth,
+        ymode=log, xmin=0, xmax=20.5, ymin=1e-10, ymax=3,
+        ytick={1,1e-2,1e-4,1e-6,1e-8,1e-10},
+        xlabel={Iteration $k$}, ylabel={Error},
+        clip=false,
+      ]
+      \addplot[series a, mark repeat=2, domain=0:20, samples=21] {1/(x+1)}
+        node[pos=1, right=5pt, small text] {Sublinear, $1/(k+1)$};
+      \addplot[series b, mark repeat=2, domain=0:20, samples=21] {0.6^x}
+        node[pos=1, right=5pt, small text] {Linear, $0.6^{k}$};
+      \addplot[series c] coordinates
+        {(0,0.5) (1,0.25) (2,0.0625) (3,0.00390625) (4,1.52587890625e-5) (5,2.3283064365e-10)}
+        node[pos=1, right=5pt, small text] {Quadratic};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Rates of convergence]{Rates of convergence on a logarithmic axis: sublinear,
+    linear (a straight line) and quadratic.}
+  \label{fig:convergence}
+\end{figure}

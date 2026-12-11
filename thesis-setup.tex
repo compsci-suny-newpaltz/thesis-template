@@ -2,7 +2,7 @@
 %  thesis-setup.tex: the format of the thesis.
 %
 %  Loaded by thesis.tex. It holds the page layout, the fonts, the
-%  headings, the colours and the environments that the examples use. A
+%  headings, the colors and the environments that the examples use. A
 %  normal thesis does not need to change this file: the choices are the
 %  lines "Thesis details" and "Choices" at the top of thesis.tex.
 %
@@ -10,13 +10,14 @@
 %  (TeX Live 2025) and LaTeX 2026-11-01 (TeX Live 2026).
 % =====================================================================
 
-% --- Choices made in thesis.tex, with their defaults ---------------------
+% --- The choices, with their defaults ----------------------------------
 \providecommand{\thesisfont}{times}
 \providecommand{\thesislogo}{yes}
 \providecommand{\thesisdedication}{no}
 \providecommand{\thesisnotes}{yes}
 \providecommand{\thesisfrontnumbers}{no}
 \providecommand{\thesisheadings}{department}
+\providecommand{\thesiscolors}{standard}
 \providecommand{\thesispdftitle}{\thesistitle}
 
 \ExplSyntaxOn
@@ -51,8 +52,28 @@
 % replaces amssymb, amsfonts and bm: do not load those after it.
 \usepackage{amsmath,amsthm}
 \usepackage{unicode-math}
+% The formulas of the Arial and Calibri choices are set in Lete Sans Math,
+% a sans-serif math font drawn from Lato, the typeface that Carlito comes
+% from as well. It is scaled so that its small letters are as tall as those
+% of the text. Where it is not installed, Fira Math takes its place; that
+% font has far fewer symbols (no \top, \star, \bigcup or \setminus, for
+% example).
+%
+% A symbol that the math font lacks leaves a blank in the PDF and a line
+% "Missing character" in the log, and tools/check_thesis.py names it. To
+% take symbols from another font, add two lines after \input{thesis-setup}.
+% The second one names the main math font again, which keeps its spacing.
+% With the Times choice, for one symbol that TeX Gyre Termes Math lacks:
+%   \setmathfont{Lete Sans Math}[range={\pitchfork}]
+%   \setmathfont{TeX Gyre Termes Math}[range={}]
+% With the Arial and Calibri choices, for the script letters of \mathcal,
+% of which Lete Sans Math has only the capitals:
+%   \setmathfont{TeX Gyre Termes Math}[range={scr,bfscr}]
+%   \setmathfont{Lete Sans Math}[Scale=MatchLowercase, range={}]
 \newcommand{\thesissansmath}{%
-  \IfFontExistsTF{Fira Math}{\setmathfont{Fira Math}}{}}
+  \IfFontExistsTF{Lete Sans Math}
+    {\setmathfont{Lete Sans Math}[Scale=MatchLowercase]}
+    {\IfFontExistsTF{Fira Math}{\setmathfont{Fira Math}}{}}}
 \ThesisChoiceCase{\thesisfont}{
   {times}{%
     \IfFontExistsTF{Times New Roman}
@@ -70,11 +91,11 @@
       {\setmainfont{Carlito}}%
     \thesissansmath}
 }{\PackageError{thesis-setup}{Unknown font choice '\thesisfont'}
-   {In thesis.tex, set \string\thesisfont\space to times, arial or calibri.}}
+   {Set \string\thesisfont\space to times, arial or calibri in the lines "Choices".}}
 
 % --- Page layout -----------------------------------------------------
 % Letter paper, one-inch margins on all sides, double spacing. The page
-% number stands in the bottom margin, centred. Footnotes, captions,
+% number stands in the bottom margin, centered. Footnotes, captions,
 % tables, pseudocode, listings and the bibliography are single-spaced.
 %
 % TeX measures the text area down to the baseline of its last line, and
@@ -133,17 +154,26 @@
 \makeatother
 
 % --- Theorem-like environments ---------------------------------------
-% All of them share one counter, so that Definition 4.1 is followed by
-% Theorem 4.2 and a statement is easy to find. They are declared here,
-% before hyperref and cleveref are loaded: declared after cleveref, a
-% shared-counter theorem stops the build in TeX Live 2025 when tagging is
-% on. Because of the shared counter, label a statement with its kind
-% named, \label[lemma]{lem:name}, so that \cref prints the right word.
+% theorem, proposition, lemma, corollary, definition, assumption, example
+% and remark. All of them share one counter, so that Definition 4.1 is
+% followed by Theorem 4.2 and a statement is easy to find. They are
+% declared here, before hyperref and cleveref are loaded: declared after
+% cleveref, a shared-counter theorem stops the build in TeX Live 2025
+% when tagging is on. Because of the shared counter, label a statement
+% with its kind named, \label[lemma]{lem:name}, so that \cref prints the
+% right word.
 \newtheorem{theorem}{Theorem}[chapter]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+% Statements that are proved are set in italics; these four, which are
+% not, in upright type.
+\theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
 % TeX Live 2025 and TeX Live 2026 set these environments differently when
 % tagging is on. TeX Live 2025 leaves the paragraph indent after the word
 % "Proof.", and it puts 3 pt more space above a statement that follows a
@@ -154,12 +184,23 @@
 % \label of a statement with a percent sign: on TeX Live 2025 the end of
 % that line is otherwise set as a space after the head.
 \makeatletter
+% With LaTeX 2025-11-01, a statement that ends with a displayed formula at
+% the very bottom of a page stops the build ("The structure Sect can not
+% be closed"). The page is put together while LaTeX still remembers that
+% the paragraph before the formula has to be closed in the tags, and it
+% closes the section in its place. The line below keeps that reminder away
+% while a page is put together and hands it back afterwards. Later releases
+% have this line built in; there this one does nothing.
+\AddToHook{build/column/before}{\if@endpe \@endpefalse \aftergroup\@endpetrue \fi}
 \@ifundefined{deferred@thm@head}{}{%
   \AddToHook{env/theorem/begin}{\partopsep=0pt plus 1pt\relax}%
   \AddToHook{env/proposition/begin}{\partopsep=0pt plus 1pt\relax}%
   \AddToHook{env/lemma/begin}{\partopsep=0pt plus 1pt\relax}%
   \AddToHook{env/corollary/begin}{\partopsep=0pt plus 1pt\relax}%
   \AddToHook{env/definition/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/assumption/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/example/begin}{\partopsep=0pt plus 1pt\relax}%
+  \AddToHook{env/remark/begin}{\partopsep=0pt plus 1pt\relax}%
   \NewCommandCopy\thesis@proof\proof
   \NewCommandCopy\thesis@endproof\endproof
   \renewenvironment{proof}[1][\proofname]
@@ -212,17 +253,58 @@
 % Single-spaced, small block for long tables outside floats.
 \newenvironment{tightblock}{\par\begingroup\setstretch{1}\small}{\par\endgroup}
 
-% --- Diagram palette ---------------------------------------------------
-% Every colour is at least 4.5:1 against white, so it is safe for lines
-% and for text. Fills are 12 percent tints behind near-black text. The
-% colours are close in brightness, so never let colour alone carry a
-% difference: pair it with a line style, a pattern, a shape or a label.
-\definecolor{dInk}{RGB}{26,32,44}
-\definecolor{dBlue}{RGB}{0,90,181}
-\definecolor{dOrange}{RGB}{176,72,0}
-\definecolor{dGreen}{RGB}{0,112,84}
-\definecolor{dPurple}{RGB}{110,60,160}
-\definecolor{dGray}{RGB}{92,96,102}
+% --- Colors of diagrams and charts ---------------------------------------
+% dInk is the color of text and outlines, dGray of quiet lines and notes.
+% The four series colors are dFirst, dSecond, dThird and dFourth. Which
+% colors those are is the choice \thesiscolors in thesis.tex:
+%   standard   blue, orange, green and purple, each dark enough for text
+%   bright     a lighter blue, vermilion, green and pink that readers with
+%              a color vision deficiency can tell apart (Okabe and Ito)
+%   gray       four grays, for a thesis that is printed in black and white
+%   blues      four steps of one blue, from dark to light
+% Every color reaches 3:1 against white, which is what lines, marks and
+% bars need (the numbers after each color are its contrast with white).
+% Text stays in dInk or dGray: of the series colors only the standard
+% ones are dark enough for text. A fill behind text is a tint of 40
+% percent or less. Never let color alone carry a difference: pair it
+% with a line style, a pattern, a shape or a label.
+%
+% One picture, or one scope of a picture, can use another style than the
+% rest of the thesis:
+%   \begin{tikzpicture}[diagram, color style=blues, alt={...}]
+% To add a style, define four colors name1 to name4 here and write the
+% name in \thesiscolors or in color style.
+\definecolor{dInk}{RGB}{26,32,44}           % 16.3:1
+\definecolor{dGray}{RGB}{92,96,102}         %  6.3:1
+\definecolor{standard1}{RGB}{0,90,181}      %  6.7:1  blue
+\definecolor{standard2}{RGB}{176,72,0}      %  5.6:1  orange
+\definecolor{standard3}{RGB}{0,112,84}      %  6.1:1  green
+\definecolor{standard4}{RGB}{110,60,160}    %  7.5:1  purple
+\definecolor{bright1}{RGB}{0,114,178}       %  5.2:1  blue
+\definecolor{bright2}{RGB}{213,94,0}        %  3.9:1  vermilion
+\definecolor{bright3}{RGB}{0,158,115}       %  3.4:1  green
+\definecolor{bright4}{RGB}{204,121,167}     %  3.1:1  pink
+\definecolor{gray1}{RGB}{26,26,26}          % 17.4:1
+\definecolor{gray2}{RGB}{77,77,77}          %  8.5:1
+\definecolor{gray3}{RGB}{115,115,115}       %  4.7:1
+\definecolor{gray4}{RGB}{145,145,145}       %  3.2:1
+\definecolor{blues1}{RGB}{8,48,107}         % 12.8:1
+\definecolor{blues2}{RGB}{8,81,156}         %  7.9:1
+\definecolor{blues3}{RGB}{33,113,181}       %  5.1:1
+\definecolor{blues4}{RGB}{66,146,198}       %  3.4:1
+\makeatletter
+\newcommand{\thesisusecolors}[1]{%
+  \begingroup\edef\thesis@tmp{\endgroup\noexpand\thesis@usecolors{#1}}\thesis@tmp}
+\newcommand{\thesis@usecolors}[1]{%
+  \@ifundefinedcolor{#11}
+    {\PackageError{thesis-setup}{Unknown color style '#1'}
+       {Use standard, bright, gray or blues, or define the colors #11 to
+        #14 beside the colors of those four styles.}}
+    {\colorlet{dFirst}{#11}\colorlet{dSecond}{#12}%
+     \colorlet{dThird}{#13}\colorlet{dFourth}{#14}}}
+\makeatother
+\thesisusecolors{\thesiscolors}
+\tikzset{color style/.code={\thesisusecolors{#1}}}
 
 % --- Shared TikZ styles --------------------------------------------------
 \tikzset{
@@ -236,6 +318,12 @@
   reply/.style   = {flow, dashed},
   small text/.style = {font=\footnotesize, text=dInk, inner sep=2pt},
   heading/.style = {font=\small, text=dInk},
+  % Geometry: the axes of a coordinate system, a vector (vector=dSecond
+  % sets its color), and a thin dashed line for a construction.
+  coordinate axis/.style = {->, draw=dInk, line width=0.7pt},
+  vector/.style  = {-{Stealth[length=2.9mm, width=2.3mm]}, draw=#1, line width=1.3pt},
+  vector/.default = dFirst,
+  guide/.style   = {draw=dGray, line width=0.6pt, dashed},
 }
 
 % --- Shared look of the charts -------------------------------------------
@@ -247,25 +335,58 @@
     tick align=outside, tick style={draw=dInk},
     tick label style={font=\footnotesize}, label style={font=\small},
     title style={font=\small},
-    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
   }}
-% Line and mark styles of the series, in the order in which to use them.
-% Each differs from the others in colour, in dash pattern and in mark.
+% \begin{axis}[thesis chart 3d, ...] is the same look for an axis in
+% three dimensions (a surface, points in space).
+\pgfplotsset{thesis chart 3d/.style={
+    width=0.74\linewidth, height=7.0cm,
+    axis line style={draw=dInk, line width=0.6pt},
+    grid=major, grid style={draw=dGray!35, line width=0.4pt},
+    tick align=outside, tick style={draw=dInk},
+    tick label style={font=\footnotesize}, label style={font=\small},
+    title style={font=\small},
+    legend style={draw=none, fill=white, font=\footnotesize, legend cell align=left, row sep=1pt, inner sep=3pt,
+                  /tikz/every odd column/.append style={column sep=3pt}},
+  }}
+% Color scales for surfaces and heat maps. They follow the color style:
+%   scale one sided   from a pale tint of the first color to the full color
+%   scale two sided   from the second color through white to the first color,
+%                     for values on both sides of zero
+% pgfplots also brings scales of its own, for example colormap/viridis.
 \pgfplotsset{
-  series a/.style={draw=dBlue, line width=1.1pt, mark=*, mark size=2pt,
-                   mark options={solid, fill=dBlue, draw=dBlue}},
-  series b/.style={draw=dOrange, line width=1.1pt, dashed, mark=square*, mark size=1.9pt,
-                   mark options={solid, fill=dOrange, draw=dOrange}},
-  series c/.style={draw=dGreen, line width=1.1pt, dotted, mark=triangle*, mark size=2.4pt,
-                   mark options={solid, fill=dGreen, draw=dGreen}},
-  series d/.style={draw=dPurple, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.4pt,
-                   mark options={solid, fill=dPurple, draw=dPurple}},
+  scale one sided/.style={colormap={thesis one sided}{color=(dFirst!8) color=(dFirst!55) color=(dFirst)}},
+  scale two sided/.style={colormap={thesis two sided}{color=(dSecond) color=(white) color=(dFirst)}},
+}
+% One file can hold several series, with a column that says to which
+% series a row belongs. "only rows" reads the rows of one of them:
+%   \addplot[series a, only rows={class}{inner}] table[...] {data/file.csv};
+\pgfplotsset{
+  only rows/.style 2 args={x filter/.code={%
+      \edef\thesisrowvalue{\thisrow{#1}}\edef\thesisrowwanted{#2}%
+      \ifx\thesisrowvalue\thesisrowwanted\else\def\pgfmathresult{}\fi}},
+}
+% Line and mark styles of the series, in the order in which to use them.
+% Each differs from the others in color, in dash pattern and in mark.
+\pgfplotsset{
+  series a/.style={draw=dFirst, line width=1.1pt, mark=*, mark size=2pt,
+                   mark options={solid, fill=dFirst, draw=dFirst}},
+  series b/.style={draw=dSecond, line width=1.1pt, dashed, mark=square*, mark size=1.9pt,
+                   mark options={solid, fill=dSecond, draw=dSecond}},
+  series c/.style={draw=dThird, line width=1.1pt, dotted, mark=triangle*, mark size=2.4pt,
+                   mark options={solid, fill=dThird, draw=dThird}},
+  series d/.style={draw=dFourth, line width=1.1pt, dashdotted, mark=diamond*, mark size=2.4pt,
+                   mark options={solid, fill=dFourth, draw=dFourth}},
+  % A thin gray line without marks, for the series that stand behind the
+  % one the chart is about, and for reference lines.
+  series quiet/.style={draw=dGray, line width=0.7pt, mark=none},
   % Fill styles of bars, in the order in which to use them: a tint, then
   % two hatch patterns, then solid.
-  bars a/.style={draw=dBlue, fill=dBlue!25, line width=0.8pt},
-  bars b/.style={draw=dOrange, line width=0.8pt, pattern=north east lines, pattern color=dOrange},
-  bars c/.style={draw=dGreen, line width=0.8pt, pattern=crosshatch dots, pattern color=dGreen},
-  bars d/.style={draw=dPurple, fill=dPurple, line width=0.8pt},
+  bars a/.style={draw=dFirst, fill=dFirst!25, line width=0.8pt},
+  bars b/.style={draw=dSecond, line width=0.8pt, pattern=north east lines, pattern color=dSecond},
+  bars c/.style={draw=dThird, line width=0.8pt, pattern=crosshatch dots, pattern color=dThird},
+  bars d/.style={draw=dFourth, fill=dFourth, line width=0.8pt},
   % A legend entry of a bar chart is a small box in the style of its bars,
   % in upright, horizontal and stacked bar charts alike.
   bar legend/.style={legend image code/.code={
@@ -409,8 +530,8 @@
   \par\noindent\textit{#3}\hspace{0.6em}\ignorespaces}
 
 % --- Headings in the form of the department's theses ----------------------
-% A chapter opens with CHAPTER and its number on one centred line and the
-% title centred under it, in bold at a size close to that of the text.
+% A chapter opens with CHAPTER and its number on one centered line and the
+% title centered under it, in bold at a size close to that of the text.
 % Section headings are bold and flush left. The names of the unnumbered
 % parts (contents, lists, bibliography) are set in capitals.
 %
@@ -631,7 +752,7 @@
   }
 \ExplSyntaxOff
 
-% --- Reference names, written out and capitalised ---------------------------
+% --- Reference names, written out and capitalized ---------------------------
 \crefname{figure}{Figure}{Figures}
 \crefname{table}{Table}{Tables}
 \crefname{chapter}{Chapter}{Chapters}
@@ -643,6 +764,9 @@
 \crefname{lemma}{Lemma}{Lemmas}
 \crefname{corollary}{Corollary}{Corollaries}
 \crefname{definition}{Definition}{Definitions}
+\crefname{assumption}{Assumption}{Assumptions}
+\crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
 \crefname{algorithm}{Algorithm}{Algorithms}
 \crefname{listing}{Listing}{Listings}
 \crefname{part}{Part}{Parts}

@@ -1,0 +1,62 @@
+% Example: equations with vectors and matrices, and a derivation in steps.
+%
+% Vectors are bold lowercase letters and matrices bold capitals:
+% \vect{w} and \mat{X}, defined in thesis-macros.tex together with \norm,
+% \transpose, \R and \grad. Say once, in the text, what the rows and the
+% columns of each matrix are and what size it has. A derivation of several
+% steps stands in the align environment, one step for each line, and the
+% sentence after it says which rule each step uses.
+A linear model predicts a number from a vector of $d$ features,
+\mathalt{y hat equals w transposed times x, plus b}{%
+\begin{equation}
+  \hat{y} = \vect{w}\transpose \vect{x} + b ,
+  \label{eq:linearmodel}
+\end{equation}}
+where $\vect{x} \in \R^{d}$ holds the features of one example,
+$\vect{w} \in \R^{d}$ holds one weight for each feature, and the number $b$
+is the offset. For $n$ examples, write the feature vectors as the rows of a
+matrix and the values to predict as a vector:
+\mathalt{The matrix X has the rows x 1 transposed to x n transposed, and the
+  vector y has the entries y 1 to y n}{%
+\[
+  \mat{X} =
+  \begin{pmatrix}
+    \vect{x}_1\transpose \\ \vdots \\ \vect{x}_n\transpose
+  \end{pmatrix}
+  \in \R^{n \times d},
+  \qquad
+  \vect{y} =
+  \begin{pmatrix}
+    y_1 \\ \vdots \\ y_n
+  \end{pmatrix}
+  \in \R^{n} .
+\]}
+Leaving the offset aside, the mean squared error of the weights $\vect{w}$
+on these examples is
+\mathalt{J of w equals 1 over 2 n times the squared norm of X w minus y}{%
+\begin{equation}
+  J(\vect{w}) = \frac{1}{2n} \norm{\mat{X} \vect{w} - \vect{y}}^2 ,
+  \label{eq:mse}
+\end{equation}}
+and its gradient follows in three steps:
+\mathalt{Three lines. J of w equals 1 over 2 n times the product of X w minus
+  y, transposed, with X w minus y. This equals 1 over 2 n times the sum of w
+  transposed X transposed X w, minus 2 y transposed X w, plus y transposed
+  y. The gradient of J at w equals 1 over n times X transposed times X w
+  minus y.}{%
+\begin{align}
+  J(\vect{w}) &= \frac{1}{2n} (\mat{X} \vect{w} - \vect{y})\transpose (\mat{X} \vect{w} - \vect{y}) \notag \\
+              &= \frac{1}{2n} \bigl( \vect{w}\transpose \mat{X}\transpose \mat{X} \vect{w}
+                 - 2 \vect{y}\transpose \mat{X} \vect{w} + \vect{y}\transpose \vect{y} \bigr) , \notag \\
+  \grad J(\vect{w}) &= \frac{1}{n} \mat{X}\transpose (\mat{X} \vect{w} - \vect{y}) .
+  \label{eq:gradient}
+\end{align}}
+The first line writes the squared norm as a product. The second multiplies
+it out; the two mixed terms are equal because each is a number and a
+number equals its transpose. The third uses the rules
+$\grad (\vect{w}\transpose \mat{A} \vect{w}) = 2 \mat{A} \vect{w}$ for a
+symmetric matrix $\mat{A}$, here $\mat{A} = \mat{X}\transpose \mat{X}$, and
+$\grad (\vect{c}\transpose \vect{w}) = \vect{c}$, here
+$\vect{c} = \mat{X}\transpose \vect{y}$. Setting the gradient in
+\cref{eq:gradient} to zero gives the equations that the best weights
+satisfy, $\mat{X}\transpose \mat{X} \vect{w} = \mat{X}\transpose \vect{y}$.

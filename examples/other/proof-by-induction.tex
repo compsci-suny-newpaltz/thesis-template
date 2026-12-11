@@ -1,0 +1,50 @@
+% Example: a proof by induction, and a corollary that follows from it.
+%
+% Say what the induction runs over, prove the first case, and state the
+% induction hypothesis in full before using it. A corollary is a result
+% that follows from a theorem in a few lines; its proof names the theorem.
+\begin{definition}\label[definition]{def:tree}%
+A \emph{binary tree} is either empty or consists of a node, its
+\emph{root}, and two binary trees, the left and the right \emph{subtree} of
+the root. The \emph{height} of the empty tree is $-1$. The height of any
+other binary tree is 1 plus the larger of the heights of its two subtrees,
+so a tree with a single node has height 0.
+\end{definition}
+
+\begin{theorem}\label[theorem]{thm:nodes}%
+A binary tree of height $h \ge -1$ has at most $2^{h+1} - 1$ nodes.
+\end{theorem}
+
+\begin{proof}
+By induction on the height $h$. Only the empty tree has the height $-1$,
+because by \cref{def:tree} every other tree has a height of at least 0. It
+has 0 nodes, and $2^{0} - 1 = 0$, so the statement holds for $h = -1$.
+
+Now let $h \ge 0$, and assume that the statement holds for every height
+from $-1$ to $h - 1$; this is the induction hypothesis. A binary tree of
+height $h$ is not empty, so by \cref{def:tree} it consists of a root and two
+subtrees of heights $h_1$ and $h_2$ with $h = 1 + \max(h_1, h_2)$. Both
+heights are therefore at most $h - 1$, and the induction hypothesis applies
+to both subtrees: they have at most $2^{h_1 + 1} - 1$ and $2^{h_2 + 1} - 1$
+nodes. Because $h_1 + 1 \le h$ and $h_2 + 1 \le h$, each of these numbers is
+at most $2^{h} - 1$. Counting the root and the two subtrees, the tree has at
+most
+\mathalt{1 plus 2 times the quantity 2 to the power h minus 1, which equals 2
+  to the power h plus 1, minus 1}{%
+\[
+  1 + 2 \left(2^{h} - 1\right) = 2^{h+1} - 1
+\]}
+nodes, which is the statement for the height $h$.
+\end{proof}
+
+\begin{corollary}\label[corollary]{cor:height}%
+A binary tree with $n \ge 1$ nodes has height at least
+$\lceil \log_2 (n + 1) \rceil - 1$.
+\end{corollary}
+
+\begin{proof}
+Let $h$ be the height of the tree. By \cref{thm:nodes},
+$n \le 2^{h+1} - 1$, so $n + 1 \le 2^{h+1}$ and $\log_2 (n + 1) \le h + 1$.
+Because $h + 1$ is a whole number, also
+$\lceil \log_2 (n + 1) \rceil \le h + 1$.
+\end{proof}

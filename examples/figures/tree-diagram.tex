@@ -2,7 +2,7 @@
 %
 % The same picture serves for a class hierarchy, a parse tree, a decision
 % tree or a directory tree. The marked path differs from the rest in line
-% width and in fill, not in colour alone.
+% width and in fill, not in color alone.
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
@@ -13,9 +13,9 @@
         8, then right to 6 because 6 is greater than 4.},
       key/.style={circle, draw=dInk, line width=0.8pt, fill=white, minimum size=10mm,
                   inner sep=0pt},
-      visited/.style={key, draw=dOrange, line width=1.8pt, fill=dOrange!12},
+      visited/.style={key, draw=dSecond, line width=1.8pt, fill=dSecond!12},
       edge/.style={draw=dInk, line width=0.8pt},
-      visited edge/.style={draw=dOrange, line width=2pt}]
+      visited edge/.style={draw=dSecond, line width=2pt}]
     \node[visited] (n8)  at (0,0)       {8};
     \node[visited] (n4)  at (-3.2,-1.7) {4};
     \node[key]     (n12) at (3.2,-1.7)  {12};

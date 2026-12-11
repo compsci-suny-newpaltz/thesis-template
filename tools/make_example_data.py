@@ -12,8 +12,11 @@ It writes
     data/example-scaling.csv    running time of two algorithms against input size
     data/example-training.csv   mean and standard deviation of a loss per epoch
     data/example-scatter.csv    processing time against input size, with noise
-and prints the straight line fitted to the third file, which the caption and
-the text of the scatter plot quote.
+    data/example-rings.csv      two classes of points, one inside the other
+    data/example-clusters.csv   three groups of points in the plane
+and prints the numbers that the captions and alt texts of the charts quote:
+the straight line fitted to the third file, the radii of the two classes
+in the fourth, and the middle of each group in the fifth.
 """
 from __future__ import annotations
 
@@ -75,7 +78,43 @@ def scatter() -> None:
           f" R squared = {1 - ss_res / ss_tot:.3f}, {n} points")
 
 
+def rings() -> None:
+    """An inner class around the origin and an outer class on a ring around it."""
+    rng = random.Random(SEED + 1)
+    rows = []
+    radii = {"inner": [], "outer": []}
+    for index in range(10):
+        radius, angle = rng.uniform(0.15, 0.9), rng.uniform(0, 2 * math.pi)
+        rows.append([f"{radius * math.cos(angle):.2f}", f"{radius * math.sin(angle):.2f}", "inner"])
+    for index in range(12):
+        radius = rng.uniform(1.9, 2.2)
+        angle = 2 * math.pi * (index + rng.uniform(-0.3, 0.3)) / 12
+        rows.append([f"{radius * math.cos(angle):.2f}", f"{radius * math.sin(angle):.2f}", "outer"])
+    write("example-rings.csv", ["x1", "x2", "class"], rows)
+    for x1, x2, name in rows:
+        radii[name].append(math.hypot(float(x1), float(x2)))
+    for name, values in radii.items():
+        print(f"example-rings.csv, class {name}: {len(values)} points, distance from the origin"
+              f" {min(values):.2f} to {max(values):.2f}, squared {min(values) ** 2:.2f} to {max(values) ** 2:.2f}")
+
+
+def clusters() -> None:
+    """Three groups of points, each scattered around its own middle."""
+    rng = random.Random(SEED + 2)
+    rows = []
+    for name, (center_x, center_y) in (("A", (2.2, 6.0)), ("B", (6.2, 6.4)), ("C", (4.6, 2.4))):
+        points = [(round(rng.gauss(center_x, 0.75), 2), round(rng.gauss(center_y, 0.75), 2))
+                  for _ in range(14)]
+        rows += [[x, y, name] for x, y in points]
+        mean_x = sum(x for x, _ in points) / len(points)
+        mean_y = sum(y for _, y in points) / len(points)
+        print(f"example-clusters.csv, group {name}: {len(points)} points, middle ({mean_x:.2f}, {mean_y:.2f})")
+    write("example-clusters.csv", ["x", "y", "class"], rows)
+
+
 if __name__ == "__main__":
     scaling()
     training()
     scatter()
+    rings()
+    clusters()

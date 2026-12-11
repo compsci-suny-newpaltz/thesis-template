@@ -51,7 +51,9 @@ REQUIREMENTS = "https://library.newpaltz.edu/policies/masters.html"
 
 INCH = 72.0
 MARGIN = 1.0 * INCH          # the Library: "Standard 1-inch margins on all sides."
-MARGIN_TOLERANCE = 1.5       # points of ink allowed inside a margin (overshoot of a letter, rounding)
+MARGIN_TOLERANCE = 2.5       # points of ink allowed inside a margin: the tail of an italic f of Times at
+                             # 12 points hangs 1.9 pt to the left of its line, in LaTeX as in Word, and
+                             # one pixel of the drawn page is 0.75 pt
 BODY_SIZE = 12.0             # the Library: "a 12-point font"
 DOUBLE = 1.9                 # baseline distance of double-spaced text, in units of the type size, at least
 OVERFULL_PT = 1.0            # a line that sticks out by less than this is not visible in print
@@ -210,7 +212,7 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
-def hex_colour(rgb):
+def hex_color(rgb):
     return "#%02X%02X%02X" % tuple(rgb)
 
 
@@ -471,7 +473,8 @@ def check_document(rep, doc, pages):
                if plain(words) not in approval]
     rep.check(not missing, "Page 2 is the committee approval page with the wording of the Library's sample",
               "Page 2 does not read like the Library's sample approval page. Missing: " + "; ".join(missing))
-    members = len(re.findall(r"thesis (?:advisor|committee member)", approval))
+    # counted in the text with its punctuation: without it, "this thesis. [Advisor Name]" reads as one more advisor
+    members = len(re.findall(r"\bthesis (?:advisor|committee member)\b", squash(pages[1].text).lower()))
     if not missing:
         if members >= 2:
             rep.passed(f"The approval page names {members} committee members with their roles")
@@ -908,7 +911,7 @@ def check_accessibility(rep, doc, pdf, pages, tags, final):
 
 
 def check_contrast(rep, doc, pages):
-    """Text against the colour behind it (WCAG 2.1: 4.5 to 1, or 3 to 1 for large text)."""
+    """Text against the color behind it (WCAG 2.1: 4.5 to 1, or 3 to 1 for large text)."""
     scale = RENDER_DPI / 72.0
     worst = None
     low = []
@@ -933,29 +936,29 @@ def check_contrast(rep, doc, pages):
             if region.count(b"\xff") >= 0.62 * len(region):
                 background = (255, 255, 255)
             else:
-                colours = collections.Counter()
+                colors = collections.Counter()
                 for i in range(0, len(region) - 2, 3):
-                    colours[(region[i] & 0xF8, region[i + 1] & 0xF8, region[i + 2] & 0xF8)] += 1
+                    colors[(region[i] & 0xF8, region[i + 1] & 0xF8, region[i + 2] & 0xF8)] += 1
                 background = None
-                for colour, _ in colours.most_common(6):
-                    if contrast(colour, rgb) >= 1.25:
-                        background = colour
+                for color, _ in colors.most_common(6):
+                    if contrast(color, rgb) >= 1.25:
+                        background = color
                         break
                 if background is None:
-                    background = colours.most_common(1)[0][0]
+                    background = colors.most_common(1)[0][0]
             ratio = contrast(rgb, background)
             checked += 1
             if worst is None or ratio < worst[0]:
                 worst = (ratio, p.name, s["text"].strip()[:40], rgb, background)
             if ratio < need:
-                low.append(f"page {p.name}: \"{s['text'].strip()[:40]}\" is {hex_colour(rgb)} on {hex_colour(background)}, "
+                low.append(f"page {p.name}: \"{s['text'].strip()[:40]}\" is {hex_color(rgb)} on {hex_color(background)}, "
                            f"{ratio:.1f} to 1 (needs {need:g})")
         for d in page.get_drawings():
-            colour = d.get("color")
-            if colour and (d.get("width") or 0) > 0:
-                rgb = tuple(int(round(255 * c)) for c in colour[:3])
+            color = d.get("color")
+            if color and (d.get("width") or 0) > 0:
+                rgb = tuple(int(round(255 * c)) for c in color[:3])
                 if 1.1 <= contrast(rgb, (255, 255, 255)) < 3.0:      # white lines are separators on a tint
-                    strokes[hex_colour(rgb)] += 1
+                    strokes[hex_color(rgb)] += 1
     if not checked:
         return
     if low:
@@ -965,8 +968,8 @@ def check_contrast(rep, doc, pages):
         rep.passed(f"Contrast: all {checked} pieces of text reach 4.5 to 1 against what is behind them (3 to 1 for "
                    f"large text). The lowest is {worst[0]:.1f} to 1, on page {worst[1]}")
     if strokes:
-        colours = ", ".join(f"{c} ({n} lines)" for c, n in strokes.most_common(5))
-        rep.note("Contrast: some drawn lines are lighter than 3 to 1 against white: " + colours + ". That is fine for "
+        colors = ", ".join(f"{c} ({n} lines)" for c, n in strokes.most_common(5))
+        rep.note("Contrast: some drawn lines are lighter than 3 to 1 against white: " + colors + ". That is fine for "
                  "grid lines and outlines of tinted boxes, and not for a line that carries data")
 
 
@@ -1103,7 +1106,7 @@ JUDGEMENT = """\
 WHAT A PERSON STILL HAS TO CHECK
   - Each alt text says what its picture shows, with the numbers a reader needs.
   - A screen reader reads the pages in a sensible order (try one, or the tags panel of a PDF editor).
-  - No information is carried by colour alone: lines and bars also differ in pattern or shape.
+  - No information is carried by color alone: lines and bars also differ in pattern or shape.
   - The names, roles and departments on the approval page, and the wording of the degree.
   - The SOAR Thesis Release Form is signed and scanned as its own PDF.
   The Library asks for departmental guidance on accessibility and cannot repair a PDF itself."""

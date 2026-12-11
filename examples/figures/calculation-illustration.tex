@@ -1,7 +1,7 @@
 % Example: an illustration of a calculation (one entry of a matrix product).
 %
 % A picture like this explains a definition better than the formula alone.
-% The highlighted parts differ in outline as well as in colour: solid,
+% The highlighted parts differ in outline as well as in color: solid,
 % dashed and thick. The alt text gives all the numbers and the arithmetic.
 \begin{figure}[htbp]
   \centering
@@ -20,12 +20,12 @@
       \draw[bracket] (#1+0.18,#2) -- (#1,#2) -- (#1,#2-#3) -- (#1+0.18,#2-#3);
       \draw[bracket] (#1+#4-0.18,#2) -- (#1+#4,#2) -- (#1+#4,#2-#3) -- (#1+#4-0.18,#2-#3);}
     % highlights first, so the numbers sit on top
-    \fill[dBlue!14] (0,0) rectangle (3,-1);
-    \draw[draw=dBlue, line width=0.8pt] (0,0) rectangle (3,-1);
-    \fill[dOrange!14] (5.2,0.5) rectangle (6.2,-2.5);
-    \draw[draw=dOrange, line width=0.8pt, dashed] (5.2,0.5) rectangle (6.2,-2.5);
-    \fill[dPurple!14] (9.0,0) rectangle (10.0,-1);
-    \draw[draw=dPurple, line width=1.4pt] (9.0,0) rectangle (10.0,-1);
+    \fill[dFirst!14] (0,0) rectangle (3,-1);
+    \draw[draw=dFirst, line width=0.8pt] (0,0) rectangle (3,-1);
+    \fill[dSecond!14] (5.2,0.5) rectangle (6.2,-2.5);
+    \draw[draw=dSecond, line width=0.8pt, dashed] (5.2,0.5) rectangle (6.2,-2.5);
+    \fill[dFourth!14] (9.0,0) rectangle (10.0,-1);
+    \draw[draw=dFourth, line width=1.4pt] (9.0,0) rectangle (10.0,-1);
     % matrix A, 2 by 3
     \foreach \v [count=\i from 0] in {1,2,3} { \node[cell] at (\i+0.5,-0.5) {\v}; }
     \foreach \v [count=\i from 0] in {4,5,6} { \node[cell] at (\i+0.5,-1.5) {\v}; }

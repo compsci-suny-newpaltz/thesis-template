@@ -77,7 +77,7 @@ PACKAGES = [
     ("texgyretermes-math.otf", "tex-gyre-math"),
     ("Arimo-Regular.ttf", "arimo"),
     ("Carlito-Regular.ttf", "carlito"),
-    ("FiraMath-Regular.otf", "firamath"),
+    ("LeteSansMath.otf", "lete-sans-math"),
     ("lmmono10-regular.otf", "lm"),
 ]
 
@@ -88,6 +88,7 @@ FONT_PACKAGES = {
     "tex gyre heros": "tex-gyre",
     "arimo": "arimo",
     "carlito": "carlito",
+    "lete sans math": "lete-sans-math",
     "fira math": "firamath",
     "latin modern mono": "lm",
     "latin modern math": "lm-math",

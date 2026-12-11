@@ -1,0 +1,36 @@
+% Example: a small neural network (layers of nodes, fully connected).
+%
+% The numbers of nodes are typed once, in the four \foreach lines; the
+% connections are drawn between every pair of nodes of neighboring
+% layers. For a large network draw a few nodes and a row of dots, or draw
+% each layer as one box (see pipeline-diagram.tex).
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=3.1cm, y=1.05cm,
+      alt={Diagram of a feed-forward neural network with four layers, drawn
+        from left to right. The input layer has three nodes, x1, x2 and x3.
+        Two hidden layers follow with four nodes each. The output layer has
+        two nodes, y1 and y2. Every node is connected to every node of the
+        next layer: 12 connections from the input to the first hidden layer,
+        16 between the hidden layers and 8 to the output layer.},
+      unit/.style={circle, draw=#1, fill=#1!12, line width=0.8pt, minimum size=8.5mm, inner sep=0pt},
+      link/.style={draw=dGray, line width=0.4pt}]
+    % the nodes, layer by layer, each layer centered on the middle line
+    \foreach \i in {1,2,3}   { \node[unit=dFirst]  (in\i)  at (0,2-\i)   {$x_{\i}$}; }
+    \foreach \i in {1,...,4} { \node[unit=dThird]  (h1\i)  at (1,2.5-\i) {}; }
+    \foreach \i in {1,...,4} { \node[unit=dThird]  (h2\i)  at (2,2.5-\i) {}; }
+    \foreach \i in {1,2}     { \node[unit=dSecond] (out\i) at (3,1.5-\i) {$y_{\i}$}; }
+    % the connections
+    \foreach \i in {1,2,3}   { \foreach \j in {1,...,4} { \draw[link] (in\i) -- (h1\j); } }
+    \foreach \i in {1,...,4} { \foreach \j in {1,...,4} { \draw[link] (h1\i) -- (h2\j); } }
+    \foreach \i in {1,...,4} { \foreach \j in {1,2}     { \draw[link] (h2\i) -- (out\j); } }
+    % the names of the layers
+    \node[small text, anchor=north] at (0,-2.2) {Input layer};
+    \node[small text, anchor=north] at (1,-2.2) {Hidden layer 1};
+    \node[small text, anchor=north] at (2,-2.2) {Hidden layer 2};
+    \node[small text, anchor=north] at (3,-2.2) {Output layer};
+  \end{tikzpicture}
+  \caption[A small neural network]{A feed-forward network with three inputs, two
+    hidden layers of four nodes and two outputs.}
+  \label{fig:network}
+\end{figure}

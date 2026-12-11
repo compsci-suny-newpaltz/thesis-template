@@ -11,15 +11,15 @@
         features, train, evaluate. A solid arrow joins each stage to the next.
         Under each arrow a label names what passes along it: raw records,
         clean records, a feature table, and a model. A dashed arrow leads from
-        evaluate back to extract features and is labelled revise the
+        evaluate back to extract features and is labeled revise the
         features.},
-      stage/.style={tint=dBlue, minimum width=23mm, minimum height=13mm},
+      stage/.style={tint=dFirst, minimum width=23mm, minimum height=13mm},
       passes/.style={small text, text=dInk, align=center}]
     \node[stage]                         (collect)  {Collect};
     \node[stage, right=of collect]       (clean)    {Clean};
     \node[stage, right=of clean]         (features) {Extract\\features};
     \node[stage, right=of features]      (train)    {Train};
-    \node[tint=dGreen, minimum width=23mm, minimum height=13mm, right=of train] (evaluate) {Evaluate};
+    \node[tint=dThird, minimum width=23mm, minimum height=13mm, right=of train] (evaluate) {Evaluate};
     % what passes from one stage to the next
     \foreach \from/\to/\what in {collect/clean/Raw\\records, clean/features/Clean\\records,
                                  features/train/Feature\\table, train/evaluate/Model} {
@@ -29,7 +29,7 @@
         ($(\from.east)!0.5!(\to.west)+(0,-0.12)$) -- ++(0,-0.78);
     }
     % feedback
-    \draw[reply, draw=dOrange] (evaluate.north) -- ++(0,0.75) -|
+    \draw[reply, draw=dSecond] (evaluate.north) -- ++(0,0.75) -|
       node[pos=0.25, above, small text] {Revise the features} (features.north);
   \end{tikzpicture}
   \caption[A pipeline]{A pipeline: stages in a row, the data that passes between them,

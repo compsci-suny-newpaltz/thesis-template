@@ -1,0 +1,46 @@
+% Example: a radar chart (several criteria at once).
+%
+% A radar chart shows the profile of a few alternatives on several
+% criteria that share one scale. Keep it to two or three alternatives and
+% to five or six criteria, and give the numbers in the alt text or in a
+% table: the shape is an impression, not a measurement. The two outlines
+% differ in dash pattern and mark as well as in color. Type the criteria
+% once in \criteria and one list of scores for each alternative.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Radar chart of two methods on five criteria, each scored from 0 to
+        5. Method A: accuracy 4.5, speed 3, memory use 2.5, robustness 4,
+        ease of use 3.5. Method B: accuracy 3, speed 4.5, memory use 4,
+        robustness 2.5, ease of use 3. Method A is ahead in accuracy,
+        robustness and ease of use, method B in speed and memory use. Method
+        A is drawn as a solid outline with round marks and method B as a
+        dashed outline with square marks.}]
+    \newcommand{\unit}{0.62}   % centimeters for one point of the scale
+    % rings for the scores 1 to 5, and one spoke for each criterion
+    \foreach \score in {1,...,5} {
+      \draw[draw=dGray!40, line width=0.4pt]
+        (90:\score*\unit) -- (18:\score*\unit) -- (-54:\score*\unit) -- (-126:\score*\unit)
+        -- (-198:\score*\unit) -- cycle;
+    }
+    \foreach \angle/\criterion/\where in {90/Accuracy/south, 18/Speed/west, -54/Memory use/north west,
+                                          -126/Robustness/north east, -198/Ease of use/east} {
+      \draw[draw=dGray, line width=0.5pt] (0,0) -- (\angle:5*\unit);
+      \node[small text, anchor=\where] at (\angle:5*\unit+0.12) {\criterion};
+    }
+    \foreach \score in {1,...,5} { \node[small text, anchor=east, text=dGray] at (90:\score*\unit) {\score}; }
+    % the two methods
+    \draw[/pgfplots/series a] plot coordinates
+      {(90:4.5*\unit) (18:3*\unit) (-54:2.5*\unit) (-126:4*\unit) (-198:3.5*\unit) (90:4.5*\unit)};
+    \draw[/pgfplots/series b] plot coordinates
+      {(90:3*\unit) (18:4.5*\unit) (-54:4*\unit) (-126:2.5*\unit) (-198:3*\unit) (90:3*\unit)};
+    % the legend
+    \draw[/pgfplots/series a] plot coordinates {(4.9,0.5) (5.5,0.5) (6.1,0.5)};
+    \node[small text, anchor=west] at (6.25,0.5) {Method A};
+    \draw[/pgfplots/series b] plot coordinates {(4.9,-0.1) (5.5,-0.1) (6.1,-0.1)};
+    \node[small text, anchor=west] at (6.25,-0.1) {Method B};
+  \end{tikzpicture}
+  \caption[A radar chart]{A radar chart: two methods on five criteria, each scored from
+    0 (center) to 5 (outer ring). The numbers are sample values, not measurements.}
+  \label{fig:radar}
+\end{figure}

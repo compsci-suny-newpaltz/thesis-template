@@ -1,0 +1,25 @@
+% Example: pseudocode of a training loop (nested loops, a sum, a result).
+%
+% The same environment as in pseudocode.tex. \Require lists what the
+% procedure is given and \Ensure what it returns. \For{...} ... \EndFor
+% is a counted loop and \ForAll{...} ... \EndFor a loop over a set.
+\begin{pseudocode}{Training with mini-batch stochastic gradient descent}{alg:sgd}
+  \Require a training set \textit{D} of \textit{n} examples, a loss function \mathalt{l}{$\ell$},
+    starting weights \mathalt{w 0}{$\vect{w}_0$}, a learning rate \mathalt{eta}{$\eta$},
+    a batch size \textit{s}, and a number of epochs \textit{E}
+  \Ensure the trained weights
+  \State \mathalt{w gets w 0}{$\vect{w} \gets \vect{w}_0$}
+  \For{\mathalt{epoch equals 1 to E}{$\var{epoch} = 1, \dots, E$}}
+    \State shuffle \textit{D} and split it into batches of \textit{s} examples
+    \ForAll{batches \textit{B}}
+      \State \mathalt{g gets 1 over the size of B times the sum, over the
+        examples x, y in B, of the gradient with respect to w of l of w, x
+        and y}{$\displaystyle \vect{g} \gets \frac{1}{\abs{B}}
+        \sum_{(\vect{x},\, y) \in B} \grad_{\vect{w}}\, \ell(\vect{w}; \vect{x}, y)$}
+        \Comment{mean gradient of the batch}
+      \State \mathalt{w gets w minus eta times g}{$\vect{w} \gets \vect{w} - \eta\, \vect{g}$}
+        \Comment{one step downhill}
+    \EndFor
+  \EndFor
+  \State \Return \mathalt{w}{$\vect{w}$}
+\end{pseudocode}

@@ -1,0 +1,32 @@
+% Example: an optimization problem with constraints.
+%
+% The objective and the constraints stand in one numbered equation, set
+% with the aligned environment: the word "minimize" with the variables
+% under it, then "subject to" and one line for each family of
+% constraints. The text after it defines every symbol and says in words
+% what the problem asks for.
+The classifier of \cref{fig:margin} is the solution of an optimization
+problem. Given $n$ training examples $\vect{x}_i \in \R^{d}$ with labels
+$y_i \in \{-1, +1\}$, it solves
+\mathalt{Minimize, over w, b and xi, one half of the squared norm of w plus C
+  times the sum of xi i for i from 1 to n, subject to y i times the quantity
+  w transposed x i plus b being at least 1 minus xi i, and xi i being at
+  least 0, for i from 1 to n}{%
+\begin{equation}
+  \begin{aligned}
+    \operatorname*{minimize}_{\vect{w},\, b,\, \vect{\xi}} \quad
+      & \frac{1}{2} \norm{\vect{w}}^2 + C \sum_{i=1}^{n} \xi_i \\
+    \text{subject to} \quad
+      & y_i \bigl(\vect{w}\transpose \vect{x}_i + b\bigr) \ge 1 - \xi_i ,
+        && i = 1, \dots, n, \\
+      & \xi_i \ge 0 , && i = 1, \dots, n .
+  \end{aligned}
+  \label{eq:svm}
+\end{equation}}
+Here $\vect{w} \in \R^{d}$ and the number $b$ describe the separating line
+$\vect{w}\transpose \vect{x} + b = 0$, and the width of its margin is
+$2 / \norm{\vect{w}}$, so a small $\norm{\vect{w}}$ means a wide margin. The
+number $\xi_i \ge 0$ says by how much example $i$ is allowed to violate the
+margin, and $\vect{\xi}$ is the vector of all $\xi_i$. The constant $C > 0$,
+chosen before training, sets the price of such violations: a large $C$
+allows few of them, and a small $C$ prefers a wide margin.

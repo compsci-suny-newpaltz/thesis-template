@@ -1,0 +1,37 @@
+% Example: a scatter plot with groups.
+%
+% All points come from one file, data/example-clusters.csv, whose third
+% column names the group of a point; "only rows" picks the rows of one
+% group. Each group has its own mark shape as well as its own color. The
+% crosses mark the middle of each group, typed here with the numbers that
+% tools/make_example_data.py prints.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Scatter plot of 42 points in three groups of 14, on two features
+        that both range from 0 to 9. Group A, round marks, lies in the upper
+        left around the point (2.3, 5.9). Group B, square marks, lies in the
+        upper right around (6.4, 6.4). Group C, triangle marks, lies at the
+        bottom around (4.3, 2.3). A cross marks the middle of each group. The
+        three groups are clearly apart, with a few points of A and B close to
+        each other. The points are in the file data/example-clusters.csv.}]
+    \begin{axis}[thesis chart, width=0.66\linewidth, height=7.2cm,
+        xmin=0, xmax=9, ymin=0, ymax=9,
+        xlabel={Feature 1}, ylabel={Feature 2},
+        legend style={at={(1.05,0.5)}, anchor=west},
+      ]
+      \addplot[series a, only marks, only rows={class}{A}]
+        table[col sep=comma, x=x, y=y] {data/example-clusters.csv};
+      \addplot[series b, only marks, only rows={class}{B}]
+        table[col sep=comma, x=x, y=y] {data/example-clusters.csv};
+      \addplot[series c, only marks, only rows={class}{C}]
+        table[col sep=comma, x=x, y=y] {data/example-clusters.csv};
+      \addplot[only marks, mark=x, mark size=4pt, draw=dInk, line width=1.2pt]
+        coordinates {(2.33,5.90) (6.38,6.41) (4.33,2.32)};
+      \legend{Group A, Group B, Group C, Middle of a group}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A scatter plot with groups]{A scatter plot with three groups, each with
+    its own mark. The numbers are sample values, not measurements.}
+  \label{fig:groups}
+\end{figure}

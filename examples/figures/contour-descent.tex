@@ -1,0 +1,46 @@
+% Example: contour lines with the path of an iterative method.
+%
+% The contour lines of f(x1, x2) = x1^2 + 4 x2^2 are ellipses, drawn here
+% as curves in a parameter; for a function without such a formula,
+% pgfplots can compute the lines (\addplot3[contour lua={levels={...}}]).
+% The two paths are the first steps of gradient descent with two step
+% sizes, computed by hand: each step multiplies x1 by 1 - 2s and x2 by
+% 1 - 8s for the step size s. "axis equal image" keeps right angles right.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Contour plot of the function x1 squared plus 4 times x2 squared.
+        Its contour lines for the values 0.5, 2, 4.5, 8 and 12.5 are ellipses
+        around the minimum at the origin, twice as wide as they are high. Two
+        paths of gradient descent lead toward the minimum. With step size 0.2,
+        drawn solid with round marks from the point (minus 2.8, 0.7), the path
+        jumps from one side of the horizontal axis to the other at every step
+        and reaches (minus 0.13, 0.03) after six steps. With step size 0.1,
+        drawn dashed with square marks from the point (2.8, 0.7), the path
+        drops to the horizontal axis within two steps and then creeps along
+        it, and is still at (0.73, 0) after six steps.}]
+    \begin{axis}[thesis chart, axis equal image, width=0.9\linewidth,
+        xmin=-3.7, xmax=3.7, ymin=-1.9, ymax=1.9, ymajorgrids=false,
+        xlabel={$x_1$}, ylabel={$x_2$},
+        legend style={at={(0.5,-0.32)}, anchor=north, legend columns=3,
+                      /tikz/every even column/.append style={column sep=12pt}},
+      ]
+      % contour lines: f = c is the ellipse (sqrt(c) cos t, sqrt(c)/2 sin t)
+      \foreach \level in {0.5, 2, 4.5, 8, 12.5} {
+        \addplot[series quiet, forget plot, domain=0:360, samples=91]
+          ({sqrt(\level)*cos(x)}, {0.5*sqrt(\level)*sin(x)});
+      }
+      \addplot[series a] coordinates
+        {(-2.8,0.7) (-1.68,-0.42) (-1.008,0.252) (-0.605,-0.151) (-0.363,0.091) (-0.218,-0.054) (-0.131,0.033)};
+      \addplot[series b] coordinates
+        {(2.8,0.7) (2.24,0.14) (1.792,0.028) (1.434,0.006) (1.147,0.001) (0.917,0) (0.734,0)};
+      \addplot[only marks, mark=x, mark size=3.2pt, draw=dInk, line width=1pt] coordinates {(0,0)};
+      \legend{Step size 0.2, Step size 0.1, Minimum}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Contour lines with the path of gradient descent]{Contour lines of
+    $f(x_1, x_2) = x_1^2 + 4 x_2^2$ and six steps of gradient descent from two
+    starting points. The larger step zigzags across the valley and still arrives
+    sooner.}
+  \label{fig:contour}
+\end{figure}

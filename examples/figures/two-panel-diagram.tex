@@ -1,4 +1,4 @@
-% Example: two panels in one figure, labelled (a) and (b).
+% Example: two panels in one figure, labeled (a) and (b).
 %
 % Draw side-by-side panels in one picture, with one caption and one alt
 % text. The subcaption package builds, but its sub-captions are tagged as
@@ -15,10 +15,10 @@
         plain squares; the large item is a wide hatched rectangle.},
       panel/.style={draw=dGray, fill=dGray!6, line width=0.6pt, rounded corners=6pt},
       queue/.style={draw=dInk, fill=white, line width=0.8pt, rounded corners=3pt},
-      small item/.style={draw=dBlue, fill=dBlue!12, line width=0.8pt},
-      large item/.style={draw=dOrange, fill=white, line width=0.8pt,
-                         postaction={pattern=north east lines, pattern color=dOrange}},
-      link/.style={tint=dGreen, minimum width=13mm, minimum height=13mm, inner sep=2pt}]
+      small item/.style={draw=dFirst, fill=dFirst!12, line width=0.8pt},
+      large item/.style={draw=dSecond, fill=white, line width=0.8pt,
+                         postaction={pattern=north east lines, pattern color=dSecond}},
+      link/.style={tint=dThird, minimum width=13mm, minimum height=13mm, inner sep=2pt}]
     % ---- panel (a) ----
     \draw[panel] (-0.4,-2.0) rectangle (6.95,2.3);
     \node[heading, anchor=west] at (-0.1,1.85) {(a) One shared queue};
@@ -51,7 +51,7 @@
     \draw[large item] (7.6,-2.85) rectangle ++(1.1,0.42);
     \node[small text, anchor=west] at (8.85,-2.64) {Large item};
   \end{tikzpicture}
-  \caption[Two panels in one figure]{Two panels in one picture, labelled (a) and (b),
+  \caption[Two panels in one figure]{Two panels in one picture, labeled (a) and (b),
     under one caption and one alt text.}
   \label{fig:queues}
 \end{figure}

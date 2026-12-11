@@ -1,0 +1,27 @@
+% Example: a table of running times in O-notation (formulas in cells).
+%
+% A short formula in a cell is fine: each gets its LaTeX source as alt
+% text, and \bigO from thesis-macros.tex keeps the notation the same
+% everywhere. A raised letter points to a note under the table, as in
+% table-with-notes.tex.
+\begin{table}[htbp]
+  \centering
+  \caption[A table of running times]{A table of running times: the cost of three
+    operations on a set of $n$ keys, for three data structures, in the worst case
+    unless a note says otherwise.}
+  \label{tab:complexity}
+  \begin{tabular}{llll}
+    \toprule
+    Data structure & Search & Insert & Delete \\
+    \midrule
+    Sorted array         & $\bigO{\log n}$ & $\bigO{n}$      & $\bigO{n}$ \\
+    Balanced search tree & $\bigO{\log n}$ & $\bigO{\log n}$ & $\bigO{\log n}$ \\
+    Hash table\textsuperscript{a} & $\bigO{1}$ & $\bigO{1}$ & $\bigO{1}$ \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{4pt}
+  {\footnotesize
+   \textsuperscript{a}\,Expected time, for a hash function that spreads the keys
+   evenly; the worst case is $\bigO{n}$.\par}
+\end{table}

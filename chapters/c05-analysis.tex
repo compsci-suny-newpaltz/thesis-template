@@ -1,0 +1,92 @@
+\chapter{Analysis}
+\label{ch:analysis}
+
+% What this chapter is for: what can be proved about the approach. In a
+% theoretical thesis this is the main chapter, and it may be split into
+% several, one for each group of results. A thesis without proofs leaves
+% it out.
+The analysis chapter states what the approach guarantees and proves it:
+that an algorithm is correct, how much time or memory it needs, how fast a
+method converges, or that no method can do better. Every claim is a
+numbered statement, and every statement has a proof or a source. Define
+each symbol before the first statement that uses it, state every
+assumption inside the statement that needs it, and prove each step: a
+reader should never have to guess why a line follows from the one before.
+The sections of this chapter show the usual kinds of statements and the
+usual ways of proving them.
+
+\section{Statements and Their Proofs}
+\label{sec:statements}
+
+A definition fixes a term, a lemma is a step on the way, and a theorem is a
+result that the thesis is about. All of them are numbered in one sequence
+and can be referred to from anywhere, as \cref{thm:search} is here. The
+three statements below bound the running time of \cref{alg:search}.
+
+\input{examples/other/theorem-and-proof}
+
+\section{Proof by Induction}
+\label{sec:induction}
+
+A statement about every whole number, or about every structure that is
+built from smaller ones, is proved by induction. The theorem below is
+about binary trees such as the one in \cref{fig:tree}, and its corollary
+turns a bound on the size into a bound on the height.
+
+\input{examples/other/proof-by-induction}
+
+\section{Proof by Contradiction}
+\label{sec:contradiction}
+
+A lower bound says that no algorithm of a given kind can do with less. It
+is usually proved by contradiction: an algorithm that does with less is
+shown to give a wrong answer on some input. The remark after the proof
+says that the bound cannot be improved.
+
+\input{examples/other/proof-by-contradiction}
+
+\section{Proof by Cases}
+\label{sec:cases}
+
+Some statements are proved by going through all the cases that can occur.
+The lemma below is about the function that most neural networks apply
+after each layer, and its corollary carries the result from numbers to
+vectors.
+
+\input{examples/other/proof-by-cases}
+
+\section{A Chain of Results}
+\label{sec:chain}
+
+A main result usually rests on several smaller ones. Tell the reader the
+plan before the first proof. Here the plan is \cref{fig:dependencies}: two
+definitions state the assumptions, two lemmas do the work, and the theorem
+and its corollary follow in a few lines each.
+
+\input{examples/figures/proof-dependencies}
+
+\input{examples/other/convergence-theorem}
+
+A picture can show what a theorem says. \Cref{fig:contour} draws the
+function of \cref{ex:quadratic} by its contour lines, together with the
+first steps of the method from two starting points. Both step sizes are
+below the value $\frac{2}{L} = 0.25$ at which, by \cref{rem:step}, the
+method stops converging.
+
+\input{examples/figures/contour-descent}
+
+\Cref{thm:linear} bounds the error by a constant factor in every step. On
+a logarithmic axis such an error is a straight line, which is how
+\cref{fig:convergence} tells the three usual rates of convergence apart.
+
+\input{examples/figures/convergence-rates}
+
+\FloatBarrier
+\section{Summary of the Bounds}
+\label{sec:bounds}
+
+Close the chapter with the results in one place. A table such as
+\cref{tab:complexity} sets the bounds side by side, and the text says which
+of them are proved in the thesis and which are taken from a source.
+
+\input{examples/tables/complexity-table}

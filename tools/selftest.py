@@ -79,7 +79,7 @@ SOURCE_CASES = [
      append("chapters/c01-introduction.tex",
             "\\par\\noindent\\textbullet\\ A first item typed by hand.\\par\\noindent\\textbullet\\ A second one.\\par"),
      r"bullet that is typed by hand"),
-    ("contrast", "light grey text",
+    ("contrast", "light gray text",
      append("chapters/c01-introduction.tex", "\\par{\\color{dGray!45}This sentence is too light to read with ease.}\\par"),
      r"too little contrast"),
     ("heading-skip", "a heading level that is skipped",
@@ -148,7 +148,7 @@ def font_names_case():
     wrong = [name for name, family, exact in table
              if check_thesis.font_family(name) != (family, exact) or (exact and check_thesis.font_display(name) != family)]
     return ("font-names", "the names of the typefaces and their stand-ins", not wrong,
-            "are recognised" if not wrong else "not recognised: " + ", ".join(wrong))
+            "are recognized" if not wrong else "not recognized: " + ", ".join(wrong))
 
 
 def log_errors_case():

@@ -1,0 +1,57 @@
+% Example: a proof by cases, and a corollary for vectors.
+%
+% A proof by cases has to say why the cases cover everything. "Without
+% loss of generality" needs its reason too: here the statement does not
+% change when x and y trade places.
+\begin{definition}\label[definition]{def:relu}%
+The \emph{rectified linear unit} is the function
+$\sigma(x) = \max(0, x)$ of a real number $x$. Applied to a vector, it acts
+on each coordinate separately.
+\end{definition}
+
+\begin{lemma}\label[lemma]{lem:relu}%
+For all real numbers $x$ and $y$,
+$\abs{\sigma(x) - \sigma(y)} \le \abs{x - y}$.
+\end{lemma}
+
+\begin{proof}
+Both sides of the inequality stay the same when $x$ and $y$ trade places,
+so it is enough to prove it for $x \ge y$. Three cases cover all such
+pairs.
+
+\emph{Case 1: $y \ge 0$.} Then $x \ge 0$ as well, so $\sigma(x) = x$ and
+$\sigma(y) = y$, and both sides equal $x - y$.
+
+\emph{Case 2: $x \ge 0 > y$.} Then $\sigma(x) = x$ and $\sigma(y) = 0$, so
+the left side is $x$. Because $-y > 0$, the right side is $x - y > x$.
+
+\emph{Case 3: $0 > x$.} Then $y \le x < 0$, so $\sigma(x) = \sigma(y) = 0$.
+The left side is 0, and the right side is never negative.
+\end{proof}
+
+\begin{corollary}\label[corollary]{cor:layer}%
+Let $\mat{W}$ be a matrix with $p$ rows and $d$ columns, and let $\vect{b}$
+be a vector in $\R^{p}$. Then for all $\vect{x}$ and $\vect{y}$ in $\R^{d}$,
+\mathalt{the norm of sigma of W x plus b, minus sigma of W y plus b, is at
+  most the norm of W times the norm of x minus y}{%
+\[
+  \norm{\sigma(\mat{W}\vect{x} + \vect{b}) - \sigma(\mat{W}\vect{y} + \vect{b})}
+  \le \norm{\mat{W}} \, \norm{\vect{x} - \vect{y}},
+\]}
+where $\norm{\vect{v}}$ is the Euclidean norm of a vector $\vect{v}$ and
+$\norm{\mat{W}}$ is the largest value of $\norm{\mat{W}\vect{v}}$ over all
+vectors $\vect{v}$ with $\norm{\vect{v}} = 1$.
+\end{corollary}
+
+\begin{proof}
+Write $\vect{u} = \mat{W}\vect{x} + \vect{b}$ and
+$\vect{v} = \mat{W}\vect{y} + \vect{b}$, with coordinates $u_i$ and $v_i$.
+By \cref{lem:relu}, $(\sigma(u_i) - \sigma(v_i))^2 \le (u_i - v_i)^2$ for
+every $i$. Adding these $p$ inequalities and taking the square root gives
+$\norm{\sigma(\vect{u}) - \sigma(\vect{v})} \le \norm{\vect{u} - \vect{v}}$.
+Now $\vect{u} - \vect{v} = \mat{W}(\vect{x} - \vect{y})$. If
+$\vect{x} = \vect{y}$, both sides of the claim are 0. Otherwise, the vector
+$(\vect{x} - \vect{y}) / \norm{\vect{x} - \vect{y}}$ has norm 1, so by the
+definition of $\norm{\mat{W}}$,
+$\norm{\mat{W}(\vect{x} - \vect{y})} \le \norm{\mat{W}} \, \norm{\vect{x} - \vect{y}}$.
+\end{proof}

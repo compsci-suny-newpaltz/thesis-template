@@ -1,0 +1,84 @@
+\chapter{Evaluation Method}
+\label{ch:method}
+
+% What this chapter is for: how the results were obtained, in enough
+% detail that someone else could obtain them again.
+The method chapter says how the research questions are answered: with
+which data, by which experiments, on which machines, and under which rules
+a number is reported. It is written so that another person could repeat
+the work and compare the outcome.
+
+\section{Data}
+\label{sec:data}
+
+Describe every data set: where it comes from, what one example is, how
+many examples it holds, and how it is divided. \Cref{tab:datasets} is the
+usual form. Say how the division was made, and that no example of the test
+set was used for any decision before the final results.
+
+\input{examples/tables/dataset-table}
+
+\section{Setup}
+\label{sec:systems}
+
+Describe the machines and the software exactly, with model names and
+version numbers, so that a difference in a repeated run can be traced.
+\Cref{tab:setup} is the usual form.
+
+\input{examples/tables/setup-table}
+
+\section{Settings and How They Were Chosen}
+\label{sec:settings}
+
+List every setting that a reader would need in order to repeat the work,
+with the values that were tried and the value that was used, as in
+\cref{tab:hyperparameters}.
+
+\input{examples/tables/hyperparameter-table}
+
+When two settings were searched together, a heat map shows the whole
+search at once. In \cref{fig:grid} the best value sits in the middle of the
+grid and not on its edge, which is the sign that the grid was wide enough.
+
+\input{examples/figures/heat-map-color-scale}
+
+\FloatBarrier
+\section{Experiments}
+\label{sec:experiments}
+
+Give each experiment a short name, and say which research question it
+answers, what it varies and what it holds fixed. \Cref{tab:experiments}
+lists the experiments; the raised letters point to the notes under the
+table.
+
+\input{examples/tables/table-with-notes}
+
+\section{Measures and Rules}
+\label{sec:measures}
+
+Define each measure before a result uses it. The results of this template
+report the mean of \cref{eq:mean} and the standard deviation of
+\cref{eq:sd} over the runs of one setting, and the speed-up of
+\cref{eq:speedup} against the baseline. Measures of a field are defined in
+the same way, with a number each:
+
+\input{examples/other/equations-metrics}
+
+State the rules as well: how many runs are made, what is discarded and why,
+and how a difference is judged to be more than noise.
+
+\begin{enumerate}
+  \item Every setting is run ten times, and all ten runs are reported.
+  \item A run is discarded only for a reason that was written down before
+        the experiment, and the number of discarded runs is reported.
+  \item Two settings are said to differ when their intervals of one
+        standard deviation around the mean do not overlap.
+\end{enumerate}
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+Name what could make the results wrong or less general than they look, and
+what was done about each threat: the choice of data and of machines, the
+effect of chance in a single run, settings that were tuned on the data they
+are tested on, and errors in the measuring program itself.

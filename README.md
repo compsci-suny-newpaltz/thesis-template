@@ -1,45 +1,105 @@
 # Master's thesis template, SUNY New Paltz
 
-A LaTeX template for a master's thesis at the State University of New York at New Paltz. The PDF it builds follows the format that the Sojourner Truth Library asks for in its [requirements for master's theses](https://library.newpaltz.edu/policies/masters.html), including the accessibility rules that apply since April 2026. The template holds every section of a thesis with guidance in place of the text, a worked example of each kind of figure, table and result, and a script that checks the finished PDF against the Library's page point by point.
+A LaTeX template for a master's thesis at the State University of New York at New Paltz. The PDF it builds follows the format that the Sojourner Truth Library asks for in its [requirements for master's theses](https://library.newpaltz.edu/policies/masters.html), including the accessibility rules that apply since April 2026. A script checks the finished PDF against the Library's page point by point.
 
-The defaults are for an M.S. in Computer Science. The degree, the department and the program are three lines in `thesis.tex`, so the template serves any master's program of the college.
+The template comes in two versions with the same format. The one-file version is a single file to fill in. The full template has a file for each chapter, with guidance in place of the text, and 82 worked examples to copy from: diagrams, geometry in two and three dimensions, charts of every common kind, heat maps, tables, equations, lemmas and theorems with their proofs, pseudocode and code.
 
-![Six pages of the example thesis: the title page with the university logo, the committee approval page, a page of diagrams, a page with pseudocode, and two pages of charts.](docs/preview.png)
+The defaults are for an M.S. in Computer Science. The degree, the department and the program are three lines at the top, so the template serves any master's program of the college. The chapters and the examples are written to fit a thesis about a system, about a learning method, about an algorithm or about a proof.
 
-The whole example is in [docs/example-thesis.pdf](docs/example-thesis.pdf).
+![Ten pages of the example thesis in two rows. Top row: the title page with the university logo, an architecture diagram and a pipeline, vectors in the plane and a matrix as a map of the plane, the kernel trick with pseudocode of a training loop, and a diagram of how the results of a chapter depend on each other. Bottom row: a theorem and a corollary with their proofs, a heat map of hyperparameters above a table with notes, a quantity charted with its rate of change, a confusion matrix with ROC curves, and the four color styles side by side.](docs/preview.png)
 
-## Start
+## The two versions
+
+| | One file | Full template |
+| --- | --- | --- |
+| File to open | [`thesis-onefile.tex`](thesis-onefile.tex) | [`thesis.tex`](thesis.tex) |
+| What it is | The whole template in one file: your details, the format, the front matter, five short chapters, the bibliography and an appendix | A file for each chapter, the format and your own commands in files of their own, the examples, sample data and the tools |
+| Examples in it | Ten: a diagram, equations, pseudocode, a theorem with its proof, a code listing, a table, a bar chart, a line chart, a heat map and a placeholder figure | All 82 |
+| Example PDF | [docs/example-onefile.pdf](docs/example-onefile.pdf), 22 pages | [docs/example-thesis.pdf](docs/example-thesis.pdf), 78 pages |
+| Choose it for | A short thesis, a first draft, Overleaf, or a look at the whole setup in one place | A long thesis, many figures or proofs, and work in a repository with an automated build |
+
+Both are made from the same format code and pass the same checks. To move from the one file to the full template later, copy your details into `thesis.tex` and your chapters into `chapters/`.
+
+## Install
+
+The template needs LuaLaTeX and LaTeX 2025-11-01 or later. pdfLaTeX and XeLaTeX cannot write the accessibility tags that the template relies on. There are three ways to build the PDF.
+
+1. **On your computer.** [INSTALL.md](INSTALL.md) goes from a computer without LaTeX to the finished PDF, step by step, on macOS, Windows and Linux. In short: install TeX Live 2026 (MacTeX on a Mac) and run `python3 tools/check_setup.py`. It tests the programs, the LaTeX release, the packages and the fonts, and prints the one command that installs what is missing.
+2. **On GitHub, with nothing to install.** Create your own repository with **Use this template** at the top of the repository page. Every push then builds `thesis.tex` with TeX Live 2026 and checks the PDF. Open the run under the Actions tab and download `thesis` at the bottom of its page.
+3. **On Overleaf.** Upload the files as a new project, and in the project settings set the compiler to LuaLaTeX and the TeX Live version to 2026. This needs a paid or institutional plan: the free plan stops a build after 10 seconds, which is too short for LuaLaTeX with tagging. The template was not tested on Overleaf.
+
+On your computer, in a terminal in the folder of the files:
+
+```
+latexmk                                # the full template: writes thesis.pdf
+latexmk -lualatex thesis-onefile.tex   # the one-file version: writes thesis-onefile.pdf
+```
+
+The first build of the full example runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and takes two to three minutes. The one-file version takes about half a minute. One run over the full example takes about 28 seconds.
+
+## The one-file template
+
+1. Download [`thesis-onefile.tex`](thesis-onefile.tex) into an empty folder. For the university logo on the title page, put [`figures/newpaltz-logo.png`](figures/newpaltz-logo.png) beside it in a folder named `figures`. Without that file the title page has no logo.
+2. Fill in the block "Thesis details" at the top: title, author, degree, department, program, date and committee. The seven choices below it take one word each and are the same as in the full template.
+3. Pass over the block "THE FORMAT", which you do not need to read, and write after the line "YOUR THESIS STARTS HERE". The five chapters there hold short guidance and the ten examples. Replace them with your text.
+4. Build with `latexmk -lualatex thesis-onefile.tex`. Your sources stand inside the file, between `\begin{filecontents*}` and `\end{filecontents*}` near its end, and the build writes them to `thesis-onefile.bib`.
+5. Check the PDF as described under [Checking the PDF](#checking-the-pdf). The checker reads any PDF: `tools/check_thesis.py thesis-onefile.pdf`.
+
+For more kinds of figures and tables, paste a file from `examples/` into your file. Every style and command that the examples use is already in the file. A few examples read a file from `data/` or `figures/`, which you then copy as well, and a few refer to the label of a section or of another example, which you replace by your own.
+
+`thesis-onefile.tex` is written by `tools/make_onefile.py` from the files of the full template and from `tools/onefile-body.tex`, which holds its five chapters. If you change the format or the examples in a copy of this repository, run the script again; the automated build of this repository fails when the file is out of date. If you write your thesis with the full template, delete the three files.
+
+## The full template
+
+### Start
 
 1. Press **Use this template** at the top of the repository page and create your own repository from it, or download the files as a ZIP.
 2. Open `thesis.tex` and fill in the block "Thesis details": title, author, degree, department, program, date and committee.
-3. Build the PDF in one of three ways.
-   - **GitHub.** Every push builds the PDF with TeX Live 2026 and checks it. Open the run under the Actions tab and download `thesis` at the bottom of its page.
-   - **Your computer.** [INSTALL.md](INSTALL.md) goes from a computer without LaTeX to the finished PDF on macOS, Windows and Linux. In short: install TeX Live 2026 (MacTeX on a Mac), run `python3 tools/check_setup.py`, which names anything that is missing, and build with `latexmk`.
-   - **Overleaf.** Upload the ZIP as a new project, and in the project settings set the compiler to LuaLaTeX and the TeX Live version to 2026. This needs a paid or institutional plan: the free plan stops a build after 10 seconds, which is too short for LuaLaTeX with tagging. The template was not tested on Overleaf.
-4. Write your text in `chapters/`. Each chapter file says what belongs in it. Copy what you need from `examples/` and delete the rest.
-5. Check the PDF with `tools/check_thesis.py`, as described under [Checking the PDF](#checking-the-pdf).
+3. Build the PDF in one of the three ways under [Install](#install).
+4. Write your text in `chapters/`. Each chapter file says what belongs in it. Keep the chapters that your thesis needs and take the others out of the list in `thesis.tex`.
+5. Copy what you need from `examples/` and delete the rest.
+6. Check the PDF with `tools/check_thesis.py`, as described under [Checking the PDF](#checking-the-pdf).
 
-The first build runs LuaLaTeX four times and takes about a minute for the full example; a later build takes about 15 seconds. LuaLaTeX is required: pdfLaTeX and XeLaTeX cannot write the accessibility tags that the template relies on.
-
-## What is where
+### What is where
 
 | Path | What it holds |
 | --- | --- |
-| `thesis.tex` | Start here: your details, six choices, and the list of chapters. |
-| `INSTALL.md` | How to install LaTeX on macOS, Windows and Linux, and how to build the PDF. |
-| `thesis-setup.tex` | The format: page layout, fonts, headings, colours, and the environments for pseudocode, listings and notes. You rarely edit it. |
-| `thesis-macros.tex` | Your own commands and hyphenation exceptions. |
+| `thesis.tex` | Start here: your details, seven choices, and the list of chapters. |
+| `thesis-setup.tex` | The format: page layout, fonts, headings, colors, the styles of diagrams and charts, and the environments for statements, pseudocode, listings and notes. You rarely edit it. |
+| `thesis-macros.tex` | Your own commands and hyphenation exceptions. It starts with commands for vectors, matrices, norms and similar notation. |
 | `refs.bib` | Your sources, with one sample entry for each kind of source. |
-| `chapters/` | Front matter (`00-...`), nine chapters (`c01` to `c09`) and two appendices (`aA`, `aB`). Add, remove, rename and reorder them in `thesis.tex`. |
-| `examples/` | One file for each kind of figure, table and result, with comments that explain it. |
+| `chapters/` | Front matter (`00-...`), ten chapters (`c01` to `c10`) and two appendices (`aA`, `aB`). Add, remove, rename and reorder them in `thesis.tex`. |
+| `examples/` | One file for each kind of figure, table, formula, proof and listing, with comments that explain it. |
 | `figures/` | Image files, and plots made by scripts. |
 | `data/` | CSV files that charts read. |
-| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, and the scripts that made the sample data and the sample plot. |
-| `docs/` | The example PDF and the preview picture of this page. |
+| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, the scripts that made the sample data and the sample plot, and the script that writes the one-file version. |
+| `docs/` | The two example PDFs and the preview picture of this page. |
+| `thesis-onefile.tex` | The one-file version of the template. |
+| `INSTALL.md` | How to install LaTeX on macOS, Windows and Linux, and how to build the PDF. |
 | `latexmkrc` | Tells `latexmk` to build `thesis.tex` with LuaLaTeX. |
 | `.github/workflows/` | `build.yml` is the automated build and check. `install-test.yml` runs the steps of `INSTALL.md` on macOS, Windows and Linux. |
 
-## The choices in thesis.tex
+### The chapters
+
+The ten chapter files cover the common kinds of thesis, and no thesis needs all of them. Rename a chapter after what it holds.
+
+| File in `chapters/` | Chapter | Keep it when |
+| --- | --- | --- |
+| `c01-introduction.tex` | Introduction | Always. |
+| `c02-background.tex` | Background | Always. |
+| `c03-problem.tex` | Problem Statement | Always. It may be short, or a section of the introduction. |
+| `c04-approach.tex` | Approach | Always: the design of a system, a model and how it is trained, or an algorithm or a construction. Name it Design, Model, Method or Algorithm. |
+| `c05-analysis.tex` | Analysis | The thesis proves something: that an algorithm is correct, how long it runs, a bound, a rate of convergence. In a theoretical thesis this is the main chapter. |
+| `c06-implementation.tex` | Implementation | The thesis has a program. |
+| `c07-method.tex` | Evaluation Method | The thesis has experiments or measurements: data, setup, hyperparameters, measures. |
+| `c08-results.tex` | Results and Discussion | The same. It holds most of the charts. |
+| `c09-related.tex` | Related Work | Always. Some theses place it after the background. |
+| `c10-conclusion.tex` | Conclusion and Future Work | Always. |
+| `aA-supplementary.tex`, `aB-reproduction.tex` | Appendices | Full tables and long proofs, and how to reproduce the results. |
+
+The front matter is in `00-front.tex` (title page, approval page and the order of what follows), `00-abstract.tex`, `00-acknowledgments.tex`, `00-dedication.tex`, `00-terms.tex` and `00-symbols.tex`. The lists of terms and of symbols are optional.
+
+### The choices in thesis.tex
 
 | Line | Values | What it does |
 | --- | --- | --- |
@@ -48,7 +108,174 @@ The first build runs LuaLaTeX four times and takes about a minute for the full e
 | `\thesisdedication` | `yes`, `no` | A dedication page after the abstract. |
 | `\thesisnotes` | `yes`, `no` | Print the notes that start with a star. |
 | `\thesisfrontnumbers` | `yes`, `no` | Print the page number on the title page and the approval page. Both pages are counted either way. |
-| `\thesisheadings` | `department`, `plain` | Centred headings in capitals for chapters, or the headings of the LaTeX `report` class. |
+| `\thesisheadings` | `department`, `plain` | Centered headings in capitals for chapters, or the headings of the LaTeX `report` class. |
+| `\thesiscolors` | `standard`, `bright`, `gray`, `blues` | The colors of all charts and diagrams. |
+
+### Colors of charts and diagrams
+
+Every chart and diagram takes its colors from four names, `dFirst` to `dFourth`, and `\thesiscolors` decides which colors those are. Changing the one word recolors every figure of the thesis.
+
+| `\thesiscolors` | The four colors | Choose it when |
+| --- | --- | --- |
+| `standard` | Blue, orange, green and purple, each dark enough to be used for text as well (5.6 to 1 against white or more) | You have no reason for another. It is the default. |
+| `bright` | The blue, vermilion, green and pink of Okabe and Ito, which readers with a color vision deficiency can tell apart | Charts with several series that are read on a screen. |
+| `gray` | Four grays | The thesis is printed in black and white. |
+| `blues` | Four steps of one blue, from dark to light | The series have an order, or the figures should stay in one color. |
+
+Figure 8.31 of the example thesis draws the same lines and bars in the four styles. One picture can differ from the rest: `\begin{tikzpicture}[color style=gray, ...]`. A style of your own is four `\definecolor` lines in `thesis-setup.tex`.
+
+The colors are chosen for contrast, which is why they are darker than the defaults of most plotting programs. The Library asks for adequate contrast between a color and its background, and every color of the four styles reaches at least 3 to 1 against white, the level that the Web Content Accessibility Guidelines set for the lines, marks and bars of a chart. Text stays in the two dark colors `dInk` and `dGray`, and a fill behind text is a tint of 40 percent or less. No chart relies on color alone: `series a` to `series d` give each line its own dash pattern and mark, and `bars a` to `bars d` give each bar its own fill pattern, so a chart can still be read in a black-and-white print.
+
+### Formulas, statements and proofs
+
+`thesis-setup.tex` declares `theorem`, `proposition`, `lemma` and `corollary`, set in italics, and `definition`, `assumption`, `example` and `remark`, set upright. A `proof` follows the statement it proves. The eight kinds of statement share one counter in each chapter, so that Definition 5.1 is followed by Lemma 5.2 and a statement is easy to find. Because of the shared counter, name the kind when you label a statement, `\label[lemma]{lem:name}`, so that `\cref{lem:name}` prints "Lemma", and end that line with a percent sign, as the examples do.
+
+`thesis-macros.tex` starts with notation for linear algebra, optimization and machine learning: `\vect{x}` and `\mat{A}` for bold vectors and matrices, `\transpose`, `\norm{...}`, `\abs{...}`, `\inner{x}{y}`, `\R`, `\grad`, `\argmin`, `\argmax` and `\E`. Change a definition there and every formula follows.
+
+By itself, every formula is tagged with MathML and with its LaTeX source as alt text. Where the source would not help a listener, give the formula words: `\mathalt{words}{formula}`. The examples do this for every displayed formula.
+
+### The examples
+
+Each file in `examples/` is one complete figure, table or block with comments that say how to adapt it. A chapter includes it with `\input`, so the example PDF shows all of them. The numbers below are those of the example PDF.
+
+**Diagrams**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Timeline | `figures/timeline.tex` | Figure 2.1 |
+| Photograph, screenshot or scan from a file | `figures/image-from-file.tex` | Figure 2.2 |
+| Illustration of a calculation (one entry of a matrix product) | `figures/calculation-illustration.tex` | Figure 2.3 |
+| Architecture diagram | `figures/architecture-diagram.tex` | Figure 4.1 |
+| Pipeline | `figures/pipeline-diagram.tex` | Figure 4.2 |
+| Sequence diagram | `figures/sequence-diagram.tex` | Figure 4.3 |
+| State diagram | `figures/state-diagram.tex` | Figure 4.4 |
+| Two panels in one figure | `figures/two-panel-diagram.tex` | Figure 4.5 |
+| Byte layout of a message or a record | `figures/byte-layout.tex` | Figure 4.6 |
+| Tree | `figures/tree-diagram.tex` | Figure 4.7 |
+| Graph with weighted edges | `figures/graph-diagram.tex` | Figure 4.8 |
+| Flowchart | `figures/flowchart.tex` | Figure 4.9 |
+| Small neural network | `figures/network-diagram.tex` | Figure 4.10 |
+| How the results of a chapter depend on each other | `figures/proof-dependencies.tex` | Figure 5.1 |
+
+**Geometry in two and three dimensions**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Vectors in the plane: addition and projection | `figures/vectors-2d.tex` | Figure 2.4 |
+| A matrix as a map of the plane | `figures/linear-map.tex` | Figure 2.5 |
+| Plane in space with its normal vector | `figures/plane-3d.tex` | Figure 2.6 |
+| Plot of a function | `figures/function-plot.tex` | Figure 3.1 |
+| Surface of a function of two variables | `figures/surface-plot.tex` | Figure 3.3 |
+| Separating line with its margin (a linear classifier) | `figures/separating-line.tex` | Figure 3.4 |
+| Kernel trick: points in the plane lifted into space | `figures/kernel-trick.tex` | Figure 4.11 |
+| Contour lines with the path of an iterative method | `figures/contour-descent.tex` | Figure 5.2 |
+
+**Rates of change**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Rate of change of a function: a secant and a tangent | `figures/tangent-and-secant.tex` | Figure 3.2 |
+| Rates of convergence on a logarithmic axis | `figures/convergence-rates.tex` | Figure 5.3 |
+| Step chart: a quantity that changes in jumps | `figures/step-chart.tex` | Figure 8.16 |
+| A quantity and its rate of change, one above the other | `figures/value-and-rate-chart.tex` | Figure 8.17 |
+| Change in percent from one period to the next | `figures/growth-rate-chart.tex` | Figure 8.18 |
+
+**Comparisons and parts of a whole**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Bar chart | `figures/bar-chart.tex` | Figure 8.1 |
+| Grouped bars with error bars | `figures/bar-chart-error-bars.tex` | Figure 8.2 |
+| Horizontal bars | `figures/horizontal-bar-chart.tex` | Figure 8.3 |
+| Estimates with their intervals | `figures/dot-plot-intervals.tex` | Figure 8.4 |
+| Before and after, joined | `figures/paired-dot-chart.tex` | Figure 8.5 |
+| Stacked bars | `figures/stacked-bar-chart.tex` | Figure 8.6 |
+| Pie chart | `figures/pie-chart.tex` | Figure 8.7 |
+| Stacked areas over time | `figures/stacked-area-chart.tex` | Figure 8.8 |
+| Radar chart | `figures/radar-chart.tex` | Figure 8.29 |
+| Answers to a survey on a five-point scale | `figures/likert-chart.tex` | Figure 8.30 |
+
+**Lines and trends**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Line chart | `figures/line-chart.tex` | Figure 8.9 |
+| One line in color among gray ones | `figures/highlight-chart.tex` | Figure 8.10 |
+| Series that have an order, in shades of one color | `figures/ordered-series-chart.tex` | Figure 8.11 |
+| Logarithmic axes, data read from a CSV file | `figures/log-scale-chart.tex` | Figure 8.12 |
+| Lines with a shaded band (mean and spread of several runs) | `figures/line-chart-with-band.tex` | Figure 8.13 |
+| Two charts with a shared axis | `figures/two-panel-chart.tex` | Figure 8.14 |
+| Two quantities with different units on two axes | `figures/two-axis-chart.tex` | Figure 8.15 |
+
+**Distributions and relations**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Histogram | `figures/histogram.tex` | Figure 8.19 |
+| Cumulative distribution | `figures/cdf-chart.tex` | Figure 8.20 |
+| Box plots | `figures/box-plot.tex` | Figure 8.21 |
+| Scatter plot with a fitted line | `figures/scatter-plot.tex` | Figure 8.22 |
+| Scatter plot with groups | `figures/scatter-plot-groups.tex` | Figure 8.23 |
+| Bubble chart | `figures/bubble-chart.tex` | Figure 8.24 |
+
+**Heat maps and other figures of machine learning**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Heat map with a color scale (a grid of hyperparameters) | `figures/heat-map-color-scale.tex` | Figure 7.1 |
+| Correlation matrix (values on both sides of zero) | `figures/correlation-matrix.tex` | Figure 8.25 |
+| Heat map with numbers (a confusion matrix) | `figures/heat-map.tex` | Figure 8.26 |
+| ROC curve of two classifiers | `figures/roc-curve.tex` | Figure 8.27 |
+| Heat map without numbers (attention weights) | `figures/attention-map.tex` | Figure 8.28 |
+
+**Colors, plots from programs, placeholders**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| The four color styles side by side | `figures/color-styles.tex` | Figure 8.31 |
+| Plot made by a program (Python, R, MATLAB) | `figures/plot-from-script.tex` | Figure 8.32 |
+| Placeholder for a figure that waits for a result | `figures/pending-figure.tex` | Figure 8.33 |
+
+**Tables**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Running times in O-notation (formulas in cells) | `tables/complexity-table.tex` | Table 5.1 |
+| Basic table | `tables/basic-table.tex` | Table 6.1 |
+| Description of the data sets | `tables/dataset-table.tex` | Table 7.1 |
+| Setup of the experiments | `tables/setup-table.tex` | Table 7.2 |
+| Hyperparameters: what was searched and what was chosen | `tables/hyperparameter-table.tex` | Table 7.3 |
+| Table with notes under it | `tables/table-with-notes.tex` | Table 7.4 |
+| Results with mean and standard deviation | `tables/results-table.tex` | Table 8.1 |
+| Grouped columns, two header rows | `tables/grouped-columns-table.tex` | Table 8.2 |
+| Ablation: which parts of a method are switched on | `tables/ablation-table.tex` | Table 8.3 |
+| Comparison of related approaches | `tables/comparison-table.tex` | Table 9.1 |
+| Long table over several pages | `tables/long-table.tex` | Table A.1 |
+
+**Equations, statements and proofs**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Vectors and matrices, and a derivation in steps | `other/equations-linear-algebra.tex` | Equations 2.1 to 2.3 |
+| Numbered equations, aligned equations, cases | `other/equations.tex` | Equations 3.1 to 3.4 |
+| Optimization problem with constraints | `other/optimization-problem.tex` | Equation 3.6 |
+| Definition, lemma, theorem and their proofs | `other/theorem-and-proof.tex` | Definition 5.1 to Theorem 5.3 |
+| Proof by induction, and a corollary | `other/proof-by-induction.tex` | Definition 5.4 to Corollary 5.6 |
+| Lower bound proved by contradiction | `other/proof-by-contradiction.tex` | Theorem 5.7 and Remark 5.8 |
+| Proof by cases, and a corollary for vectors | `other/proof-by-cases.tex` | Definition 5.9 to Corollary 5.11 |
+| A chain of results: definitions, two lemmas, a theorem, a corollary, an example and a remark | `other/convergence-theorem.tex` | Definition 5.12 to Remark 5.19 |
+| Definitions of measures | `other/equations-metrics.tex` | Equations 7.1 and 7.2 |
+
+**Pseudocode and code**
+
+| Kind | File in `examples/` | In the example PDF |
+| --- | --- | --- |
+| Pseudocode of the procedure that the flowchart shows | `other/pseudocode-routing.tex` | Algorithm 4.1 |
+| Pseudocode with a loop and a search | `other/pseudocode.tex` | Algorithm 4.2 |
+| Pseudocode of a training loop | `other/pseudocode-training.tex` | Algorithm 4.3 |
+| Code listing | `other/code-listing.tex` | Listing 6.1 |
+
+All numbers in the examples are made up, and the captions say so. `tools/make_example_data.py` wrote the CSV files in `data/`, and `tools/make_example_figures.py` drew `figures/example-plot.pdf` and `figures/example-image.png`.
 
 ## How the template meets the Library's requirements
 
@@ -70,57 +297,9 @@ The requirements were read on December 11, 2026 from the Library's page, which w
 | Alt text for images and figures | Every example carries `alt={...}`. Every formula gets alt text and MathML by itself. | The checker tests every figure and formula in the tags, and finds a caption whose picture is missing from them. |
 | Clearly formatted tables with headers | Row 1 of every table is tagged as its header row; `examples/tables/grouped-columns-table.tex` shows two header rows. | The checker tests that every table has header cells. |
 | Bullets or numbers for formatted lists | `itemize`, `enumerate` and `description` make real lists. | The checker counts the tagged lists and finds bullets typed by hand. |
-| Colors with adequate contrast to their background | Six colours that each reach 4.5 to 1 on white, and tints for backgrounds. | The checker compares the colour of every piece of text with what is drawn behind it. |
+| Colors with adequate contrast to their background | Text in two dark colors, four color styles for charts and diagrams that each reach 3 to 1 on white, and pale tints behind text. | The checker compares the color of every piece of text with what is drawn behind it. |
 
 Single-spaced by design are captions, footnotes, tables, code, pseudocode, the entries of the bibliography and the table of contents. That is the custom in most theses, and the Library's page lists no exceptions to double spacing, so ask your advisor or the Library if in doubt. To double-space the bibliography, delete the line that the comment in `thesis.tex` points to. If your committee wants the wider double spacing of Microsoft Word (27.6 points for Times New Roman), replace `\doublespacing` in `thesis-setup.tex` by `\setstretch{1.9}`.
-
-## The examples
-
-Each file in `examples/` is one complete figure, table or block with comments. A chapter includes it with `\input`, so the example PDF shows all of them. The numbers below are those of the example PDF.
-
-| Kind | File in `examples/` | In the example PDF |
-| --- | --- | --- |
-| Timeline | `figures/timeline.tex` | Figure 2.1 |
-| Photograph, screenshot or scan from a file | `figures/image-from-file.tex` | Figure 2.2 |
-| Illustration of a calculation | `figures/calculation-illustration.tex` | Figure 2.3 |
-| Plot of a function | `figures/function-plot.tex` | Figure 3.1 |
-| Architecture diagram | `figures/architecture-diagram.tex` | Figure 4.1 |
-| Pipeline | `figures/pipeline-diagram.tex` | Figure 4.2 |
-| Sequence diagram | `figures/sequence-diagram.tex` | Figure 4.3 |
-| State diagram | `figures/state-diagram.tex` | Figure 4.4 |
-| Two panels in one figure | `figures/two-panel-diagram.tex` | Figure 4.5 |
-| Byte layout of a message | `figures/byte-layout.tex` | Figure 4.6 |
-| Tree | `figures/tree-diagram.tex` | Figure 4.7 |
-| Graph with weighted edges | `figures/graph-diagram.tex` | Figure 4.8 |
-| Flowchart | `figures/flowchart.tex` | Figure 4.9 |
-| Bar chart | `figures/bar-chart.tex` | Figure 7.1 |
-| Grouped bars with error bars | `figures/bar-chart-error-bars.tex` | Figure 7.2 |
-| Stacked bars | `figures/stacked-bar-chart.tex` | Figure 7.3 |
-| Horizontal bars | `figures/horizontal-bar-chart.tex` | Figure 7.4 |
-| Line chart | `figures/line-chart.tex` | Figure 7.5 |
-| Logarithmic axes, data read from a CSV file | `figures/log-scale-chart.tex` | Figure 7.6 |
-| Lines with a shaded band | `figures/line-chart-with-band.tex` | Figure 7.7 |
-| Two charts with a shared axis | `figures/two-panel-chart.tex` | Figure 7.8 |
-| Histogram | `figures/histogram.tex` | Figure 7.9 |
-| Cumulative distribution | `figures/cdf-chart.tex` | Figure 7.10 |
-| Box plots | `figures/box-plot.tex` | Figure 7.11 |
-| Scatter plot with a fitted line | `figures/scatter-plot.tex` | Figure 7.12 |
-| Heat map, confusion matrix | `figures/heat-map.tex` | Figure 7.13 |
-| Plot made by a script (Python, R, MATLAB) | `figures/plot-from-script.tex` | Figure 7.14 |
-| Placeholder for a figure that waits for a result | `figures/pending-figure.tex` | Figure 7.15 |
-| Basic table | `tables/basic-table.tex` | Table 5.1 |
-| Table that describes the test systems | `tables/setup-table.tex` | Table 6.1 |
-| Table with notes under it | `tables/table-with-notes.tex` | Table 6.2 |
-| Results with mean and standard deviation | `tables/results-table.tex` | Table 7.1 |
-| Grouped columns, two header rows | `tables/grouped-columns-table.tex` | Table 7.2 |
-| Comparison of related approaches | `tables/comparison-table.tex` | Table 8.1 |
-| Long table over several pages | `tables/long-table.tex` | Table A.1 |
-| Numbered equations, aligned equations, cases | `other/equations.tex` | Equations 3.1 to 3.4 |
-| Pseudocode | `other/pseudocode-routing.tex`, `other/pseudocode.tex` | Algorithms 4.1 and 4.2 |
-| Definition, lemma, theorem and proofs | `other/theorem-and-proof.tex` | Definition 4.1 to Theorem 4.3 |
-| Code listing | `other/code-listing.tex` | Listing 5.1 |
-
-All numbers in the examples are made up and say so in their captions. `tools/make_example_data.py` wrote the CSV files in `data/`, and `tools/make_example_figures.py` drew `figures/example-plot.pdf` and `figures/example-image.png`.
 
 ## What you have to do for accessibility
 
@@ -130,8 +309,8 @@ The template tags the structure. The content is yours, and these rules keep it a
 2. Type tables as tables and code as text. A screenshot of a table or of code cannot be read aloud or searched.
 3. Use `itemize`, `enumerate` and `description` for lists. Never type a dash or a number at the start of a line to make one.
 4. Use `\chapter`, `\section`, `\subsection` in order, and never bold text in place of a heading.
-5. Tell lines and bars apart by pattern or shape as well as by colour. The chart styles `series a` to `series d` and `bars a` to `bars d` do this.
-6. Use the six colours of `thesis-setup.tex` for text and lines. Pale tints are for backgrounds only.
+5. Tell lines and bars apart by pattern or shape as well as by color. The chart styles `series a` to `series d` and `bars a` to `bars d` do this.
+6. Draw lines, marks and fills in the colors `dFirst` to `dFourth`, and set text in `dInk` or `dGray`. Behind text, use a tint of 40 percent or less, such as `dFirst!12`.
 7. Give a formula alt text in words where its LaTeX source would not help a listener: `\mathalt{words}{formula}`.
 
 Some packages do not work with tagging. These were tested with the two LaTeX releases the template supports, and the template has a replacement for each.
@@ -139,7 +318,7 @@ Some packages do not work with tagging. These were tested with the two LaTeX rel
 | Package | LaTeX of TeX Live 2025 | LaTeX of TeX Live 2026 | Use instead |
 | --- | --- | --- | --- |
 | `titlesec` | Section headings lose their heading tag. | `\titleformat` is ignored, with a warning. | `\thesisheadings`, or the heading block in `thesis-setup.tex` |
-| `subcaption` | The captions of the panels are tagged as plain paragraphs. | The same. | One picture with panels labelled (a) and (b), as in the two-panel examples |
+| `subcaption` | The captions of the panels are tagged as plain paragraphs. | The same. | One picture with panels labeled (a) and (b), as in the two-panel examples |
 | `multirow` | The span is not recorded in the tags. | The same. | Repeat the value, or group columns with `\multicolumn` |
 | `listings` | The build stops with an error. | Works. | The `listing` environment around `verbatim` |
 | `float` with `[H]` | The figure loses its structure in the tags. | Works. | `[htbp]` and `\FloatBarrier` |
@@ -168,7 +347,7 @@ python3 -m venv .venv                                        # once
 
 The first two lines put the two Python packages of the checker into a folder `.venv` beside the thesis. On Windows the commands differ a little: see [INSTALL.md](INSTALL.md#set-up-the-checker-of-the-finished-pdf).
 
-The checker measures the PDF itself, so it does not depend on how the PDF was made. It reports every point of the table above as PASS or FAIL, adds a NOTE where a person has to look or decide, and ends with exit code 1 when a point fails. With `--final` it also fails on placeholders in square brackets, star notes and blanks. It reads `thesis.log` beside the PDF and reports undefined references, missing characters and lines that stick out of the text area.
+The checker measures the PDF itself, so it does not depend on how the PDF was made, and it reads the PDF of the one-file version in the same way. It reports every point of the table above as PASS or FAIL, adds a NOTE where a person has to look or decide, and ends with exit code 1 when a point fails. With `--final` it also fails on placeholders in square brackets, star notes and blanks. It reads the `.log` file beside the PDF and reports undefined references, missing characters and lines that stick out of the text area.
 
 The checker cannot judge whether an alt text describes its picture well, whether the reading order makes sense, or whether the names on the approval page are right. It lists these at the end of its report.
 
@@ -182,7 +361,9 @@ The two tools test different things. veraPDF passes a PDF in which a picture has
 
 `.venv/bin/python tools/selftest.py` is for people who change the template or the checker. It builds copies of the template with one fault each, such as margins of 0.9 inch, 11-point type, a diagram without alt text or a list typed by hand, and confirms that the checker fails every copy for the right reason.
 
-Tested on December 11, 2026. On Linux, the example thesis was built with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), with both values of `\thesisheadings` on each, and on TeX Live 2026 with each of the three typeface choices. On fresh macOS, Windows and Ubuntu machines of GitHub it was built after an installation by the steps of [INSTALL.md](INSTALL.md), with TeX Live on each, with MiKTeX on Windows and with the TeX Live of Ubuntu 26.04; the table at the end of that page has the details. In every one of these builds the PDF passes every point of the checker, 31 of them and one more where the named typeface is installed, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. The Windows builds are set in Times New Roman, Arial and Calibri, the macOS builds in Times New Roman, Arial and Carlito (a Mac has no Calibri), and the Linux builds in the free stand-ins (see Typefaces below). Overleaf and the editors were not tested.
+Tested on December 11, 2026, on Linux. The example thesis was built with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), and on each of them with both values of `\thesisheadings`, with each of the three typeface choices and with each of the four color styles. The one-file version was built on both as well. Every one of these PDFs passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. In the self-test of the checker, all 23 cases behaved as they should. These builds are set in the free stand-ins for the three typefaces (see Typefaces below).
+
+The steps of [INSTALL.md](INSTALL.md) were run on fresh macOS, Windows and Ubuntu machines of GitHub earlier on the same day, with the example thesis as it was then, 47 pages long and before the examples for proofs, geometry and machine learning were added. The table at the end of that page has the details. Overleaf and the editors were not tested.
 
 ## Before you hand in
 
@@ -197,24 +378,29 @@ The Library asks students to seek departmental guidance on accessibility and can
 
 ## Typefaces
 
-| `\thesisfont` | Used when installed | Otherwise | Math |
+| `\thesisfont` | Used when installed | Otherwise | Formulas |
 | --- | --- | --- | --- |
 | `times` | Times New Roman | TeX Gyre Termes | TeX Gyre Termes Math |
-| `arial` | Arial | Arimo, then TeX Gyre Heros | Fira Math |
-| `calibri` | Calibri | Carlito | Fira Math |
+| `arial` | Arial | Arimo, then TeX Gyre Heros | Lete Sans Math |
+| `calibri` | Calibri | Carlito | Lete Sans Math |
 
 The free typefaces come with TeX Live. Arimo and Carlito have the letter widths of Arial and Calibri, and TeX Gyre Termes is close to Times New Roman, so only a few line breaks and page breaks move when the named typeface replaces its stand-in. Check the page breaks once more in that final build. Code is set in Latin Modern Mono.
 
+Lete Sans Math is a sans-serif math font drawn from Lato, the typeface that Carlito comes from as well, and it is scaled so that its small letters are as tall as those of the text. No math font has every symbol. Of the 2,448 symbols that the package `unicode-math` names, Lete Sans Math lacks about 110, mainly the small script letters, and TeX Gyre Termes Math about 790, mainly seldom-used operators, relations and arrows. When a formula uses a symbol that its font lacks, LaTeX leaves a blank in the PDF and writes a line to the log, and the checker names the symbol.
+
 ## When something goes wrong
 
-- **The build stops with "This template needs LuaLaTeX".** pdfLaTeX or XeLaTeX ran the file. Build with `latexmk`, or choose LuaLaTeX in your editor or in the project settings on Overleaf.
+- **The build stops with "This template needs LuaLaTeX".** pdfLaTeX or XeLaTeX ran the file. Build `thesis.tex` with `latexmk` and the one-file version with `latexmk -lualatex thesis-onefile.tex`, or choose LuaLaTeX in your editor or in the project settings on Overleaf.
 - **The build stops with "This template needs LaTeX 2025-11-01 or later".** The LaTeX installation is too old. Install TeX Live 2026 as [INSTALL.md](INSTALL.md) describes, or choose TeX Live 2026 in the project settings on Overleaf.
 - **`latexmk` or `lualatex` is not found, or a package or a font is missing.** Run `python3 tools/check_setup.py`. It names what is missing and prints the command that installs it.
+- **`latexmk` ends with "Maximum runs of lualatex reached without getting stable files".** Run it once more. A first build takes five runs of LuaLaTeX with LaTeX 2025-11-01, and five is where `latexmk` gives up unless it is told otherwise. The file `latexmkrc` of the full template allows eight. The one-file version has no such file beside it; it came out stable in five runs in the tests.
 - **"Infinite glue shrinkage found in box being split" in the log.** LaTeX 2025-11-01 raises this report itself where a long table crosses a page, and carries on. TeX Live 2025, the TeX Live of Ubuntu 26.04 and MacTeX-2026 before its first update print it. The page is not affected, the checker lists it as a NOTE, and LaTeX 2026-11-01 no longer prints it.
+- **The build stops with "The structure Sect can not be closed" or "para hooks differ".** The tags are out of balance. If the log shows another error before this one, fix that one first. If it shows none, something that was added last ends a paragraph or a group in a way the tagging code does not expect: take it out, and build again after `latexmk -C`.
 - **The checker reports that the heading settings do not fit the LaTeX release, or the log holds "Unknown template key".** The department style sets LaTeX's heading code, which is still under development, and a release newer than the tested ones has renamed a setting. Set `\thesisheadings` to `plain` in `thesis.tex`, or build with TeX Live 2026.
 - **The automated build should use another TeX Live.** It uses TeX Live 2026, the release the template was tested with, so that a thesis builds the same way for as long as it is written. The image names are at the top of `.github/workflows/build.yml`.
 - **A picture is missing from the tags.** It has no `alt={...}`. The checker reports the page.
-- **Builds are slow.** Set `tagging = off` in `\DocumentMetadata` while you write, and back to `on` before you check and hand in. One pass over the full example takes about 13 seconds with tagging and about 8 seconds without it.
+- **A symbol is missing from a formula.** The font of the formulas does not have it, LaTeX leaves a blank in its place, and the checker names the symbol. Use another symbol, or take that one from another font with the two lines that the comment above `\thesissansmath` in `thesis-setup.tex` gives.
+- **Builds are slow.** Set `tagging = off` in `\DocumentMetadata` while you write, and back to `on` before you check and hand in. One run over the full example takes about 28 seconds with tagging and about 16 seconds without it.
 - **A checker of your department only accepts PDF/UA-1.** The comment above `\DocumentMetadata` in `thesis.tex` says what to change.
 - **A fix does not seem to arrive in the PDF.** Delete the auxiliary files with `latexmk -C` and build again.
 

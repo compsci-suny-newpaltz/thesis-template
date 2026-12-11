@@ -1,0 +1,52 @@
+% Example: a heat map without numbers (here attention weights).
+%
+% With many cells the numbers no longer fit, and the pattern is the
+% message. The shades then run over the whole range, from white for 0 to
+% the full first color for 1, and the bar at the right gives the scale.
+% Because a reader cannot take numbers from such a picture, the alt text
+% has to say what the pattern is, and the text should give the numbers
+% that matter. Type one row of weights for each word of the output.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.05cm, y=0.72cm,
+      alt={Heat map of attention weights between the six words of an input
+        sentence, the cat sat on the mat, in the columns, and the six words of
+        its translation, die Katze sass auf der Matte, in the rows. Each row
+        adds up to 1. Every output word puts most of its weight on the input
+        word at the same position, so the dark cells form the diagonal: die
+        on the, 0.80; Katze on cat, 0.85; sass on sat, 0.75; auf on on, 0.70;
+        der on the second the, 0.65; Matte on mat, 0.85. The largest weights
+        off the diagonal are der on the first the, 0.15, and auf on sat,
+        0.15.}]
+    \foreach \values [count=\row from 0] in
+        {{0.80,0.10,0.02,0.02,0.05,0.01}, {0.08,0.85,0.03,0.01,0.01,0.02}, {0.02,0.12,0.75,0.08,0.01,0.02},
+         {0.01,0.02,0.15,0.70,0.07,0.05}, {0.15,0.02,0.02,0.08,0.65,0.08}, {0.01,0.05,0.02,0.03,0.04,0.85}} {
+      \foreach \v [count=\col from 0] in \values {
+        \pgfmathsetmacro{\tintamount}{100*\v}
+        \fill[dFirst!\tintamount, draw=white, line width=0.6pt] (\col,-\row) rectangle ++(1,-1);
+      }
+    }
+    \draw[draw=dInk, line width=0.8pt] (0,0) rectangle (6,-6);
+    \foreach \word [count=\i from 0] in {the, cat, sat, on, the, mat} {
+      \node[small text, anchor=south] at (\i+0.5,0.05) {\strut\textit{\word}};
+    }
+    \foreach \word [count=\i from 0] in {die, Katze, sa\ss, auf, der, Matte} {
+      \node[small text, anchor=east] at (-0.08,-\i-0.5) {\textit{\word}};
+    }
+    \node[heading, anchor=south] at (3,0.75) {Input word};
+    \node[heading, rotate=90, anchor=south] at (-1.25,-3) {Output word};
+    % the color scale
+    \shade[bottom color=white, top color=dFirst] (6.4,-6) rectangle (6.62,0);
+    \draw[draw=dInk, line width=0.6pt] (6.4,-6) rectangle (6.62,0);
+    \foreach \v in {0, 0.5, 1} {
+      \draw[draw=dInk, line width=0.6pt] (6.62,-6+6*\v) -- (6.7,-6+6*\v);
+      \node[small text, anchor=west] at (6.72,-6+6*\v) {\v};
+    }
+    \node[heading, rotate=90, anchor=north] at (7.4,-3) {Weight};
+  \end{tikzpicture}
+  \caption[A heat map without numbers]{A heat map without numbers: attention weights
+    between the words of a sentence and of its translation. Dark cells on the
+    diagonal mean that each output word attends to the input word at the same
+    position. The numbers are sample values, not measurements.}
+  \label{fig:attention}
+\end{figure}

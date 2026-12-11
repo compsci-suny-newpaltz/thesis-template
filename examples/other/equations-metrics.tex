@@ -1,0 +1,33 @@
+% Example: definitions of measures (how a result is scored).
+%
+% Define each measure once, with a number, before the first result that
+% uses it, and say which direction is better. Words inside a formula
+% stand in \text{...} or \mathrm{...}, so that they are set upright and
+% read as words. Sums over two indices say what each index runs over.
+For a classifier with two classes, let $\mathrm{TP}$ be the number of
+positive examples that it labels positive, $\mathrm{FP}$ the number of
+negative examples that it labels positive, and $\mathrm{FN}$ the number of
+positive examples that it labels negative. Precision, recall and their
+harmonic mean $F_1$ are
+\mathalt{Precision equals T P divided by T P plus F P. Recall equals T P
+  divided by T P plus F N. F 1 equals 2 times precision times recall,
+  divided by precision plus recall.}{%
+\begin{equation}
+  \text{precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}, \qquad
+  \text{recall} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad
+  F_1 = \frac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} .
+  \label{eq:f1}
+\end{equation}}
+All three lie between 0 and 1, and higher is better. A model that assigns a
+probability to each of $K$ classes is trained with the cross-entropy loss
+\mathalt{L equals minus 1 over n times the sum, for i from 1 to n, of the
+  sum, for c from 1 to K, of y i c times the natural logarithm of p i c}{%
+\begin{equation}
+  \mathcal{L} = -\frac{1}{n} \sum_{i=1}^{n} \sum_{c=1}^{K} y_{ic} \ln p_{ic} ,
+  \label{eq:crossentropy}
+\end{equation}}
+where $n$ is the number of examples, $y_{ic}$ is 1 if example $i$ belongs
+to class $c$ and 0 otherwise, and $p_{ic}$ is the probability that the
+model assigns to class $c$ for example $i$. The loss is 0 when the model
+gives probability 1 to the correct class of every example, and lower is
+better.

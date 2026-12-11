@@ -1,0 +1,45 @@
+% Example: before and after, joined (a paired dot chart).
+%
+% One row for each item, with the value before as an open mark, the value
+% after as a filled mark, and a line between the two. The length of the
+% line is the change, and its direction shows at once which items got
+% worse. Each row is typed twice: once in the list of lines and once in
+% each list of marks.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Paired dot chart of the error rate in percent on six tasks, before
+        and after a change. Task A: 18 before, 9 after. Task B: 24 before, 15
+        after. Task C: 12 before, 11 after. Task D: 30 before, 14 after. Task
+        E: 9 before, 10 after. Task F: 21 before, 12 after. The error rate
+        falls on five tasks, most on task D, by 16 points, and rises by 1
+        point on task E. The value before is an open square, the value after
+        a filled circle, and a line joins the two.}]
+    \begin{axis}[thesis chart, width=0.72\linewidth, height=6.0cm,
+        xmin=0, xmax=35, ymin=0.4, ymax=6.6,
+        ymajorgrids=false, xmajorgrids,
+        ytick={1,2,3,4,5,6},
+        yticklabels={Task F, Task E, Task D, Task C, Task B, Task A},
+        y tick style={draw=none},
+        xlabel={Error rate (\%)},
+        legend style={at={(1.04,0.5)}, anchor=west},
+      ]
+      % the lines: (before, row) to (after, row)
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(18,6) (9,6)};
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(24,5) (15,5)};
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(12,4) (11,4)};
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(30,3) (14,3)};
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(9,2) (10,2)};
+      \addplot[draw=dGray, line width=1.2pt, forget plot] coordinates {(21,1) (12,1)};
+      % the marks
+      \addplot[only marks, mark=square*, mark size=2.3pt, mark options={draw=dSecond, fill=white, line width=1pt}]
+        coordinates {(18,6) (24,5) (12,4) (30,3) (9,2) (21,1)};
+      \addplot[only marks, mark=*, mark size=2.5pt, mark options={draw=dFirst, fill=dFirst}]
+        coordinates {(9,6) (15,5) (11,4) (14,3) (10,2) (12,1)};
+      \legend{Before, After}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Before and after, joined]{Before and after on six tasks. The line between
+    the two marks is the change. The numbers are sample values, not measurements.}
+  \label{fig:paired}
+\end{figure}

@@ -1,14 +1,14 @@
 \chapter{Background}
 \label{ch:background}
 
-% What this chapter is for: what the reader has to know before the design
-% and the results can be followed. Only that: every section here should be
-% used by a later chapter.
+% What this chapter is for: what the reader has to know before the
+% approach and the results can be followed. Only that: every section here
+% should be used by a later chapter.
 The background gives the reader what the later chapters assume: the
-concepts, the terms and the systems on which the work builds. Include a
-topic only if a later chapter uses it, and say where. A reader from another
-field of computer science should be able to follow the thesis after this
-chapter without opening another book.
+concepts, the terms, the notation and the earlier work on which the thesis
+builds. Include a topic only if a later chapter uses it, and say where. A
+reader from another area of your discipline should be able to follow the
+thesis after this chapter without opening another book.
 
 \section{History and Context}
 \label{sec:history}
@@ -51,17 +51,50 @@ the alt text of the figure gives the same numbers in words.
 
 \input{examples/figures/calculation-illustration}
 
-\section{The System Under Study}
-\label{sec:system}
+\FloatBarrier
+\section{Notation: Vectors and Matrices}
+\label{sec:notation}
 
-Describe the existing system, method or data on which the work builds, in
-enough detail that the changes of the design chapter can be understood as
-changes. Three kinds of lists are available. A numbered list is for steps
-and for items that the text refers to by number. A bulleted list is for
-items without an order:
+Fix the notation once, before the first chapter that uses it, and collect
+it in the list of symbols in the front matter. In this template a vector
+is a bold lowercase letter, a matrix is a bold capital, and both are typed
+with commands from \code{thesis-macros.tex}, so that a change of notation
+is a change in one place. The paragraphs below introduce a model in this
+notation and derive its gradient step by step.
+
+\input{examples/other/equations-linear-algebra}
+
+Geometry makes the notation concrete. \Cref{fig:vectors} draws the sum of
+two vectors and the projection of one vector onto another, with the
+coordinates of every vector in the picture and in its alt text.
+
+\input{examples/figures/vectors-2d}
+
+A matrix is easiest to understand by what it does to the plane.
+\Cref{fig:linearmap} shows a grid before and after a matrix is applied to
+every point: the columns of the matrix are the images of the two unit
+vectors.
+
+\input{examples/figures/linear-map}
+
+Pictures in three dimensions are drawn in the same way. \Cref{fig:plane}
+shows a plane, its normal vector and the distance of a point from the
+plane.
+
+\input{examples/figures/plane-3d}
+
+\FloatBarrier
+\section{The Starting Point}
+\label{sec:starting-point}
+
+Describe what the work builds on: an existing system, a method, a model, a
+data set or a known result. Give enough detail that the approach of
+\cref{ch:approach} can be understood as a change to it. Three kinds of
+lists are available. A numbered list is for steps and for items that the
+text refers to by number. A bulleted list is for items without an order:
 
 \begin{itemize}
-  \item the first property of the system that matters later,
+  \item the first property of the starting point that matters later,
   \item the second property, and
   \item the third property.
 \end{itemize}
@@ -69,8 +102,9 @@ items without an order:
 A description list pairs each name with its explanation:
 
 \begin{description}
-  \item[Client] The program that starts a request and waits for its answer.
-  \item[Server] The program that receives a request and sends the answer.
+  \item[Baseline] The existing method against which the new one is compared.
+  \item[Variant] The baseline with one change, so that the effect of that
+        change can be seen by itself.
 \end{description}
 
 Type every list with its environment. Lines that start with a typed dash

@@ -1,0 +1,25 @@
+% Example: a table that describes the data sets.
+%
+% Numbers of four or more digits carry a comma for the thousands (typed
+% as {,} in math, or simply as text as here) and stand flush right, so
+% that sizes compare at a glance. The splits stand in grouped columns
+% under one heading, which needs the header-rows line.
+\begin{table}[htbp]
+  \centering
+  \tagpdfsetup{table/header-rows={1,2}}
+  \caption[A table of data sets]{A table of data sets: what each holds and how it is
+    split into examples for training, validation and testing. The numbers are
+    sample values, not measurements.}
+  \label{tab:datasets}
+  \begin{tabular}{llrrrr}
+    \toprule
+    & & & \multicolumn{3}{c}{Number of examples} \\
+    \cmidrule(lr){4-6}
+    Data set & Kind of input & Classes & Training & Validation & Test \\
+    \midrule
+    Set A & Images, 32 by 32 pixels & 10  & 45,000  & 5,000  & 10,000 \\
+    Set B & Sentences               & 2   & 20,000  & 2,500  & 2,500  \\
+    Set C & Records of 24 features  & 5   & 112,000 & 14,000 & 14,000 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

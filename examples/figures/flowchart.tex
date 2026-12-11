@@ -11,9 +11,9 @@
         larger than the threshold? If yes, put it on the bulk queue. If no, put
         it on the fast queue. The two branches join at a second decision: are
         there more items? If yes, go back to read the next item. If no, end.},
-      terminal/.style={tint=dGreen, rounded rectangle, minimum width=24mm},
-      process/.style={tint=dBlue, minimum width=40mm},
-      decision/.style={tint=dPurple, diamond, aspect=2.3, rounded corners=0pt,
+      terminal/.style={tint=dThird, rounded rectangle, minimum width=24mm},
+      process/.style={tint=dFirst, minimum width=40mm},
+      decision/.style={tint=dFourth, diamond, aspect=2.3, rounded corners=0pt,
                        inner sep=1pt, minimum width=50mm}]
     \node[terminal] (start) at (0,0)      {Start};
     \node[process]  (read)  at (0,-1.6)   {Read the next item};

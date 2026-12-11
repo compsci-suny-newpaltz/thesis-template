@@ -1,0 +1,48 @@
+% Example: a correlation matrix (a heat map for values on both sides of zero).
+%
+% Positive values are shaded in the first color and negative values in
+% the second, darker for larger sizes; a value of zero stays white. Every
+% cell carries its number with its sign, so the picture also works in
+% gray and for a reader who does not see color. Only the lower half is
+% shown, because the upper half would repeat it. Type the rows from top
+% to bottom, each as long as its row number.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1.95cm, y=0.95cm,
+      alt={Lower half of a correlation matrix of five quantities: depth,
+        width, parameters, training time and test error. Depth and width:
+        0.12. Parameters with depth 0.68 and with width 0.74. Training time
+        with depth 0.71, with width 0.52 and with parameters 0.89. Test error
+        with depth minus 0.48, with width minus 0.35, with parameters minus
+        0.62 and with training time minus 0.55. The diagonal is 1.00.
+        Positive values are shaded in one color and negative values in
+        another, darker for larger sizes. The strongest link is between
+        parameters and training time, 0.89; the test error falls as each of
+        the other four quantities grows.}]
+    \foreach \values [count=\row from 0] in
+        {{1.00}, {0.12,1.00}, {0.68,0.74,1.00}, {0.71,0.52,0.89,1.00}, {-0.48,-0.35,-0.62,-0.55,1.00}} {
+      \foreach \v [count=\col from 0] in \values {
+        \pgfmathsetmacro{\tintamount}{40*abs(\v)}
+        \pgfmathparse{\v < 0 ? "dSecond" : "dFirst"}
+        \edef\tintcolor{\pgfmathresult}
+        \fill[\tintcolor!\tintamount, draw=white, line width=1pt] (\col,-\row) rectangle ++(1,-1);
+        \node at (\col+0.5,-\row-0.5) {\pgfmathprintnumber[fixed, fixed zerofill, precision=2]{\v}};
+      }
+    }
+    \foreach \name [count=\i from 0] in {Depth, Width, Parameters, Training time, Test error} {
+      \node[small text, anchor=east] at (-0.06,-\i-0.5) {\name};
+      \node[small text, anchor=north] at (\i+0.5,-5.08) {\name};
+    }
+    % the color scale
+    \shade[bottom color=dSecond!40, top color=dFirst!40, middle color=white] (5.4,-5) rectangle (5.55,0);
+    \draw[draw=dInk, line width=0.6pt] (5.4,-5) rectangle (5.55,0);
+    \foreach \v/\name in {-1/{\textminus 1}, -0.5/{\textminus 0.5}, 0/0, 0.5/0.5, 1/1} {
+      \pgfmathsetmacro{\height}{-2.5 + 2.5*\v}
+      \draw[draw=dInk, line width=0.6pt] (5.55,\height) -- (5.6,\height);
+      \node[small text, anchor=west] at (5.62,\height) {\name};
+    }
+  \end{tikzpicture}
+  \caption[A correlation matrix]{A correlation matrix as a heat map with a scale on
+    both sides of zero. The numbers are sample values, not measurements.}
+  \label{fig:correlation}
+\end{figure}

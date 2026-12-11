@@ -13,12 +13,12 @@
         moves it to Error; these two arrows are dashed. Reset moves it from
         Error back to Idle.},
       state/.style={tint=#1, minimum width=25mm, minimum height=11mm, rounded corners=5.5mm},
-      state/.default=dBlue]
+      state/.default=dFirst]
     \node[state] (idle)   at (0,0)    {Idle};
     \node[state] (conn)   at (4.3,0)  {Connecting};
     \node[state] (ready)  at (8.6,0)  {Ready};
     \node[state, double, double distance=1.6pt] (closed) at (12.6,0) {Closed};
-    \node[state=dOrange] (error) at (6.45,-3.3) {Error};
+    \node[state=dSecond] (error) at (6.45,-3.3) {Error};
     % start marker
     \fill[dInk] (-2.1,0) circle (2.4pt);
     \draw[flow] (-2.1,0) -- (idle.west);
@@ -29,8 +29,8 @@
     \draw[flow] ($(ready.north)+(-0.55,0)$) to[out=110, in=70, looseness=3.2]
       node[above, small text] {send, receive} ($(ready.north)+(0.55,0)$);
     % failure transitions (dashed)
-    \draw[reply, draw=dOrange] (conn.south)  -- node[left=3pt,  small text] {timeout} (error.north west);
-    \draw[reply, draw=dOrange] (ready.south) -- node[right=3pt, small text] {failure} (error.north east);
+    \draw[reply, draw=dSecond] (conn.south)  -- node[left=3pt,  small text] {timeout} (error.north west);
+    \draw[reply, draw=dSecond] (ready.south) -- node[right=3pt, small text] {failure} (error.north east);
     \draw[flow] (error.west) to[out=180, in=270] node[below left, small text] {reset} (idle.south);
   \end{tikzpicture}
   \caption[A state diagram]{A state diagram: the states of a connection and the

@@ -19,9 +19,9 @@
         xlabel={Input size (MB)}, ylabel={Processing time (s)},
         legend style={at={(0.03,0.97)}, anchor=north west},
       ]
-      \addplot[only marks, mark=*, mark size=1.9pt, mark options={fill=dBlue, draw=dBlue}]
+      \addplot[only marks, mark=*, mark size=1.9pt, mark options={fill=dFirst, draw=dFirst}]
         table[col sep=comma, x=size_mb, y=time_s] {data/example-scatter.csv};
-      \addplot[draw=dOrange, line width=1.1pt, dashed, domain=2:50, samples=2] {2.22*x + 0.70};
+      \addplot[draw=dSecond, line width=1.1pt, dashed, domain=2:50, samples=2] {2.22*x + 0.70};
       \legend{One run, Least-squares line}
       \node[small text, anchor=south east] at (axis cs:51,6) {time = 2.22 \texttimes{} size + 0.70,\quad R\textsuperscript{2} = 0.95};
     \end{axis}

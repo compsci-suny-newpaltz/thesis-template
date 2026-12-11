@@ -1,6 +1,6 @@
 # Installing LaTeX and building the thesis
 
-This page takes a computer without LaTeX to a finished `thesis.pdf`, on macOS, Windows and Linux. It has four steps: install LaTeX, check the installation, build the PDF, and set up the checker of the finished PDF. The last section lists what was run on real machines and what was not.
+This page takes a computer without LaTeX to a finished `thesis.pdf`, on macOS, Windows and Linux. It has four steps: install LaTeX, check the installation, build the PDF, and set up the checker of the finished PDF. The steps are the same for the full template and for the one-file version, which differ only in the build command. The last section lists what was run on real machines and what was not.
 
 You can also skip the installation. Every push to GitHub builds and checks the PDF there, and Overleaf builds it in the browser; the README describes both.
 
@@ -28,7 +28,7 @@ The small install is BasicTeX (134 MB to download). Install `BasicTeX.pkg` from 
 
 ```
 sudo tlmgr update --self
-sudo tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
+sudo tlmgr install algorithmicx arimo carlito cleveref latexmk lete-sans-math lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 Both installs put TeX Live under `/usr/local/texlive` and its programs on the PATH through `/Library/TeX/texbin`. MacTeX also installs the editor TeXShop and TeX Live Utility, which updates TeX Live.
@@ -45,7 +45,7 @@ The first time you type `python3`, macOS may offer to install Apple's command li
 For the small install, press Advanced in the installer, change the scheme from full to small, and install. Then, in a new terminal:
 
 ```
-tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
+tlmgr install algorithmicx arimo carlito cleveref latexmk lete-sans-math lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 TeX Live for Windows brings its own Perl for `latexmk`, and the complete install brings the editor TeXworks. If the installation fails, the TeX Live page for Windows lists the usual causes; a virus scanner is one of them.
@@ -59,7 +59,7 @@ MiKTeX is the other LaTeX distribution for Windows, and the template builds with
 ```
 initexmf --set-config-value "[MPM]AutoInstall=1"
 miktex packages update
-miktex packages install tex-gyre tex-gyre-math arimo carlito firamath
+miktex packages install tex-gyre tex-gyre-math arimo carlito lete-sans-math
 ```
 
 The first one lets MiKTeX download a package without asking when a build first needs it, which is how MiKTeX gets the packages of the template. The second installs the updates, and the third adds the free fonts of the template. MiKTeX Console does all three in its windows, under Settings, Updates and Packages.
@@ -103,7 +103,7 @@ On a computer with an ARM processor the last folder is `aarch64-linux`. An edito
 For the small install, add `--scheme=small` to the `install-tl` command. Then, with the PATH set:
 
 ```
-tlmgr install algorithmicx arimo carlito cleveref firamath latexmk lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
+tlmgr install algorithmicx arimo carlito cleveref latexmk lete-sans-math lualatex-math pgfplots placeins tex-gyre tex-gyre-math tocbibind xurl
 ```
 
 On another distribution that carries its own TeX Live, install its full TeX Live package and run the check below: it reads the release of LaTeX and says whether it is new enough.
@@ -134,8 +134,8 @@ On Windows the command is `py tools\check_setup.py`. The script needs Python and
 
 ```
 LATEX PACKAGES AND FONTS OF THE TEMPLATE
-  FAIL  10 of the packages are not installed: algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
-          Install with:  tlmgr install algorithmicx arimo carlito cleveref firamath pgfplots placeins tex-gyre-math tocbibind xurl
+  FAIL  10 of the packages are not installed: algorithmicx arimo carlito cleveref lete-sans-math pgfplots placeins tex-gyre-math tocbibind xurl
+          Install with:  tlmgr install algorithmicx arimo carlito cleveref lete-sans-math pgfplots placeins tex-gyre-math tocbibind xurl
 ```
 
 The number differs from one install to the next. BasicTeX lacks three more, which is why the commands above name 13. When the report ends with "This computer can build the thesis", go on.
@@ -148,7 +148,15 @@ In a terminal in the folder of the thesis:
 latexmk
 ```
 
-That is the whole command. The file `latexmkrc` in the folder tells `latexmk` to build `thesis.tex` with LuaLaTeX, to stop at the first error, and to print the error with its file and line. `latexmk` runs LuaLaTeX four times and BibTeX in between for a first build, which takes about a minute for the example thesis, and it only runs what changed after that. The result is `thesis.pdf`.
+That is the whole command. The file `latexmkrc` in the folder tells `latexmk` to build `thesis.tex` with LuaLaTeX, to stop at the first error, and to print the error with its file and line. For a first build `latexmk` runs LuaLaTeX four times, or five times with LaTeX 2025-11-01, and BibTeX in between. That takes two to three minutes for the example thesis. After that it only runs what changed. The result is `thesis.pdf`.
+
+The one-file version is built by naming it:
+
+```
+latexmk -lualatex thesis-onefile.tex
+```
+
+The option `-lualatex` is needed where the file stands alone, without `latexmkrc` beside it. The result is `thesis-onefile.pdf`, after about half a minute for the file as it comes.
 
 The very first LuaLaTeX run on a new installation indexes the fonts of the computer. It can sit for a few minutes without printing anything, once.
 
@@ -173,7 +181,7 @@ lualatex -interaction=nonstopmode -halt-on-error thesis
 lualatex -interaction=nonstopmode -halt-on-error thesis
 ```
 
-After a change in the text, one or two more LuaLaTeX runs are enough, until the log no longer asks to rerun. After a change in `refs.bib` or in the citations, run all five again.
+With LaTeX 2025-11-01, run LuaLaTeX one more time after these: there the tags of the lists of figures and tables settle one run later. After a change in the text, one or two more LuaLaTeX runs are enough, until the log no longer asks to rerun. After a change in `refs.bib` or in the citations, run all five again.
 
 ### In an editor
 
@@ -224,7 +232,7 @@ The template was tested with TeX Live 2026 as of December 2026. A later TeX Live
 
 ## What was tested
 
-On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the steps of this page on fresh machines of GitHub. On each, `tools/check_setup.py` had to name what was missing and print the command that installs it; with MiKTeX, which fetches packages by itself, it had to pass. After that command, the example thesis was built with each of the three typeface choices, checked with `tools/check_thesis.py` and validated with veraPDF 1.28.2 against PDF/UA-2.
+On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the steps of this page on fresh machines of GitHub. That run was made before the example thesis grew from 47 to 78 pages and before Lete Sans Math took the place of Fira Math in the list of packages. On each, `tools/check_setup.py` had to name what was missing and print the command that installs it; with MiKTeX, which fetches packages by itself, it had to pass. After that command, the example thesis was built with each of the three typeface choices, checked with `tools/check_thesis.py` and validated with veraPDF 1.28.2 against PDF/UA-2.
 
 | Machine | Installed as described above | LaTeX | Type in the three PDFs | Each build |
 | --- | --- | --- | --- | --- |

@@ -20,6 +20,11 @@ thesis-luamml*.html
 # The built thesis. Remove this line if you want the PDF in the repository.
 /thesis.pdf
 
+# The one-file version: its PDF, and the file of sources that it writes
+# for BibTeX each time it is built
+/thesis-onefile.pdf
+/thesis-onefile.bib
+
 # Reports of the checks
 /check-report.txt
 /verapdf-report.txt

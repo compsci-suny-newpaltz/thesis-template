@@ -1,0 +1,38 @@
+% Example: series that have an order, in shades of one color.
+%
+% When the series are steps of one quantity (model sizes, doses, years),
+% shades of one color say so: here the darkest line is the largest model.
+% The key "color style=blues" gives this one picture the blues style,
+% whatever \thesiscolors is for the rest of the thesis. The dash patterns
+% and marks of series a to series d stay, so the lines can still be told
+% apart without color.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, color style=blues,
+      alt={Line chart of validation accuracy in percent against the training
+        epoch, 0 to 40, for models with 16, 8, 4 and 2 layers. All four rise
+        fast in the first ten epochs and then level off. After 40 epochs the
+        model with 16 layers reaches 92 percent, 8 layers 86 percent, 4 layers
+        80 percent and 2 layers 73 percent. The lines are drawn in four blues,
+        the darkest for 16 layers and the lightest for 2 layers, and each has
+        its own dash pattern and mark.}]
+    \begin{axis}[thesis chart,
+        xmin=0, xmax=41.5, ymin=40, ymax=100,
+        xlabel={Epoch}, ylabel={Validation accuracy (\%)},
+        clip=false,
+      ]
+      \addplot[series a] coordinates {(0,45) (5,72) (10,82) (20,89) (30,91) (40,92)}
+        node[pos=1, right=5pt, small text] {16 layers};
+      \addplot[series b] coordinates {(0,45) (5,69) (10,78) (20,83) (30,85) (40,86)}
+        node[pos=1, right=5pt, small text] {8 layers};
+      \addplot[series c] coordinates {(0,44) (5,65) (10,72) (20,77) (30,79) (40,80)}
+        node[pos=1, right=5pt, small text] {4 layers};
+      \addplot[series d] coordinates {(0,44) (5,60) (10,66) (20,70) (30,72) (40,73)}
+        node[pos=1, right=5pt, small text] {2 layers};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Ordered series in shades of one color]{Series with a natural order in
+    shades of one color, from the darkest for the largest model to the lightest for
+    the smallest. The numbers are sample values, not measurements.}
+  \label{fig:ordered}
+\end{figure}

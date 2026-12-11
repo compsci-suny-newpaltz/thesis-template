@@ -1,0 +1,48 @@
+% Example: a bubble chart (a third quantity as the size of the mark).
+%
+% Each line \bubble{x}{y}{size}{name} draws one circle whose area follows
+% the third number, and writes the name next to it. Areas are hard to
+% compare by eye, so use the size for a rough impression only, say in the
+% caption what it stands for, and give the numbers in the alt text or in a
+% table. The two circles at the lower right are the key to the sizes.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Bubble chart of six models: accuracy in percent against the time
+        for one prediction in milliseconds, with the number of parameters as
+        the size of the circle. Model A: 4 milliseconds, 71 percent, 5 million
+        parameters. Model B: 9 milliseconds, 78 percent, 12 million. Model C:
+        15 milliseconds, 83 percent, 25 million. Model D: 22 milliseconds, 86
+        percent, 44 million. Model E: 38 milliseconds, 89 percent, 88 million.
+        Model F: 60 milliseconds, 90.5 percent, 150 million. Accuracy rises
+        fast up to model C and then levels off, while time and size keep
+        growing.}]
+    % one bubble: x, y, size, name. The radius is the square root of the size.
+    \newcommand{\bubble}[4]{%
+      \node[circle, draw=dFirst, fill=dFirst!25, line width=0.8pt, inner sep=0pt,
+            minimum size={3.3pt*sqrt(#3)}] (bubble) at (axis cs:#1,#2) {};
+      \node[small text, anchor=south] at (bubble.north) {#4};}
+    \begin{axis}[thesis chart,
+        xmin=0, xmax=70, ymin=65, ymax=100,
+        xlabel={Time for one prediction (ms)}, ylabel={Accuracy (\%)},
+      ]
+      \bubble{4}{71}{5}{A}
+      \bubble{9}{78}{12}{B}
+      \bubble{15}{83}{25}{C}
+      \bubble{22}{86}{44}{D}
+      \bubble{38}{89}{88}{E}
+      \bubble{60}{90.5}{150}{F}
+      % key to the sizes
+      \node[circle, draw=dGray, line width=0.6pt, inner sep=0pt, minimum size={3.3pt*sqrt(10)}]
+        (small) at (axis cs:50,70) {};
+      \node[small text, anchor=west] at (small.east) {10 million};
+      \node[circle, draw=dGray, line width=0.6pt, inner sep=0pt, minimum size={3.3pt*sqrt(100)}]
+        (large) at (axis cs:50,76) {};
+      \node[small text, anchor=west] at (large.east) {100 million};
+    \end{axis}
+  \end{tikzpicture}
+  \caption[A bubble chart]{A bubble chart: accuracy against prediction time for six
+    models. The area of a circle is the number of parameters of the model. The
+    numbers are sample values, not measurements.}
+  \label{fig:bubbles}
+\end{figure}

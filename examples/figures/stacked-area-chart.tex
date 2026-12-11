@@ -1,0 +1,44 @@
+% Example: a stacked area chart (how the parts of a whole change over time).
+%
+% Each \addplot is one part, and "stack plots=y" puts it on top of the
+% parts before it; \closedcycle closes the area down to the part below.
+% The areas use the fill styles bars a to bars c. Every area carries its
+% name on a white label, so the chart needs no legend. With shares that
+% add up to 100 the top edge is flat; with absolute numbers it shows the
+% total.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Stacked area chart of the shares of three approaches among the
+        publications of a field, by year from 2019 to 2026, in percent. The
+        share of approach A falls from 60 percent in 2019 to 25 percent in
+        2026. The share of approach B stays between 30 and 36 percent. The
+        share of approach C grows from 10 percent in 2019 to 40 percent in
+        2026 and is the largest of the three from 2025 on.}]
+    \begin{axis}[thesis chart,
+        stack plots=y, area style,
+        xmin=2019, xmax=2026, ymin=0, ymax=100,
+        xtick={2019,...,2026},
+        xticklabel style={/pgf/number format/1000 sep={}},
+        xlabel={Year}, ylabel={Share of publications (\%)},
+        axis on top,
+      ]
+      \addplot[bars a] coordinates
+        {(2019,60) (2020,56) (2021,50) (2022,45) (2023,40) (2024,34) (2025,29) (2026,25)} \closedcycle;
+      \addplot[bars b] coordinates
+        {(2019,30) (2020,31) (2021,33) (2022,34) (2023,35) (2024,36) (2025,36) (2026,35)} \closedcycle;
+      \addplot[bars c] coordinates
+        {(2019,10) (2020,13) (2021,17) (2022,21) (2023,25) (2024,30) (2025,35) (2026,40)} \closedcycle;
+      % where the names go; the names are written after the axis, on top of the areas
+      \coordinate (name a) at (axis cs:2020.6,26);
+      \coordinate (name b) at (axis cs:2022.5,62);
+      \coordinate (name c) at (axis cs:2024.9,84);
+    \end{axis}
+    \node[small text, fill=white] at (name a) {Approach A};
+    \node[small text, fill=white] at (name b) {Approach B};
+    \node[small text, fill=white] at (name c) {Approach C};
+  \end{tikzpicture}
+  \caption[A stacked area chart]{A stacked area chart: the shares of three approaches
+    over eight years. The numbers are sample values, not measurements.}
+  \label{fig:area}
+\end{figure}

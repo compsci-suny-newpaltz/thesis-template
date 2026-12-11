@@ -1,0 +1,29 @@
+% Example: a pie chart (the parts of one whole).
+%
+% A pie chart suits one whole with at most five parts, when the point is
+% that one part is about a half or a quarter. For anything else a bar
+% chart is easier to read, because lengths compare better than angles.
+% Type each part as share/name/style: the slices are drawn clockwise from
+% the top, and the angles follow from the shares, which must add up to
+% 100. The slices use the fill styles bars a to bars d, so they differ in
+% pattern as well as in color, and each carries its name and its share.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Pie chart of how the items of a data set divide into four classes.
+        Class A holds 45 percent of the items, class B 30 percent, class C 15
+        percent and class D 10 percent. Class A is a little less than half of
+        the pie.}]
+    \foreach \share/\name/\style [remember=\stop as \start (initially 90)] in
+        {45/Class A/bars a, 30/Class B/bars b, 15/Class C/bars c, 10/Class D/bars d} {
+      \pgfmathsetmacro{\stop}{\start - 3.6*\share}
+      \pgfmathsetmacro{\middle}{(\start + \stop)/2}
+      \path[/pgfplots/\style, line join=round]
+        (0,0) -- (\start:2.3) arc[start angle=\start, end angle=\stop, radius=2.3] -- cycle;
+      \node[small text, align=center] at (\middle:3.15) {\name\\\share\,\%};
+    }
+  \end{tikzpicture}
+  \caption[A pie chart]{A pie chart: the parts of one whole, each labeled with its
+    name and its share. The numbers are sample values, not measurements.}
+  \label{fig:pie}
+\end{figure}

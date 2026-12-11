@@ -1,0 +1,28 @@
+% Example: an ablation table (which parts of a method are switched on).
+%
+% One row for each variant, one column for each part, and the words "yes"
+% and "no" in the cells: a check mark or a colored dot is not read out by
+% a screen reader, and an empty cell is ambiguous. The last column gives
+% the change against the first row in percentage points, with its sign.
+% The caption says which row is best, so that no bold type is needed to
+% find it.
+\begin{table}[htbp]
+  \centering
+  \caption[An ablation table]{An ablation table: test accuracy when the three parts
+    of the method are switched on one after the other, as the mean of five runs.
+    The last column is the change against the baseline in percentage points.
+    Higher is better; the full method in the last row is best. The numbers are
+    sample values, not measurements.}
+  \label{tab:ablation}
+  \begin{tabular}{llllrr}
+    \toprule
+    Variant & Augmentation & Pretraining & Ensemble & Accuracy (\%) & Change \\
+    \midrule
+    Baseline          & no  & no  & no  & 84.1 & 0.0 \\
+    With augmentation & yes & no  & no  & 86.3 & +2.2 \\
+    With pretraining  & no  & yes & no  & 88.9 & +4.8 \\
+    With both         & yes & yes & no  & 90.6 & +6.5 \\
+    Full method       & yes & yes & yes & 91.4 & +7.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

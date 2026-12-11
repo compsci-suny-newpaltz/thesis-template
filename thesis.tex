@@ -83,8 +83,9 @@
 \newcommand{\thesisnotes}{yes}           % yes or no: print the notes that start with a star (*)
 \newcommand{\thesisfrontnumbers}{no}     % yes or no: print the page number on the title and approval pages
 \newcommand{\thesisheadings}{department} % department or plain (the headings of the report class)
+\newcommand{\thesiscolors}{standard}     % standard, bright, gray or blues: the colors of charts and diagrams
 
-\input{thesis-setup}     % the format: layout, fonts, headings, colours, environments
+\input{thesis-setup}     % the format: layout, fonts, headings, colors, environments
 \input{thesis-macros}    % your own commands
 
 \begin{document}
@@ -98,7 +99,9 @@
 
 % =====================================================================
 %  MAIN MATTER (arabic page numbers)
-%  One file for each chapter. Add, remove, rename and reorder freely.
+%  One file for each chapter. Add, remove, rename and reorder freely:
+%  a thesis that proves results may not need the implementation chapter,
+%  and one that builds a system may not need the analysis chapter.
 %  Heading levels in order, never skipping one:
 %      \chapter > \section > \subsection > \subsubsection
 %  Never fake a heading with bold or large text.
@@ -109,12 +112,13 @@
 \input{chapters/c01-introduction}
 \input{chapters/c02-background}
 \input{chapters/c03-problem}
-\input{chapters/c04-design}
-\input{chapters/c05-implementation}
-\input{chapters/c06-method}
-\input{chapters/c07-results}
-\input{chapters/c08-related}
-\input{chapters/c09-conclusion}
+\input{chapters/c04-approach}
+\input{chapters/c05-analysis}
+\input{chapters/c06-implementation}
+\input{chapters/c07-method}
+\input{chapters/c08-results}
+\input{chapters/c09-related}
+\input{chapters/c10-conclusion}
 
 % =====================================================================
 %  BACK MATTER: bibliography, then the appendices

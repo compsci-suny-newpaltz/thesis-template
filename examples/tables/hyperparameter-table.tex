@@ -1,0 +1,26 @@
+% Example: a table of hyperparameters (what was searched and what was chosen).
+%
+% A reader who wants to repeat the work needs every setting: the values
+% that were tried and the one that was used. Settings that were not
+% searched say "fixed". Numbers in a paragraph column stay left-aligned,
+% which suits lists of values.
+\begin{table}[htbp]
+  \centering
+  \caption[A table of hyperparameters]{A table of hyperparameters: the values that
+    were searched on the validation set and the value used for all results. The
+    numbers are sample values, not measurements.}
+  \label{tab:hyperparameters}
+  \begin{tabular}{lL{6.2cm}l}
+    \toprule
+    Hyperparameter & Values searched & Value used \\
+    \midrule
+    Learning rate   & 0.0001, 0.0003, 0.001, 0.003, 0.01 & 0.001 \\
+    Batch size      & 16, 32, 64, 128, 256               & 64 \\
+    Weight decay    & 0, 0.0001, 0.001                   & 0.0001 \\
+    Dropout rate    & 0, 0.1, 0.3, 0.5                   & 0.1 \\
+    Optimizer       & fixed                              & Adam \\
+    Epochs          & fixed, with early stopping after 10 epochs without improvement & at most 90 \\
+    Random seeds    & fixed                              & 1 to 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

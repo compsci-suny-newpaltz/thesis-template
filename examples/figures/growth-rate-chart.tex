@@ -1,0 +1,38 @@
+% Example: change in percent from one period to the next.
+%
+% Bars above the zero line are growth and bars below it are decline. The
+% two kinds also differ in fill (tinted and hatched), and every bar
+% carries its value with its sign. The values are typed in two lists, one
+% for each sign.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram,
+      alt={Bar chart of the change against the year before, in percent, for
+        the years 2019 to 2026: plus 12, plus 18, plus 7, minus 4, minus 9,
+        plus 3, plus 10 and plus 15. Growth is drawn as tinted bars above the
+        zero line and decline as hatched bars below it. After two years of
+        decline, 2022 and 2023, growth returns and climbs to 15 percent in
+        2026.}]
+    \begin{axis}[thesis chart,
+        ybar, bar shift=0pt, bar width=18pt,
+        xmin=2018.4, xmax=2026.6, ymin=-15, ymax=25,
+        xtick={2019,...,2026},
+        xticklabel style={/pgf/number format/1000 sep={}},
+        ytick={-10,0,10,20},
+        xlabel={Year}, ylabel={Change against the year before (\%)},
+        nodes near coords={\pgfmathprintnumber[print sign]{\pgfplotspointmeta}},
+        nodes near coords align={vertical},
+        nodes near coords style={font=\footnotesize, text=dInk},
+        extra y ticks={0}, extra y tick labels={},
+        extra y tick style={grid=major, grid style={draw=dInk, line width=0.7pt}},
+        legend style={at={(0.5,0.97)}, anchor=north},
+      ]
+      \addplot[bars a] coordinates {(2019,12) (2020,18) (2021,7) (2024,3) (2025,10) (2026,15)};
+      \addplot[bars b] coordinates {(2022,-4) (2023,-9)};
+      \legend{Growth, Decline}
+    \end{axis}
+  \end{tikzpicture}
+  \caption[Change in percent from one period to the next]{Change in percent against the
+    year before. The numbers are sample values, not measurements.}
+  \label{fig:growth}
+\end{figure}

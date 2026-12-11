@@ -1,0 +1,324 @@
+% =====================================================================
+%  YOUR THESIS STARTS HERE: MAIN MATTER (arabic page numbers)
+%
+%  Everything from here on is placeholder text. Each paragraph says what
+%  belongs in its place, and each figure, table, equation, proof and
+%  listing is an example to copy, change or delete. Add, remove and
+%  rename chapters freely. Heading levels in order, never skipping one:
+%      \chapter > \section > \subsection > \subsubsection
+%  Never fake a heading with bold or large text.
+% =====================================================================
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+% What this chapter is for: the problem, why it matters, and what the
+% thesis adds. A reader who stops after this chapter should still know
+% what was done and what was found.
+The introduction tells the reader what problem the thesis addresses, why
+that problem matters, and what the thesis adds to what was known. A reader
+who stops after this chapter should still know what was done and what was
+found. Everything in this chapter and in the chapters after it is
+placeholder text. Each paragraph says what belongs in its place, and each
+figure, table, equation, proof and listing is an example to copy, change or
+delete. The five chapters are a plan that serves a thesis that builds a
+system, one that trains and evaluates models, and one that proves results:
+rename them and add chapters to fit yours.
+
+\section{Motivation}
+\label{sec:motivation}
+
+Start with the situation that makes the problem worth solving, in terms
+that a reader from another area of your discipline can follow. One concrete
+example early in the chapter does more than a general statement. Support
+each claim with the source it rests on, at the place where the claim is
+made: a journal article \citep{sample-article}, a conference paper
+\citep{sample-inproceedings}, a book \citep{sample-book}, a thesis
+\citep{sample-thesis}, a technical report \citep{sample-report} or a web
+page \citep{sample-web}. Several sources go into one citation
+\citep{sample-article,sample-inproceedings,sample-book}, and a section or
+a page is named inside it \citep[Section~3]{sample-book}. When the author
+is part of the sentence, as in the method of \citet{sample-article}, the
+name is printed with the number.
+
+\section{Problem and Research Questions}
+\label{sec:questions}
+
+State the problem in one paragraph, and then the questions that the thesis
+answers. A question is good when a result can answer it: it names what is
+compared, on what, and by which measure. The two questions below are
+defined once, among your own commands before the start of the document, so
+that the conclusion repeats them word for word.
+
+\begin{enumerate}
+  \item \rqone
+  \item \rqtwo
+\end{enumerate}
+
+\section{Contributions and Outline}
+\label{sec:contributions}
+
+Say what the thesis contributes, one item for each contribution, with the
+chapter that holds it. The list below is typed with the \code{enumerate}
+environment, which makes it a real list in the PDF: a screen reader
+announces a list of two items and reads their numbers.
+
+\begin{enumerate}
+  \item A method that addresses the problem, with the reasons for each
+        decision and a proof of what it guarantees (\cref{ch:approach}).
+  \item An evaluation that answers the research questions with data
+        (\cref{ch:results}).
+\end{enumerate}
+
+Close with one paragraph that says how the chapters follow from one
+another. \Cref{ch:background} gives the background and the notation that
+the later chapters assume. \Cref{ch:approach} presents the approach and
+proves its properties, \cref{ch:results} reports and discusses the results,
+and \cref{ch:conclusion} concludes.
+
+\chapter{Background}
+\label{ch:background}
+
+% What this chapter is for: what the reader has to know before the
+% approach and the results can be followed, and the work of others.
+The background gives the reader what the later chapters assume: the
+concepts, the terms, the notation and the earlier work on which the thesis
+builds. Include a topic only if a later chapter uses it, and say where.
+Place the thesis among the work of others as well, here or in a chapter of
+its own: who addressed the same problem, how their approaches differ from
+this one, and what they leave open.
+
+\section{Concepts}
+\label{sec:concepts}
+
+Explain each concept that the thesis uses, in the order in which the later
+chapters need them, and define each term at its first use. A diagram such
+as \cref{fig:pipeline} shows the parts of a process and what passes between
+them. Refer to every figure in the text before it appears. Its caption
+stands under it, and its alt text says in words what the picture shows.
+
+\input{examples/figures/pipeline-diagram}
+
+A statement that must be given in the words of its author is set as a
+quotation, with its source:
+
+\begin{quote}
+  This sentence stands for a quotation of more than three lines. Shorter
+  quotations stay in the paragraph, between quotation marks.
+  \citep{sample-book}
+\end{quote}
+
+A remark that would interrupt the argument can go in a footnote.\footnote{A
+footnote holds a remark or a pointer, never a step of the argument. Its
+number in the text and the note itself are linked in the tagged PDF.} Use
+few of them.
+
+\section{Notation}
+\label{sec:notation}
+
+Fix the notation once, before the first chapter that uses it, and define
+every symbol in the sentence that introduces it. The equations below show
+the three forms that a thesis needs most: one numbered equation, several
+lines under one description, and a rule with cases.
+
+\input{examples/other/equations}
+
+\chapter{Approach}
+\label{ch:approach}
+
+% What this chapter is for: what was designed, built or proved, and why.
+The approach chapter presents what the thesis contributes: a design, a
+model, an algorithm, or a result with its proof. Give the reasons for each
+decision, and name the alternatives that were set aside and why.
+
+\section{Algorithms}
+\label{sec:algorithms}
+
+Give each algorithm as pseudocode, with what it requires and what it
+ensures, and explain in the text why it is correct. \Cref{alg:search} is a
+numbered block that stays on one page, and \cref{sec:statements} proves how
+long it runs.
+
+\input{examples/other/pseudocode}
+
+\section{Statements and Their Proofs}
+\label{sec:statements}
+
+A definition fixes a term, a lemma is a step on the way, and a theorem is a
+result that the thesis is about. All of them are numbered in one sequence
+and can be referred to from anywhere, as \cref{thm:search} is here. Define
+each symbol before the first statement that uses it, state every assumption
+inside the statement that needs it, and prove each step: a reader should
+never have to guess why a line follows from the one before.
+
+\input{examples/other/theorem-and-proof}
+
+\section{Implementation}
+\label{sec:implementation}
+
+Say how the approach became something that runs: the language and the
+libraries, the parts of the code, and the problems that had to be solved on
+the way. Show code only where the text discusses it, and show it as text.
+\Cref{lst:summary} is a listing with a number and a title. Names from the
+code are set with \verb|\code|, as in \code{read_block}, which needs no
+special treatment of the underscore.
+
+\input{examples/other/code-listing}
+
+The function of \cref{lst:summary} reads a file once and keeps one column in
+memory. Explain such decisions where the code shows them.
+
+\chapter{Results}
+\label{ch:results}
+
+% What this chapter is for: how the questions were answered, and what was
+% found. A long thesis gives the method a chapter of its own.
+The results chapter says how the research questions were answered and what
+was found. Describe the method first, so that another person could repeat
+the work: the data, the setup, the settings, and the rules under which a
+number is reported. Then take one question at a time: state the result in a
+sentence, show the table or the chart that holds it, and say what follows.
+The tables and charts of this chapter show sample values that were made up
+for the template.
+
+\section{Tables}
+\label{sec:tables}
+
+A table is the right form when the reader needs the exact values.
+\Cref{tab:results} reports a mean and a standard deviation for three
+configurations: Variant B lowers the latency from 42.0\ms{} to 24.0\ms, a
+speed-up of 1.75 by \cref{eq:speedup}. Quote a number in the text exactly as
+the table gives it. The caption of a table stands above it, and its first
+row is its header row.
+
+\input{examples/tables/results-table}
+
+\section{Charts}
+\label{sec:charts}
+
+A chart is the right form when the reader should see a comparison or a
+trend. \Cref{fig:errorbars} draws the latencies of \cref{tab:results} with
+their error bars, and \cref{fig:lines} shows how a quantity changes as
+another grows. The colors of every chart follow one choice, the line near
+the top of this file that defines \verb|\thesiscolors|, and no chart depends
+on color alone: the lines also differ in dash pattern and mark, and the bars
+in their fill pattern.
+
+\input{examples/figures/bar-chart-error-bars}
+
+\input{examples/figures/line-chart}
+
+A heat map shows a quantity over two categories. The confusion matrix of
+\cref{fig:heatmap} prints each value in its cell, so the shades support the
+numbers and do not replace them.
+
+\input{examples/figures/heat-map}
+
+% A photograph, a screenshot or a plot made by another program is included
+% from a file. Every \includegraphics needs alt={...}: say what the image
+% shows, in the words you would use to describe it on the phone.
+%   \begin{figure}[htbp]
+%     \centering
+%     \includegraphics[width=0.6\linewidth,
+%       alt={What the image shows, in words.}]{my-image.png}
+%     \caption[Short caption for the list of figures]{The caption.}
+%     \label{fig:image}
+%   \end{figure}
+
+\FloatBarrier
+\section{Results That Are Not There Yet}
+\label{sec:pending}
+
+A result that is not there yet can be written as a blank with a note that
+says what it waits for: the error rate under heavy load is \blank{} percent.
+\waiting{the heavy-load runs} The note is printed with a star, so a search
+for that character finds every open point before the thesis is handed in. A
+figure whose result is not there yet gets a placeholder that says what it
+waits for, as \cref{fig:pending} does. The placeholder has its number and
+its caption already, so the text around it can be written first.
+
+\input{examples/figures/pending-figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+After the results, say what they mean together. Then say what the results
+do not show: where the data are too few, where a second explanation remains
+possible, and what could make the results less general than they look. A
+result that went against the expectation belongs here as well, with what
+was learned from it.
+
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+% What this chapter is for: what the thesis showed, in a form that can be
+% read without the chapters before it, and what should be done next.
+The conclusion says what the thesis showed. It is read by people who have
+read only the introduction, so it has to stand without the chapters in
+between. It brings no new results and no new sources. Restate the problem
+in one or two sentences, say what was built or proved, and give the main
+results with their numbers, in the same words and with the same values as
+in \cref{ch:results}.
+
+\section{Answers to the Research Questions}
+\label{sec:answers}
+
+Repeat each question in the words of \cref{sec:questions} and answer it.
+
+\begin{enumerate}
+  \item \rqone{} \fixnote{Answer the first question in two or three
+        sentences and name the result that supports the answer.}
+  \item \rqtwo{} \fixnote{Answer the second question in the same way.}
+\end{enumerate}
+
+\section{Limitations and Future Work}
+\label{sec:limitations}
+
+Say plainly what the thesis did not do and what its results do not cover.
+Then name the next steps that the results suggest, the most promising
+first, and say for each one what would have to be built, proved or
+measured.
+
+% =====================================================================
+%  BACK MATTER: bibliography, then the appendices
+%
+%  The sources stand in the block below. LaTeX writes them into a file
+%  with the name of this file and the ending .bib each time it runs, and
+%  BibTeX reads that file. To keep the sources in a file of their own,
+%  delete the block and put the name of your file in \bibliography{...}.
+% =====================================================================
+\appendix
+\begin{filecontents*}[overwrite]{\jobname.bib}
+%% insert: refs.bib
+\end{filecontents*}
+% The entries of the bibliography are single-spaced, with a small gap between
+% two entries. Delete the next line to set them double-spaced like the text.
+\AddToHook{env/thebibliography/begin}{\setstretch{1}\setlength{\bibsep}{6pt plus 2pt}}
+\bibliographystyle{plainnat}
+\bibliography{\jobname}
+
+\chapter{Supplementary Material}
+\label{app:supplementary}
+
+% What an appendix is for: material that a reader may want to check and
+% that would interrupt the chapters. Each appendix is referred to from
+% the text.
+An appendix holds what a reader may want to check and what would interrupt
+the chapters: the full tables behind the summaries, a long proof, a file
+format, the questions of a survey, or the steps that reproduce the results.
+Refer to each appendix from the chapter that uses it. Commands are given
+exactly as they are typed. The verbatim environment prints them without
+changes, single-spaced inside the \code{tightblock} environment:
+
+\begin{tightblock}
+\begin{verbatim}
+git clone https://example.org/your-repository
+cd your-repository
+./run-experiments.sh results/       # about two hours
+\end{verbatim}
+\end{tightblock}
+
+Say which file each step writes and which table or figure reads it, so that
+a reader can check one result without running everything.

@@ -9,13 +9,17 @@ that problem matters, and what the thesis adds to what was known. A reader
 who stops after this chapter should still know what was done and what was
 found. Everything in this chapter and in the chapters after it is
 placeholder text. Each paragraph says what belongs in its place, and each
-figure, table, listing and equation is an example to copy, change or delete.
+figure, table, listing, equation and proof is an example to copy, change or
+delete. The chapters serve a thesis that builds a system, one that trains
+and evaluates models, and one that proves results. Few theses need all of
+them: delete the chapters that yours does not need, and rename the others
+to fit.
 
 \section{Motivation}
 \label{sec:motivation}
 
 Start with the situation that makes the problem worth solving, in terms
-that a computer scientist outside the field can follow. One concrete
+that a reader from another area of your discipline can follow. One concrete
 example early in the chapter does more than a general statement. Support
 each claim with the source it rests on, at the place where the claim is
 made: a journal article \citep{sample-article}, a conference paper
@@ -47,14 +51,16 @@ them word for word.
 Say what the thesis contributes, one item for each contribution, with the
 chapter that holds it. The list below is typed with the \code{enumerate}
 environment, which makes it a real list in the PDF: a screen reader
-announces a list of three items and reads their numbers.
+announces a list of four items and reads their numbers.
 
 \begin{enumerate}
-  \item A design that addresses the problem, with the reasons for each
-        decision (\cref{ch:design}).
-  \item An implementation of the design that others can build and run
+  \item A method that addresses the problem, with the reasons for each
+        decision (\cref{ch:approach}).
+  \item An analysis that states and proves what the method guarantees
+        (\cref{ch:analysis}).
+  \item An implementation of the method that others can build and run
         (\cref{ch:implementation}).
-  \item An evaluation that answers the research questions with measurements
+  \item An evaluation that answers the research questions with data
         (\cref{ch:results}).
 \end{enumerate}
 
@@ -62,9 +68,10 @@ announces a list of three items and reads their numbers.
 \label{sec:outline}
 
 Close with one paragraph that says how the chapters follow from one
-another. \Cref{ch:background} gives the background that the later chapters
-assume, and \cref{ch:problem} states the problem precisely. \Cref{ch:design}
-presents the design and \cref{ch:implementation} its implementation.
-\Cref{ch:method} describes how the design is evaluated, and
+another. \Cref{ch:background} gives the background and the notation that
+the later chapters assume, and \cref{ch:problem} states the problem
+precisely. \Cref{ch:approach} presents the approach, \cref{ch:analysis}
+proves its properties, and \cref{ch:implementation} describes its
+implementation. \Cref{ch:method} says how the approach is evaluated, and
 \cref{ch:results} reports and discusses the results. \Cref{ch:related}
 places the work among that of others, and \cref{ch:conclusion} concludes.

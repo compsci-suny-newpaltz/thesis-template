@@ -1,6 +1,7 @@
 % Symbols, grouped by the part of the thesis that uses them. Keep this list
-% in step with the definitions that follow each equation in the text. The
-% rows below are examples and match the equations of the sample chapters.
+% in step with the definitions that follow each equation in the text, and
+% give every symbol one meaning. The rows below are examples and match the
+% equations of the sample chapters.
 \begin{tightblock}
 \renewcommand{\arraystretch}{1.12}
 \begin{longtable}{L{3.9cm}L{11.2cm}}
@@ -9,8 +10,8 @@
   \midrule
   \endhead
   \multicolumn{2}{l}{\textit{Used throughout}} \\*
-  $n$ & Number of items in the input. \\
-  $t$ & A duration in seconds. \\
+  $n$ & Number of items in the input, or of examples in a data set. \\
+  $d$ & Number of features of one example: the dimension of the vectors. \\
   $\bigO{\cdot}$ & Upper bound on the growth of a function, up to a constant factor. \\
   \addlinespace
   \multicolumn{2}{l}{\textit{Measurement and statistics}} \\*
@@ -18,9 +19,22 @@
   $\bar{x}$,\ $s$ & Mean and standard deviation of the measurements. \\
   $S$ & Speed-up: the time of the baseline divided by the time of the new method. \\
   \addlinespace
-  \multicolumn{2}{l}{\textit{The queueing model}} \\*
-  $\lambda$,\ $\mu$ & Rate at which requests arrive, and rate at which one server completes them. \\
-  $\rho$ & Utilization: the share of time in which the server is busy, $\lambda / \mu$. \\
+  \multicolumn{2}{l}{\textit{Vectors and matrices}} \\*
+  $\vect{x}$,\ $\vect{w}$ & Vectors, in bold lowercase letters: the features of one example, and the weights of a model. \\
+  $\mat{X}$,\ $\mat{A}$ & Matrices, in bold capitals. \\
+  $\vect{w}\transpose$ & Transpose of a vector or of a matrix. \\
+  $\norm{\vect{v}}$ & Euclidean norm of the vector $\vect{v}$. \\
+  $\R^{d}$ & The vectors of $d$ real numbers. \\
+  \addlinespace
+  \multicolumn{2}{l}{\textit{Optimization}} \\*
+  $f$,\ $\grad f$ & The function that is minimized, and its gradient. \\
+  $f^{\star}$ & Smallest value of $f$. \\
+  $L$,\ $\mu$ & Constants of \cref{def:smooth,def:pl}. \\
+  $\vect{x}_k$ & The point after $k$ steps of an iterative method. \\
+  \addlinespace
+  \multicolumn{2}{l}{\textit{The waiting-line model}} \\*
+  $\rho$ & Share of time in which the service desk is busy. \\
+  $N$ & Mean number of requests at the desk. \\
   \bottomrule
 \end{longtable}
 \end{tightblock}

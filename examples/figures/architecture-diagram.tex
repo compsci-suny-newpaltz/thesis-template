@@ -7,7 +7,7 @@
 % reader learns the same thing from it: what the parts are, how they
 % connect, and what the picture is for.
 %
-% Styles from thesis-setup.tex: box (white box), tint=colour (tinted box),
+% Styles from thesis-setup.tex: box (white box), tint=color (tinted box),
 % frame (group outline), flow (solid arrow), reply (dashed arrow),
 % small text, heading.
 \begin{figure}[htbp]
@@ -23,10 +23,10 @@
     \def\stackB{8.4}
     % layers, drawn for host A (prefix a) and host B (prefix b)
     \foreach \p/\x in {a/0, b/\stackB} {
-      \node[tint=dBlue,  minimum width=36mm] (\p app) at (\x, 0)        {Application};
-      \node[tint=dBlue,  minimum width=36mm] (\p lib) at (\x, -\gap)    {Library};
+      \node[tint=dFirst,  minimum width=36mm] (\p app) at (\x, 0)        {Application};
+      \node[tint=dFirst,  minimum width=36mm] (\p lib) at (\x, -\gap)    {Library};
       \node[tint=dGray,  minimum width=36mm] (\p os)  at (\x, -2*\gap)  {Operating system};
-      \node[tint=dGreen, minimum width=36mm] (\p nic) at (\x, -3*\gap)  {Network card};
+      \node[tint=dThird, minimum width=36mm] (\p nic) at (\x, -3*\gap)  {Network card};
     }
     % host frames
     \begin{scope}[on background layer]
@@ -50,15 +50,15 @@
       \draw[reply, draw=dGray] ($(\from.north)+(0.9,0)$) -- ($(\to.south)+(0.9,0)$);
     }
     % direct path: library to network card, around the operating system (solid)
-    \draw[flow, draw=dOrange, line width=1.4pt]
+    \draw[flow, draw=dSecond, line width=1.4pt]
       (alib.east) .. controls +(1.5,0) and +(1.5,0) .. (anic.east);
-    \draw[flow, draw=dOrange, line width=1.4pt]
+    \draw[flow, draw=dSecond, line width=1.4pt]
       (bnic.west) .. controls +(-1.5,0) and +(-1.5,0) .. (blib.west);
     % legend
     \coordinate (legend) at ($(anic.south)!0.5!(bnic.south)+(-3.9,-1.2)$);
     \draw[reply, draw=dGray] (legend) -- ++(1.0,0)
       node[right=3pt, small text] {Usual path, through the operating system};
-    \draw[flow, draw=dOrange, line width=1.4pt] ($(legend)+(0,-0.55)$) -- ++(1.0,0)
+    \draw[flow, draw=dSecond, line width=1.4pt] ($(legend)+(0,-0.55)$) -- ++(1.0,0)
       node[right=3pt, small text] {Direct path, from the library to the network card};
   \end{tikzpicture}
   \caption[An architecture diagram]{An architecture diagram: a layered system on two

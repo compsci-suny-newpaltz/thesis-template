@@ -1,0 +1,59 @@
+% Example: answers to a survey on a five-point scale (a Likert chart).
+%
+% One bar for each statement, split into the five answers and placed so
+% that the middle of the neutral answers lies on the center line:
+% agreement reaches to the right and disagreement to the left. Type one
+% line for each statement: the statement, then the five percentages from
+% "strongly disagree" to "strongly agree", which must add up to 100. A
+% share of 8 percent or more is printed in its segment. The fills are
+% tints of 40 percent or less, so the numbers stay readable in every
+% color style.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=0.068cm, y=0.82cm,
+      alt={Chart of the answers of 50 participants to five statements, in
+        percent, on a scale from strongly disagree to strongly agree. The
+        tool was easy to learn: 4 strongly disagree, 10 disagree, 16 neutral,
+        44 agree, 26 strongly agree. The output was correct: 6, 14, 20, 40,
+        20. I would use it again: 8, 12, 14, 36, 30. The documentation
+        helped: 14, 26, 24, 28, 8. It saved me time: 10, 18, 22, 32, 18.
+        Agreement outweighs disagreement for every statement except the one
+        about the documentation, where 40 percent disagree and 36 percent
+        agree.}]
+    % the center line, behind the bars
+    \draw[draw=dInk, line width=0.8pt] (0,0.55) -- (0,-4.7);
+    \foreach \statement/\sd/\d/\n/\a/\sa [count=\row from 0] in {
+        {The tool was easy to learn}/4/10/16/44/26,
+        {The output was correct}/6/14/20/40/20,
+        {I would use it again}/8/12/14/36/30,
+        {The documentation helped}/14/26/24/28/8,
+        {It saved me time}/10/18/22/32/18} {
+      \pgfmathsetmacro{\xstart}{-(\sd+\d+\n/2)}
+      \foreach \share/\tint [remember=\xright as \xleft (initially \xstart)] in
+          {\sd/dSecond!40, \d/dSecond!16, \n/dGray!16, \a/dFirst!16, \sa/dFirst!40} {
+        \pgfmathsetmacro{\xright}{\xleft+\share}
+        \fill[\tint, draw=white, line width=0.6pt] (\xleft,-\row-0.33) rectangle (\xright,-\row+0.33);
+        \ifnum\share>7 \node[small text] at ({(\xleft+\xright)/2},-\row) {\share}; \fi
+      }
+      \node[small text, anchor=east] at (-56,-\row) {\statement};
+    }
+    % the scale
+    \draw[draw=dInk, line width=0.7pt] (-55,-4.7) -- (82,-4.7);
+    \foreach \tick/\name in {-50/50\,\%, -25/25\,\%, 0/0, 25/25\,\%, 50/50\,\%, 75/75\,\%} {
+      \draw[draw=dInk, line width=0.7pt] (\tick,-4.7) -- (\tick,-4.82);
+      \node[small text, anchor=north] at (\tick,-4.85) {\name};
+    }
+    \draw[->, draw=dInk, line width=0.6pt] (-5,-5.75) -- (-24,-5.75) node[left, small text] {disagree};
+    \draw[->, draw=dInk, line width=0.6pt] (5,-5.75) -- (24,-5.75) node[right, small text] {agree};
+    % the legend, in the order of the segments: where it starts, name, fill
+    \foreach \where/\name/\tint in {-100/Strongly disagree/dSecond!40, -49/Disagree/dSecond!16,
+        -17/Neutral/dGray!16, 12/Agree/dFirst!16, 38/Strongly agree/dFirst!40} {
+      \fill[\tint, draw=dGray, line width=0.4pt] (\where,-6.95) rectangle ++(5,0.34);
+      \node[small text, anchor=west] at (\where+6,-6.78) {\name};
+    }
+  \end{tikzpicture}
+  \caption[Answers to a survey on a five-point scale]{Answers of 50 participants to
+    five statements, in percent. Each bar is centered on its neutral answers. The
+    numbers are sample values, not measurements.}
+  \label{fig:likert}
+\end{figure}
