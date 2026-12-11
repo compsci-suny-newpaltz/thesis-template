@@ -22,9 +22,8 @@ What a script cannot judge is listed at the end of the report: whether an
 alt text says what its picture shows, whether the reading order makes
 sense, and whether the committee names are right.
 
-Needs Python 3.9 or later with PyMuPDF and pikepdf:
-
-    python3 -m pip install -r tools/requirements.txt
+Needs Python 3.9 or later with PyMuPDF and pikepdf. INSTALL.md shows how to
+install them, and tools/check_setup.py prints the commands for your computer.
 """
 from __future__ import annotations
 
@@ -40,11 +39,13 @@ except ImportError:  # PyMuPDF before 1.24
     try:
         import fitz as pymupdf
     except ImportError:
-        sys.exit("PyMuPDF is missing. Install it with:  python3 -m pip install -r tools/requirements.txt")
+        sys.exit("PyMuPDF is missing. INSTALL.md shows how to install it (\"Set up the checker of the finished PDF\"), "
+                 "and tools/check_setup.py prints the commands for this computer.")
 try:
     import pikepdf
 except ImportError:
-    sys.exit("pikepdf is missing. Install it with:  python3 -m pip install -r tools/requirements.txt")
+    sys.exit("pikepdf is missing. INSTALL.md shows how to install it (\"Set up the checker of the finished PDF\"), "
+             "and tools/check_setup.py prints the commands for this computer.")
 
 REQUIREMENTS = "https://library.newpaltz.edu/policies/masters.html"
 
@@ -76,7 +77,7 @@ STANDARD_TYPES = set("""Document DocumentFragment Part Art Sect Div BlockQuote C
 
 BULLETS = "•◦▪‣⁃∙●○■"
 NUMBER_RE = re.compile(r"^\W*(?:page\s+)?([ivxlcdm]+|\d+)\W*$", re.I)
-PLACEHOLDER_RE = re.compile(r"\[[A-Z][A-Za-z']+(?:[ ,][^\[\]]{1,120})?\]")
+PLACEHOLDER_RE = re.compile(r"\[[A-Z][A-Za-z']+(?:[\s,][^\[\]]{1,120})?\]")
 NOT_PLACEHOLDERS = re.compile(r"^\[(?:Online|Accessed|Software|Computer|Data|Dataset|Preprint|Video|Source)\b", re.I)
 
 
@@ -184,7 +185,13 @@ def font_family(name):
 
 def font_display(name):
     name = re.sub(r"^[A-Z]{6}\+", "", name or "?")
-    name = re.sub(r"[-,_ ]?(Regular|Bold|Italic|Oblique|BoldItalic|Roman|MT|PSMT|PS)+$", "", name)
+    # a long name can arrive cut off inside its style word: TeXGyreTermesMath-Regula
+    head, hyphen, tail = name.rpartition("-")
+    if hyphen and tail and any(word.startswith(tail) for word in ("Regular", "BoldItalic", "Italic", "Oblique")):
+        name = head
+    # style words at the end; "Roman" only after a hyphen (Times-Roman), since it is part of the
+    # family in TimesNewRomanPSMT and LMRoman12
+    name = re.sub(r"(?:[-,_ ]?(?:Regular|BoldItalic|Bold|Italic|Oblique|PSMT|PS|MT)|-Roman)+$", "", name)
     name = re.sub(r"^LM(?=[A-Z])", "Latin Modern ", name).replace("TeXGyre", "TeX Gyre ")
     name = re.sub(r"(?<=[a-z])(?=[A-Z])(?<!Te)", " ", name)
     return squash(name) or "?"
@@ -557,11 +564,14 @@ def check_typeface(rep, doc, pages):
               "Font(s) not embedded, so the text can look different on another computer: " + ", ".join(loose))
     by_font = collections.Counter()
     by_size = collections.Counter()
+    family_of = {}               # name as shown -> (family the Library names, exact)
     total = 0
     for p in pages:
         for s in p.spans:
             n = len(s["text"].replace(" ", ""))
-            by_font[font_display(s["font"])] += n
+            shown = font_display(s["font"])
+            family_of.setdefault(shown, font_family(s["font"]))
+            by_font[shown] += n
             by_size[round(s["size"], 1)] += n
             total += n
     if not total:
@@ -570,14 +580,14 @@ def check_typeface(rep, doc, pages):
     families = collections.Counter()
     exact = collections.Counter()
     for name, n in by_font.items():
-        family, is_exact = font_family(name)
+        family, is_exact = family_of[name]
         families[family] += n
         if is_exact:
             exact[family] += n
     family, n = families.most_common(1)[0]
-    used = [name for name, _ in by_font.most_common() if font_family(name)[0] == family]
+    used = [name for name, _ in by_font.most_common() if family_of[name][0] == family]
     others = [f"{name} {100 * k / total:.1f}%" for name, k in by_font.most_common()
-              if font_family(name)[0] != family and k / total >= 0.001]
+              if family_of[name][0] != family and k / total >= 0.001]
     share = 100 * n / total
     if family is None:
         rep.failed(f"The text is set in {by_font.most_common(1)[0][0]}, which is not Times New Roman, Calibri or Arial")
@@ -983,7 +993,7 @@ def check_leftovers(rep, pages, final):
     else:
         rep.passed("No unresolved reference (??) or citation ([?]) is printed")
     if placeholders:
-        examples = list(dict.fromkeys(f"page {name}: {text[:60]}" for name, text in placeholders))
+        examples = list(dict.fromkeys(f"page {name}: {' '.join(text.split())[:60]}" for name, text in placeholders))
         mark(f"{len(placeholders)} placeholder(s) in square brackets are still in the text", examples[:6] +
              ([f"and {len(examples) - 6} more"] if len(examples) > 6 else []))
     else:
@@ -1011,6 +1021,31 @@ def joined(log):
     return "\n".join(out)
 
 
+# "Infinite glue shrinkage found in box being split", with a line break allowed at any letter:
+# the engine breaks a long log line wherever it reaches its limit.
+SPLIT_REPORT = r"\n?".join(re.escape(c) for c in "Infinite glue shrinkage found in box")
+
+
+def log_errors(log):
+    """The error lines of a log, and the reports that LaTeX raises on purpose and steps over.
+
+    An error line starts with "! ", or with file:line: when the build ran with -file-line-error.
+    The LaTeX kernel reads the marks of a page by splitting a copy of it. A page that ends inside a
+    long table holds glue that can shrink without limit, so TeX reports "Infinite glue shrinkage
+    found in box being split" there, and LaTeX carries on. LuaTeX before 1.24 writes the report as
+    an error, LuaTeX 1.24 with LaTeX 2025-11-01 writes it with the word "ignored:", and LaTeX
+    2026-11-01 does not write it at all.
+    """
+    errors, stepped_over = [], []
+    for m in re.finditer(r"^(?:! .+|\S+:\d+: (?!warning).+)$", log, re.M):
+        report = re.search(SPLIT_REPORT, log[m.start():m.end() + 60])
+        if report and report.start() < len(m.group(0)):
+            stepped_over.append(m.group(0))
+        else:
+            errors.append(m.group(0))
+    return errors, stepped_over
+
+
 def check_log(rep, path):
     rep.section(f"Build log ({path.name})")
     log = joined(path.read_text(encoding="utf-8", errors="replace"))
@@ -1023,13 +1058,7 @@ def check_log(rep, path):
     cites = sorted(set(re.findall(r"Citation `([^']+)' on page", log)))
     twice = sorted(set(re.findall(r"LaTeX Warning: Label `([^']+)' multiply defined", log)))
     rerun = bool(re.search(r"Rerun to get|Label\(s\) may have changed|Please rerun", log))
-    errors = re.findall(r"^(?:! .+|\S+:\d+: (?!warning).+)$", log, re.M)
-    # The LaTeX kernel reads the marks of a page by splitting a copy of it. A page that ends inside
-    # a long table holds glue that can shrink without limit, so TeX reports "Infinite glue shrinkage
-    # found in box being split". The kernel provokes and ignores that report on purpose; engines
-    # before LuaTeX 1.24 (TeX Live 2025 and older) still write the line to the log.
-    ignored = [e for e in errors if "Infinite glue shrinkage found in box" in e]
-    errors = [e for e in errors if e not in ignored]
+    errors, ignored = log_errors(log)
     missing = sorted(set(re.findall(r"Missing character: There is no (\S+) ", log)))
     wide = [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide\)", log)]
     high = [float(x) for x in re.findall(r"Overfull \\vbox \(([\d.]+)pt too high\)", log)]
@@ -1045,8 +1074,8 @@ def check_log(rep, path):
     rep.check(not errors, "No error in the log", f"{len(errors)} error line(s) in the log, the first: "
               + (errors[0][:150] if errors else ""))
     if ignored:
-        rep.note(f"{len(ignored)} report(s) of infinite shrink where a long table crosses a page. The LaTeX kernel "
-                 "raises and ignores them itself in releases before TeX Live 2026; the pages are not affected")
+        rep.note(f"{len(ignored)} report(s) of infinite shrink where a long table crosses a page. LaTeX raises them "
+                 "itself and carries on, up to the release 2025-11-01; the pages are not affected")
     rep.check(not missing, "No character is missing from a font", "Character(s) missing from a font: " + " ".join(missing[:20]))
     big = [x for x in wide if x > OVERFULL_PT]
     if big:
@@ -1088,6 +1117,11 @@ def main(argv=None):
     parser.add_argument("--log", type=Path, help="the LaTeX log to read (default: the .log file beside the PDF, if any)")
     parser.add_argument("--no-log", action="store_true", help="do not read a log")
     args = parser.parse_args(argv)
+    # A report that goes to a file on Windows must not stop at a character
+    # that the code page of the system does not have.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     if not args.pdf.is_file() or args.pdf.stat().st_size == 0:
         print(f"FAIL  {args.pdf} is missing or empty")
         return 1

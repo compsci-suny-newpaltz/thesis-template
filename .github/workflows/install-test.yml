@@ -1,0 +1,600 @@
+# Runs the steps of INSTALL.md on fresh macOS, Windows and Linux machines.
+#
+# Each job installs LaTeX the way the guide says for that system (the small
+# install, which takes minutes where the complete one takes an hour), lets
+# tools/check_setup.py name what is missing, installs it with the command
+# that the script printed, builds the thesis with each of the three
+# typefaces, and checks every PDF with tools/check_thesis.py and veraPDF.
+#
+# It does not run on a normal push. Start it by hand (Actions, "Test the
+# install guide", Run workflow), or push a branch whose name starts with
+# install-test/.
+name: Test the install guide
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['install-test/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: install-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # veraPDF 1.28.2, the release the template was tested with, as a jar.
+  VERAPDF_JAR: https://repo1.maven.org/maven2/org/verapdf/apps/greenfield-apps/1.28.2/greenfield-apps-1.28.2.jar
+  VERAPDF: org.verapdf.apps.GreenfieldCliWrapper --flavour ua2 --format text
+
+jobs:
+  macos:
+    name: macOS, BasicTeX
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install BasicTeX with Homebrew
+        run: |
+          sw_vers
+          brew install --cask basictex
+          # A new Terminal window finds TeX by itself. A job has to be told.
+          echo "/Library/TeX/texbin" >> "$GITHUB_PATH"
+
+      - name: The setup check names the packages that BasicTeX lacks
+        run: |
+          python3 tools/check_setup.py | tee setup-before.txt || true
+          grep -q 'tlmgr install' setup-before.txt
+
+      - name: Install them with the command the setup check printed
+        run: |
+          sudo tlmgr update --self
+          sed -n 's/^ *Install with: *//p' setup-before.txt | sort -u > install-commands.txt
+          cat install-commands.txt
+          test -s install-commands.txt
+          for package in $(sed 's/^.* install //' install-commands.txt); do
+            grep -q -- "$package" INSTALL.md || { echo "INSTALL.md does not name $package"; exit 1; }
+          done
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          while read -r command; do
+            $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
+          done < install-commands.txt
+
+      - name: Set up the checker
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet -r tools/requirements.txt
+          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+
+      # BasicTeX and MacTeX install TeX Live as it was in March 2026, with
+      # LaTeX 2025-11-01. These builds show that the template works with it
+      # before any update.
+      - name: Build and check with each typeface, with TeX Live as installed
+        run: |
+          python3 tools/check_setup.py
+          for font in times arial calibri; do
+            echo "::group::\\thesisfont{$font}"
+            perl -pi -e 's/^\\newcommand\{\\thesisfont\}\{\w+\}/\\newcommand{\\thesisfont}{'"$font"'}/' thesis.tex
+            grep -n '^\\newcommand{\\thesisfont}' thesis.tex
+            latexmk -C > /dev/null 2>&1
+            latexmk > "build-$font.log" 2>&1 || { tail -60 "build-$font.log"; exit 1; }
+            grep -E 'LaTeX2e <|Output written' "build-$font.log" | tail -2
+            .venv/bin/python tools/check_thesis.py thesis.pdf | tee "check-$font.txt"
+            java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee "verapdf-$font.txt"
+            grep -q '^PASS ' "verapdf-$font.txt"
+            cp thesis.pdf "thesis-$font.pdf"
+            echo "::endgroup::"
+          done
+          grep -H -E '^RESULT|The text is set in' check-*.txt
+
+      # A Mac without Homebrew has the Python of Apple's command line tools.
+      - name: The scripts with the Python that comes from Apple
+        run: |
+          /usr/bin/python3 --version
+          /usr/bin/python3 tools/check_setup.py | tail -4
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv-apple"
+          "$RUNNER_TEMP/venv-apple/bin/python" -m pip install --quiet -r tools/requirements.txt
+          "$RUNNER_TEMP/venv-apple/bin/python" -m pip list 2>/dev/null | grep -i -E 'pymupdf|pikepdf'
+          "$RUNNER_TEMP/venv-apple/bin/python" tools/check_thesis.py thesis.pdf | tail -1
+          "$RUNNER_TEMP/venv-apple/bin/python" tools/notes.py | tail -2
+
+      # The guide leaves updates to the reader. This is its command for them.
+      - name: Update TeX Live
+        run: |
+          failed=0
+          for try in 1 2 3; do
+            if sudo tlmgr update --self --all > tlmgr-update.log 2>&1; then break; fi
+            failed=1
+            grep -n -i -E 'error|fail|checksum|texlive-scripts' tlmgr-update.log | cut -c1-300 | tail -15 || true
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "try $try failed, once more in a minute"
+            sleep 60
+          done
+          tail -4 tlmgr-update.log
+          if [ "$failed" = 1 ]; then
+            # An update that stopped halfway can leave the formats of the older LaTeX in place. The guide says: rebuild them.
+            sudo fmtutil-sys --all > fmtutil.log 2>&1 || { tail -30 fmtutil.log; exit 1; }
+            tail -3 fmtutil.log
+          fi
+
+      - name: Build and check after the update
+        run: |
+          perl -pi -e 's/^\\newcommand\{\\thesisfont\}\{\w+\}/\\newcommand{\\thesisfont}{times}/' thesis.tex
+          python3 tools/check_setup.py | grep -E 'PASS  LaTeX |RESULT'
+          latexmk -C > /dev/null 2>&1
+          latexmk > build-updated.log 2>&1 || { tail -60 build-updated.log; exit 1; }
+          grep -E 'LaTeX2e <|Output written' build-updated.log | tail -2
+          .venv/bin/python tools/check_thesis.py thesis.pdf | tee check-updated.txt | grep -E 'The text is set in|^RESULT'
+          grep -q '^RESULT .* 0 failed' check-updated.txt
+          java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee verapdf-updated.txt
+          grep -q '^PASS ' verapdf-updated.txt
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: install-test-macos
+          path: |
+            thesis-*.pdf
+            setup-before.txt
+            check-*.txt
+            verapdf-*.txt
+            build-*.log
+          if-no-files-found: warn
+
+  windows:
+    name: Windows, TeX Live
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # The guide starts install-tl-windows.exe and presses Install. This is
+      # the same installer without its windows.
+      - name: Install TeX Live, the small scheme
+        run: |
+          # mirror.ctan.org sends each call to another server, and one of them can be out of order.
+          foreach ($try in 1, 2, 3) {
+            try {
+              Invoke-WebRequest -Uri https://mirror.ctan.org/systems/texlive/tlnet/install-tl.zip -OutFile "$env:RUNNER_TEMP\install-tl.zip"
+              break
+            } catch {
+              Write-Output "download try $try failed: $_"
+              if ($try -eq 3) { throw }
+              Start-Sleep -Seconds 10
+            }
+          }
+          Expand-Archive "$env:RUNNER_TEMP\install-tl.zip" -DestinationPath "$env:RUNNER_TEMP\install-tl"
+          $folder = (Get-ChildItem "$env:RUNNER_TEMP\install-tl" -Directory | Select-Object -First 1).FullName
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          foreach ($try in 1, 2, 3) {
+            & "$folder\install-tl-windows.bat" -no-gui -no-interaction -scheme small -paper letter -no-doc-install -no-src-install
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Output "try $try ended with exit code $LASTEXITCODE"
+            if ($try -lt 3) {
+              if (Test-Path C:\texlive) { Remove-Item C:\texlive -Recurse -Force }
+              Start-Sleep -Seconds 60
+            }
+          }
+          if ($LASTEXITCODE -ne 0) { throw "install-tl ended with exit code $LASTEXITCODE" }
+          # The installer puts this folder on the PATH of new terminals. A job has to be told.
+          $bin = (Get-ChildItem C:\texlive -Directory | Where-Object Name -match '^\d{4}$' | Select-Object -Last 1).FullName + '\bin\windows'
+          Write-Output $bin
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: The setup check names the packages that the small scheme lacks
+        run: |
+          python tools\check_setup.py | Tee-Object setup-before.txt
+          if ($LASTEXITCODE -ne 1) { throw "the setup check should end with exit code 1 here, and ended with $LASTEXITCODE" }
+          if (-not (Select-String -Path setup-before.txt -Pattern 'tlmgr install' -Quiet)) { throw "the report has no tlmgr command" }
+          exit 0
+
+      - name: Install them with the command the setup check printed
+        run: |
+          $lines = Select-String -Path setup-before.txt -Pattern 'Install with:\s+(.*)$' | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Sort-Object -Unique
+          if (-not $lines) { throw "the report has no install command" }
+          $guide = Get-Content INSTALL.md -Raw
+          foreach ($line in $lines) {
+            Write-Output $line
+            $packages = ($line -replace '^.* install ', '') -split '\s+'
+            foreach ($package in $packages) { if (-not $guide.Contains($package)) { throw "INSTALL.md does not name $package" } }
+            tlmgr install @packages
+            if ($LASTEXITCODE -ne 0) { throw "tlmgr ended with exit code $LASTEXITCODE" }
+          }
+
+      - name: Set up the checker
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --quiet -r tools\requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "pip ended with exit code $LASTEXITCODE" }
+          Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar"
+
+      - name: Build and check with each typeface
+        run: |
+          python tools\check_setup.py
+          if ($LASTEXITCODE -ne 0) { throw "the setup check ended with exit code $LASTEXITCODE" }
+          foreach ($font in 'times', 'arial', 'calibri') {
+            Write-Output "::group::\thesisfont{$font}"
+            $text = Get-Content thesis.tex -Raw
+            $text = $text -replace '(?m)^\\newcommand\{\\thesisfont\}\{\w+\}', "\newcommand{\thesisfont}{$font}"
+            Set-Content thesis.tex -Value $text -NoNewline
+            Select-String -Path thesis.tex -Pattern '^\\newcommand\{\\thesisfont\}' | ForEach-Object { $_.Line }
+            cmd /c "latexmk -C > NUL 2>&1"
+            cmd /c "latexmk > build-$font.log 2>&1"
+            if ($LASTEXITCODE -ne 0) { Get-Content "build-$font.log" -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE" }
+            Select-String -Path "build-$font.log" -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
+            .venv\Scripts\python tools\check_thesis.py thesis.pdf | Tee-Object "check-$font.txt"
+            if ($LASTEXITCODE -ne 0) { throw "the checker ended with exit code $LASTEXITCODE" }
+            java -cp "$env:RUNNER_TEMP\verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --flavour ua2 --format text thesis.pdf | Tee-Object "verapdf-$font.txt"
+            if (-not (Select-String -Path "verapdf-$font.txt" -Pattern '^PASS ' -Quiet)) { throw "veraPDF does not report PASS" }
+            Copy-Item thesis.pdf "thesis-$font.pdf"
+            Write-Output "::endgroup::"
+          }
+          Select-String -Path check-*.txt -Pattern '^RESULT|The text is set in' | ForEach-Object { "$($_.Filename): $($_.Line)" }
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: install-test-windows
+          path: |
+            thesis-*.pdf
+            setup-before.txt
+            check-*.txt
+            verapdf-*.txt
+            build-*.log
+          if-no-files-found: warn
+
+  linux:
+    name: Linux, TeX Live from TUG
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install TeX Live, the small scheme, with the commands of the guide
+        run: |
+          sudo mkdir -p /usr/local/texlive
+          sudo chown "$USER" /usr/local/texlive
+          cd /tmp
+          # mirror.ctan.org sends each call to another server, and one of them can be out of order. The guide says: run it again.
+          for try in 1 2 3; do
+            if wget -nv https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "download try $try failed, once more"
+            rm -f install-tl-unx.tar.gz
+            sleep 10
+          done
+          zcat < install-tl-unx.tar.gz | tar xf -
+          cd install-tl-2*
+          # A server that is being updated can answer with files that do not match. The guide says: run it again.
+          for try in 1 2 3; do
+            if perl ./install-tl --no-interaction --paper=letter --scheme=small > /tmp/install-tl.log 2>&1; then break; fi
+            tail -8 /tmp/install-tl.log
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "try $try failed, once more in a minute"
+            find /usr/local/texlive -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+            sleep 60
+          done
+          grep -m 2 -E 'Installing \[' /tmp/install-tl.log || true
+          tail -12 /tmp/install-tl.log
+          du -sh /usr/local/texlive
+          # The guide adds this folder to the PATH in ~/.bashrc. A job has to be told.
+          ls -d /usr/local/texlive/20*/bin/* >> "$GITHUB_PATH"
+
+      - name: The setup check names the packages that the small scheme lacks
+        run: |
+          python3 tools/check_setup.py | tee setup-before.txt || true
+          grep -q 'tlmgr install' setup-before.txt
+
+      - name: Install them with the command the setup check printed
+        run: |
+          sed -n 's/^ *Install with: *//p' setup-before.txt | sort -u > install-commands.txt
+          cat install-commands.txt
+          test -s install-commands.txt
+          for package in $(sed 's/^.* install //' install-commands.txt); do
+            grep -q -- "$package" INSTALL.md || { echo "INSTALL.md does not name $package"; exit 1; }
+          done
+          while read -r command; do
+            $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
+          done < install-commands.txt
+          du -sh /usr/local/texlive
+
+      # The guide names the size of the small and of the complete install.
+      # TeX Live's package list has the size of every package, so the two
+      # numbers can be read without installing the complete one.
+      - name: The sizes that the guide names, from the package list of TeX Live
+        run: |
+          tlmgr dump-tlpdb --remote > "$RUNNER_TEMP/tlpdb.txt"
+          python3 - "$RUNNER_TEMP/tlpdb.txt" <<'EOF'
+          import re, sys
+          packages, name = {}, None
+          for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
+              if line.startswith("name "):
+                  name = line.split()[1]
+                  packages[name] = {"depend": [], "run": 0, "doc": 0, "get": 0, "getdoc": 0}
+              elif name and line.startswith("depend "):
+                  packages[name]["depend"].append(line.split()[1])
+              elif name:
+                  m = re.match(r"(run|bin|doc|src)files\b.*?size=(\d+)", line)
+                  if m:  # in blocks of 4096 bytes
+                      packages[name]["run" if m.group(1) in ("run", "bin") else "doc"] += int(m.group(2)) * 4096
+                  m = re.match(r"(doc|src)?containersize (\d+)", line)
+                  if m:  # the compressed archives, in bytes
+                      packages[name]["getdoc" if m.group(1) else "get"] += int(m.group(2))
+          for scheme in ("scheme-small", "scheme-full"):
+              seen, todo = set(), [scheme]
+              while todo:
+                  p = todo.pop().replace(".ARCH", ".x86_64-linux")
+                  if p in packages and p not in seen:
+                      seen.add(p)
+                      todo += packages[p]["depend"]
+              total = {k: sum(packages[p][k] for p in seen) / 1e9 for k in ("run", "doc", "get", "getdoc")}
+              print(f"{scheme}: {len(seen)} packages, installed {total['run'] + total['doc']:.2f} GB"
+                    f" ({total['run']:.2f} GB without documentation and sources),"
+                    f" download {total['get'] + total['getdoc']:.2f} GB ({total['get']:.2f} GB without)")
+          EOF
+
+      # The guide says that curl can stand in for wget.
+      - name: The download of the installer with curl
+        run: |
+          mkdir "$RUNNER_TEMP/curl" && cd "$RUNNER_TEMP/curl"
+          for try in 1 2 3; do
+            if curl -sS -L -O -w '%{url_effective}\n' https://mirror.ctan.org/systems/texlive/tlnet/install-tl-unx.tar.gz; then break; fi
+            if [ "$try" = 3 ]; then exit 1; fi
+            echo "download try $try failed, once more"
+            rm -f install-tl-unx.tar.gz
+            sleep 10
+          done
+          ls -l install-tl-unx.tar.gz
+          zcat < install-tl-unx.tar.gz | tar tf - > files.txt
+          grep -m 1 '/install-tl$' files.txt
+
+      - name: Set up the checker
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet -r tools/requirements.txt
+          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+
+      - name: Build and check with each typeface
+        run: |
+          python3 tools/check_setup.py
+          for font in times arial calibri; do
+            echo "::group::\\thesisfont{$font}"
+            perl -pi -e 's/^\\newcommand\{\\thesisfont\}\{\w+\}/\\newcommand{\\thesisfont}{'"$font"'}/' thesis.tex
+            grep -n '^\\newcommand{\\thesisfont}' thesis.tex
+            latexmk -C > /dev/null 2>&1
+            latexmk > "build-$font.log" 2>&1 || { tail -60 "build-$font.log"; exit 1; }
+            grep -E 'LaTeX2e <|Output written' "build-$font.log" | tail -2
+            .venv/bin/python tools/check_thesis.py thesis.pdf | tee "check-$font.txt"
+            java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee "verapdf-$font.txt"
+            grep -q '^PASS ' "verapdf-$font.txt"
+            cp thesis.pdf "thesis-$font.pdf"
+            echo "::endgroup::"
+          done
+          grep -H -E '^RESULT|The text is set in' check-*.txt
+
+      - name: The five commands of the guide, without latexmk
+        run: |
+          mkdir "$RUNNER_TEMP/manual" && git archive HEAD | tar -x -C "$RUNNER_TEMP/manual"
+          cd "$RUNNER_TEMP/manual"
+          lualatex -interaction=nonstopmode -halt-on-error thesis > manual.log 2>&1 || { tail -40 manual.log; exit 1; }
+          bibtex thesis
+          for run in 2 3 4; do
+            lualatex -interaction=nonstopmode -halt-on-error thesis > manual.log 2>&1 || { tail -40 manual.log; exit 1; }
+          done
+          if grep -E 'Rerun to get|undefined' manual.log; then echo "the fourth run still asks for another one"; exit 1; fi
+          "$GITHUB_WORKSPACE/.venv/bin/python" tools/check_thesis.py thesis.pdf | tail -1
+
+      - name: The Docker command of the guide
+        run: |
+          mkdir "$RUNNER_TEMP/docker" && git archive HEAD | tar -x -C "$RUNNER_TEMP/docker"
+          cd "$RUNNER_TEMP/docker"
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work texlive/texlive:latest latexmk > docker.log 2>&1 || { tail -60 docker.log; exit 1; }
+          grep -E 'LaTeX2e <|Output written' docker.log | tail -2
+          ls -l thesis.pdf
+          test "$(stat -c %U thesis.pdf)" = "$(id -un)"
+          "$GITHUB_WORKSPACE/.venv/bin/python" tools/check_thesis.py thesis.pdf | tail -1
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: install-test-linux
+          path: |
+            thesis-*.pdf
+            setup-before.txt
+            check-*.txt
+            verapdf-*.txt
+            build-*.log
+          if-no-files-found: warn
+
+  ubuntu-apt:
+    name: Ubuntu 26.04, TeX Live from apt
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v5
+
+      # Many computers have this much: the package "texlive" of Ubuntu, which
+      # has LaTeX and lacks LuaLaTeX's fonts and most packages of the template.
+      - name: Start from the package texlive of Ubuntu
+        run: |
+          . /etc/os-release && echo "$PRETTY_NAME"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive > /tmp/apt-texlive.log 2>&1 || { tail -40 /tmp/apt-texlive.log; exit 1; }
+          dpkg-query -W -f '${Package} ${Version}\n' texlive texlive-latex-base texlive-binaries
+
+      - name: The setup check names the apt command
+        run: |
+          python3 tools/check_setup.py | tee setup-before.txt || true
+          grep -q 'Install with:  sudo apt install' setup-before.txt
+
+      - name: Install with the command the setup check printed
+        run: |
+          sed -n 's/^.*Install with: *//p' setup-before.txt | sort -u > install-commands.txt
+          cat install-commands.txt
+          test "$(wc -l < install-commands.txt)" = 1
+          command=$(cat install-commands.txt)
+          grep -q -F -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
+          $command -y -qq > /tmp/apt-install.log 2>&1 || { tail -40 /tmp/apt-install.log; exit 1; }
+          dpkg-query -W -f '${Package} ${Version}\n' texlive-luatex texlive-latex-extra texlive-fonts-extra texlive-science texlive-pictures latexmk tex-gyre
+          lualatex --version | sed -n 1p
+
+      - name: Set up the checker
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --quiet -r tools/requirements.txt
+          curl -sSL -o "$RUNNER_TEMP/verapdf.jar" "$VERAPDF_JAR"
+
+      - name: Build and check with each typeface
+        run: |
+          python3 tools/check_setup.py
+          for font in times arial calibri; do
+            echo "::group::\\thesisfont{$font}"
+            perl -pi -e 's/^\\newcommand\{\\thesisfont\}\{\w+\}/\\newcommand{\\thesisfont}{'"$font"'}/' thesis.tex
+            grep -n '^\\newcommand{\\thesisfont}' thesis.tex
+            latexmk -C > /dev/null 2>&1
+            latexmk > "build-$font.log" 2>&1 || { tail -60 "build-$font.log"; exit 1; }
+            grep -E 'LaTeX2e <|Output written' "build-$font.log" | tail -2
+            .venv/bin/python tools/check_thesis.py thesis.pdf | tee "check-$font.txt"
+            java -cp "$RUNNER_TEMP/verapdf.jar" $VERAPDF thesis.pdf | tee "verapdf-$font.txt"
+            grep -q '^PASS ' "verapdf-$font.txt"
+            cp thesis.pdf "thesis-$font.pdf"
+            echo "::endgroup::"
+          done
+          grep -H -E '^RESULT|The text is set in' check-*.txt
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: install-test-ubuntu-apt
+          path: |
+            thesis-*.pdf
+            setup-before.txt
+            check-*.txt
+            verapdf-*.txt
+            build-*.log
+          if-no-files-found: warn
+
+  miktex:
+    name: Windows, MiKTeX
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      # The guide starts the Basic MiKTeX Installer. This is MiKTeX's setup
+      # utility for installations without windows, with the same package set.
+      - name: Install MiKTeX, the basic set, for this user
+        timeout-minutes: 40
+        run: |
+          # miktex.org does not always answer. The guide says: start the download again.
+          foreach ($try in 1, 2, 3) {
+            try {
+              Invoke-WebRequest -Uri https://miktex.org/download/win/miktexsetup-x64.zip -OutFile "$env:RUNNER_TEMP\miktexsetup.zip"
+              break
+            } catch {
+              Write-Output "download try $try failed: $_"
+              if ($try -eq 3) { throw }
+              Start-Sleep -Seconds 30
+            }
+          }
+          Expand-Archive "$env:RUNNER_TEMP\miktexsetup.zip" -DestinationPath "$env:RUNNER_TEMP\miktexsetup"
+          $setup = "$env:RUNNER_TEMP\miktexsetup\miktexsetup_standalone.exe"
+          $repository = "$env:RUNNER_TEMP\miktex-repository"
+          foreach ($try in 1, 2, 3) {
+            & $setup --quiet "--local-package-repository=$repository" --package-set=basic download
+            if ($LASTEXITCODE -eq 0) { break }
+            Write-Output "download try $try ended with exit code $LASTEXITCODE"
+          }
+          if ($LASTEXITCODE -ne 0) { throw "the download of MiKTeX failed" }
+          & $setup --quiet "--local-package-repository=$repository" --package-set=basic --shared=no install
+          if ($LASTEXITCODE -ne 0) { throw "the MiKTeX setup ended with exit code $LASTEXITCODE" }
+          # The installer puts this folder on the PATH of new terminals. A job has to be told.
+          $bin = "$env:LOCALAPPDATA\Programs\MiKTeX\miktex\bin\x64"
+          if (-not (Test-Path "$bin\lualatex.exe")) { throw "there is no lualatex.exe in $bin" }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Let MiKTeX install missing packages, update it, and add the fonts
+        run: |
+          initexmf --set-config-value "[MPM]AutoInstall=1"
+          if ($LASTEXITCODE -ne 0) { throw "initexmf ended with exit code $LASTEXITCODE" }
+          miktex packages update-package-database
+          miktex packages update
+          miktex packages update
+          if ($LASTEXITCODE -ne 0) { throw "the update of MiKTeX ended with exit code $LASTEXITCODE" }
+          miktex packages install tex-gyre tex-gyre-math arimo carlito firamath
+          if ($LASTEXITCODE -ne 0) { throw "the installation of the fonts ended with exit code $LASTEXITCODE" }
+          miktex --version
+          lualatex --version | Select-Object -First 1
+          Get-Command perl -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }
+
+      - name: Set up the checker
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --quiet -r tools\requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "pip ended with exit code $LASTEXITCODE" }
+          Invoke-WebRequest -Uri $env:VERAPDF_JAR -OutFile "$env:RUNNER_TEMP\verapdf.jar"
+
+      - name: The setup check
+        run: |
+          python tools\check_setup.py | Tee-Object setup-miktex.txt
+          if ($LASTEXITCODE -ne 0) { throw "the setup check ended with exit code $LASTEXITCODE" }
+
+      - name: Build and check with each typeface
+        run: |
+          foreach ($font in 'times', 'arial', 'calibri') {
+            Write-Output "::group::\thesisfont{$font}"
+            $text = Get-Content thesis.tex -Raw
+            $text = $text -replace '(?m)^\\newcommand\{\\thesisfont\}\{\w+\}', "\newcommand{\thesisfont}{$font}"
+            Set-Content thesis.tex -Value $text -NoNewline
+            Select-String -Path thesis.tex -Pattern '^\\newcommand\{\\thesisfont\}' | ForEach-Object { $_.Line }
+            cmd /c "latexmk -C > NUL 2>&1"
+            cmd /c "latexmk > build-$font.log 2>&1"
+            if ($LASTEXITCODE -ne 0) { Get-Content "build-$font.log" -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE" }
+            Select-String -Path "build-$font.log" -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
+            .venv\Scripts\python tools\check_thesis.py thesis.pdf | Tee-Object "check-$font.txt"
+            if ($LASTEXITCODE -ne 0) { throw "the checker ended with exit code $LASTEXITCODE" }
+            java -cp "$env:RUNNER_TEMP\verapdf.jar" org.verapdf.apps.GreenfieldCliWrapper --flavour ua2 --format text thesis.pdf | Tee-Object "verapdf-$font.txt"
+            if (-not (Select-String -Path "verapdf-$font.txt" -Pattern '^PASS ' -Quiet)) { throw "veraPDF does not report PASS" }
+            Copy-Item thesis.pdf "thesis-$font.pdf"
+            Write-Output "::endgroup::"
+          }
+          Select-String -Path check-*.txt -Pattern '^RESULT|The text is set in' | ForEach-Object { "$($_.Filename): $($_.Line)" }
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: install-test-miktex
+          path: |
+            thesis-*.pdf
+            setup-miktex.txt
+            check-*.txt
+            verapdf-*.txt
+            build-*.log
+          if-no-files-found: warn

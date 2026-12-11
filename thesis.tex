@@ -1,4 +1,4 @@
-% !TeX program = lualatex
+% !TEX program = lualatex
 % =====================================================================
 %  Master's thesis template, State University of New York at New Paltz.
 %
@@ -6,9 +6,11 @@
 %  text in chapters/. Every other file is explained in README.md.
 %
 %  Compile with LuaLaTeX, LaTeX 2025-11-01 or later (TeX Live 2026, or
-%  TeX Live 2025 with all of its updates):
-%      latexmk -lualatex thesis.tex
-%  On Overleaf, in the project settings: compiler LuaLaTeX, TeX Live 2026.
+%  TeX Live 2025 with all of its updates). In a terminal in this folder:
+%      latexmk
+%  INSTALL.md says how to install what this needs on macOS, Windows and
+%  Linux. On Overleaf, in the project settings: compiler LuaLaTeX, TeX
+%  Live 2026.
 %
 %  The PDF follows the Library's format rules (one-inch margins, Times New
 %  Roman, Calibri or Arial at 12 points, double spacing, every page
@@ -20,6 +22,20 @@
 %  Fix every LaTeX error before you trust the PDF. A build that stops on
 %  an error can leave the accessibility tags incomplete.
 % =====================================================================
+
+% Stops the build with one plain message when a program other than
+% LuaLaTeX, or a LaTeX release that is too old, runs this file.
+\ifdefined\directlua\else
+  \scrollmode
+  \errmessage{This template needs LuaLaTeX. Build it with "latexmk", or
+    choose LuaLaTeX in your editor (see INSTALL.md)}
+  \csname @@end\expandafter\endcsname
+\fi
+\csname @ifl@t@r\endcsname\fmtversion{2025/11/01}{}{%
+  \scrollmode
+  \errmessage{This template needs LaTeX 2025-11-01 or later, and this is
+    LaTeX \fmtversion. Update your TeX installation (see INSTALL.md)}
+  \csname @@end\endcsname}
 
 % Must come before \documentclass. Turns tagging on, declares the
 % language, and asks for PDF/UA-2.

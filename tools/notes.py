@@ -41,10 +41,13 @@ def clean(text):
 
 
 def main(path):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     try:
         s = open(path, encoding="utf-8", errors="replace").read()
     except OSError as error:
-        sys.exit(f"{path} cannot be read ({error.strerror}). Build the thesis first: latexmk -lualatex thesis.tex")
+        sys.exit(f"{path} cannot be read ({error.strerror}). Build the thesis first: latexmk")
     notes = []
     for m in re.finditer(r"\\thesisnote\s*\{", s):
         page, i = read_group(s, m.end() - 1)
