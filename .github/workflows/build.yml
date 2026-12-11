@@ -50,8 +50,13 @@ jobs:
             image="$TEXLIVE_CURRENT"
             docker pull --quiet "$image"
           fi
+          echo "TEXLIVE_IMAGE=$image" >> "$GITHUB_ENV"
           docker run --rm -v "$PWD:/work" -w /work "$image" \
             latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis.tex
+
+      # The script that INSTALL.md gives to students, run where the build ran.
+      - name: Check the installation with tools/check_setup.py
+        run: docker run --rm -v "$PWD:/work" -w /work "$TEXLIVE_IMAGE" python3 tools/check_setup.py
 
       - uses: actions/setup-python@v6
         with:

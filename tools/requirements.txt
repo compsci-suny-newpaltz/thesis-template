@@ -1,4 +1,14 @@
-# For tools/check_thesis.py and tools/selftest.py (the checker of the finished PDF).
-# tools/make_example_figures.py also needs matplotlib; install that only if you run it.
+# What tools/check_thesis.py and tools/selftest.py need (the checker of the
+# finished PDF). INSTALL.md shows how to install it:
+#     python3 -m venv .venv
+#     .venv/bin/python -m pip install -r tools/requirements.txt
+# tools/check_setup.py and tools/notes.py need nothing but Python.
+# tools/make_example_figures.py also needs matplotlib; install that only if
+# you run it.
+
+# Take a ready-made package for this computer when there is one, and never
+# try to compile a newer release from its source.
+--prefer-binary
+
 PyMuPDF>=1.24
 pikepdf>=8

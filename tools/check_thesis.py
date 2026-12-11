@@ -22,9 +22,8 @@ What a script cannot judge is listed at the end of the report: whether an
 alt text says what its picture shows, whether the reading order makes
 sense, and whether the committee names are right.
 
-Needs Python 3.9 or later with PyMuPDF and pikepdf:
-
-    python3 -m pip install -r tools/requirements.txt
+Needs Python 3.9 or later with PyMuPDF and pikepdf. INSTALL.md shows how to
+install them, and tools/check_setup.py prints the commands for your computer.
 """
 from __future__ import annotations
 
@@ -40,11 +39,13 @@ except ImportError:  # PyMuPDF before 1.24
     try:
         import fitz as pymupdf
     except ImportError:
-        sys.exit("PyMuPDF is missing. Install it with:  python3 -m pip install -r tools/requirements.txt")
+        sys.exit("PyMuPDF is missing. INSTALL.md shows how to install it (\"Set up the checker of the finished PDF\"), "
+                 "and tools/check_setup.py prints the commands for this computer.")
 try:
     import pikepdf
 except ImportError:
-    sys.exit("pikepdf is missing. Install it with:  python3 -m pip install -r tools/requirements.txt")
+    sys.exit("pikepdf is missing. INSTALL.md shows how to install it (\"Set up the checker of the finished PDF\"), "
+             "and tools/check_setup.py prints the commands for this computer.")
 
 REQUIREMENTS = "https://library.newpaltz.edu/policies/masters.html"
 
@@ -184,7 +185,13 @@ def font_family(name):
 
 def font_display(name):
     name = re.sub(r"^[A-Z]{6}\+", "", name or "?")
-    name = re.sub(r"[-,_ ]?(Regular|Bold|Italic|Oblique|BoldItalic|Roman|MT|PSMT|PS)+$", "", name)
+    # a long name can arrive cut off inside its style word: TeXGyreTermesMath-Regula
+    head, hyphen, tail = name.rpartition("-")
+    if hyphen and tail and any(word.startswith(tail) for word in ("Regular", "BoldItalic", "Italic", "Oblique")):
+        name = head
+    # style words at the end; "Roman" only after a hyphen (Times-Roman), since it is part of the
+    # family in TimesNewRomanPSMT and LMRoman12
+    name = re.sub(r"(?:[-,_ ]?(?:Regular|BoldItalic|Bold|Italic|Oblique|PSMT|PS|MT)|-Roman)+$", "", name)
     name = re.sub(r"^LM(?=[A-Z])", "Latin Modern ", name).replace("TeXGyre", "TeX Gyre ")
     name = re.sub(r"(?<=[a-z])(?=[A-Z])(?<!Te)", " ", name)
     return squash(name) or "?"
@@ -557,11 +564,14 @@ def check_typeface(rep, doc, pages):
               "Font(s) not embedded, so the text can look different on another computer: " + ", ".join(loose))
     by_font = collections.Counter()
     by_size = collections.Counter()
+    family_of = {}               # name as shown -> (family the Library names, exact)
     total = 0
     for p in pages:
         for s in p.spans:
             n = len(s["text"].replace(" ", ""))
-            by_font[font_display(s["font"])] += n
+            shown = font_display(s["font"])
+            family_of.setdefault(shown, font_family(s["font"]))
+            by_font[shown] += n
             by_size[round(s["size"], 1)] += n
             total += n
     if not total:
@@ -570,14 +580,14 @@ def check_typeface(rep, doc, pages):
     families = collections.Counter()
     exact = collections.Counter()
     for name, n in by_font.items():
-        family, is_exact = font_family(name)
+        family, is_exact = family_of[name]
         families[family] += n
         if is_exact:
             exact[family] += n
     family, n = families.most_common(1)[0]
-    used = [name for name, _ in by_font.most_common() if font_family(name)[0] == family]
+    used = [name for name, _ in by_font.most_common() if family_of[name][0] == family]
     others = [f"{name} {100 * k / total:.1f}%" for name, k in by_font.most_common()
-              if font_family(name)[0] != family and k / total >= 0.001]
+              if family_of[name][0] != family and k / total >= 0.001]
     share = 100 * n / total
     if family is None:
         rep.failed(f"The text is set in {by_font.most_common(1)[0][0]}, which is not Times New Roman, Calibri or Arial")
@@ -1088,6 +1098,11 @@ def main(argv=None):
     parser.add_argument("--log", type=Path, help="the LaTeX log to read (default: the .log file beside the PDF, if any)")
     parser.add_argument("--no-log", action="store_true", help="do not read a log")
     args = parser.parse_args(argv)
+    # A report that goes to a file on Windows must not stop at a character
+    # that the code page of the system does not have.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     if not args.pdf.is_file() or args.pdf.stat().st_size == 0:
         print(f"FAIL  {args.pdf} is missing or empty")
         return 1

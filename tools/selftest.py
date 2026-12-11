@@ -136,6 +136,21 @@ PDF_CASES = [
 ]
 
 
+def font_names_case():
+    """The names under which the three typefaces and their stand-ins appear in a PDF."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import check_thesis
+    table = [("TimesNewRomanPSMT", "Times New Roman", True), ("ABCDEF+TimesNewRomanPS-BoldItalicMT", "Times New Roman", True),
+             ("ArialMT", "Arial", True), ("Arial-BoldMT", "Arial", True),
+             ("Calibri", "Calibri", True), ("Calibri-Italic", "Calibri", True),
+             ("TeXGyreTermes-Regular", "Times New Roman", False), ("Arimo-Bold", "Arial", False),
+             ("Carlito-Regular", "Calibri", False), ("LMRoman12-Regular", None, False)]
+    wrong = [name for name, family, exact in table
+             if check_thesis.font_family(name) != (family, exact) or (exact and check_thesis.font_display(name) != family)]
+    return ("font-names", "the names of the typefaces and their stand-ins", not wrong,
+            "are recognised" if not wrong else "not recognised: " + ", ".join(wrong))
+
+
 def run(cmd, cwd):
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, errors="replace")
 
@@ -181,7 +196,9 @@ def main():
 
     work = Path(tempfile.mkdtemp(prefix="thesis-selftest-"))
     base = work / "clean"
-    shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns(".git", "docs", "__pycache__", "thesis.pdf", "*.aux", "*.log"))
+    shutil.copytree(ROOT, base, ignore=shutil.ignore_patterns(
+        ".git", ".venv", "docs", "__pycache__", "thesis.pdf", "*.aux", "*.log", "*.bbl", "*.blg", "*.fls",
+        "*.fdb_latexmk", "*.toc", "*.lof", "*.lot", "*.out", "*.synctex.gz", "*-luamml-mathml.html"))
     print("Building the template as it is ...", flush=True)
     build = run(LATEXMK, base)
     if build.returncode != 0 or not (base / "thesis.pdf").is_file():
@@ -193,6 +210,7 @@ def main():
     code, fails, _ = check(base / "thesis.pdf", "--final")
     ok, line = judge(code, fails, r"placeholder\(s\) in square brackets")
     results.append(("final", "the template with --final", ok, line))
+    results.append(font_names_case())
     for name, what, change, expected in PDF_CASES:
         target = work / f"{name}.pdf"
         with pikepdf.open(base / "thesis.pdf") as pdf:

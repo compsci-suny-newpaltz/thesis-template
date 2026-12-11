@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Writes the two example image files of the template with matplotlib.
 
-    python3 -m pip install matplotlib
-    python3 tools/make_example_figures.py
+    .venv/bin/python -m pip install matplotlib
+    .venv/bin/python tools/make_example_figures.py
+
+(.venv is the Python folder that INSTALL.md sets up for the checker; on
+Windows the program is .venv\\Scripts\\python.)
 
 It writes
     figures/example-plot.pdf    a plot made by a program, included as a PDF file
