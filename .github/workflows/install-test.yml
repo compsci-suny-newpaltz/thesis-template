@@ -513,7 +513,17 @@ jobs:
       - name: Install MiKTeX, the basic set, for this user
         timeout-minutes: 40
         run: |
-          Invoke-WebRequest -Uri https://miktex.org/download/win/miktexsetup-x64.zip -OutFile "$env:RUNNER_TEMP\miktexsetup.zip"
+          # miktex.org does not always answer. The guide says: start the download again.
+          foreach ($try in 1, 2, 3) {
+            try {
+              Invoke-WebRequest -Uri https://miktex.org/download/win/miktexsetup-x64.zip -OutFile "$env:RUNNER_TEMP\miktexsetup.zip"
+              break
+            } catch {
+              Write-Output "download try $try failed: $_"
+              if ($try -eq 3) { throw }
+              Start-Sleep -Seconds 30
+            }
+          }
           Expand-Archive "$env:RUNNER_TEMP\miktexsetup.zip" -DestinationPath "$env:RUNNER_TEMP\miktexsetup"
           $setup = "$env:RUNNER_TEMP\miktexsetup\miktexsetup_standalone.exe"
           $repository = "$env:RUNNER_TEMP\miktex-repository"
