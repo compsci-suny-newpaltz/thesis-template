@@ -429,21 +429,35 @@
 %      24pt of release 2 are 36pt here at 12pt type.
 % The key names were read from latex-lab-sec-template.dtx at the tags
 % release-2026-06-01 and release-2026-11-01 of github.com/latex3/latex2e.
+% Builds were checked with LaTeX 2025-11-01 and LaTeX 2026-11-01. LaTeX
+% 2026-06-01 was not available for a build, so branch 2 rests on its
+% source alone.
+%
 % The heading templates are in their test phase, so a later release may
-% rename keys again: the build then stops at this place with "Unknown
-% template key". Until the keys of the new release are entered in a
-% fourth branch, \thesisheadings set to plain in thesis.tex skips this
-% block and leaves the headings of the report class.
+% rename keys again. LaTeX then reports "Unknown template key" at this
+% place. While this block runs, that report is a warning and not an
+% error: the setting is skipped, the build still ends with a PDF, and
+% tools/check_thesis.py reports the warning as a fault. Until the keys of
+% the new release are entered in a fourth branch, set \thesisheadings to
+% plain in thesis.tex: that skips this block and leaves the headings of
+% the report class.
 \renewcommand{\contentsname}{CONTENTS}
 \renewcommand{\listfigurename}{LIST OF FIGURES}
 \renewcommand{\listtablename}{LIST OF TABLES}
 \renewcommand{\bibname}{BIBLIOGRAPHY}
 \newif\ifdepartmentheadings
 \IfThesisChoiceTF{\thesisheadings}{plain}{\departmentheadingsfalse}{\departmentheadingstrue}
+% \ThesisTemplateErrors{warning} turns the errors of LaTeX's template code
+% into warnings, and \ThesisTemplateErrors{} makes them errors again.
+\ExplSyntaxOn
+\NewDocumentCommand{\ThesisTemplateErrors}{m}
+  { \msg_redirect_module:nnn { template } { error } {#1} }
+\ExplSyntaxOff
 \makeatletter
 \ifdepartmentheadings
 \IfInstanceExistsTF{heading}{chapter}
   {%
+    \ThesisTemplateErrors{warning}%
     \IfPackageAtLeastTF{latex-lab-testphase-sec-template}{2026-10-05}
       {% release 3
         \EditInstance{heading}{chapter}{
@@ -482,6 +496,7 @@
     \EditInstance{heading}{section}{heading-decls = \normalfont \large \bfseries}
     \EditInstance{heading}{subsection}{heading-decls = \normalfont \normalsize \bfseries}
     \EditInstance{heading}{subsubsection}{heading-decls = \normalfont \normalsize \itshape}
+    \ThesisTemplateErrors{}%
   }
   {%
     \def\@makechapterhead#1{%

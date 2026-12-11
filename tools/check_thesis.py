@@ -56,8 +56,8 @@ DOUBLE = 1.9                 # baseline distance of double-spaced text, in units
 OVERFULL_PT = 1.0            # a line that sticks out by less than this is not visible in print
 RENDER_DPI = 96
 
-# Typefaces the Library names, and the free typefaces with the same letter
-# widths that stand in for them where the named ones are not installed.
+# Typefaces the Library names, and the free typefaces that stand in for
+# them where the named ones are not installed.
 FAMILIES = [
     ("Times New Roman", True, ("timesnewroman",)),
     ("Arial", True, ("arial",)),
@@ -584,9 +584,9 @@ def check_typeface(rep, doc, pages):
     elif exact[family] >= 0.9 * n:
         rep.passed(f"The text is set in {family} ({share:.0f}% of all characters)")
     else:
-        rep.note(f"The text is set in {used[0]} ({share:.0f}% of all characters), a free typeface with the letter "
-                 f"shapes and widths of {family}. Build the PDF on a computer that has {family} for the copy you "
-                 "hand in, or ask the Library whether the stand-in is accepted")
+        rep.note(f"The text is set in {used[0]} ({share:.0f}% of all characters), a free stand-in for {family}. "
+                 f"Build the PDF on a computer that has {family} for the copy you hand in, or ask the Library "
+                 "whether the stand-in is accepted")
     if others:
         rep.note("Other fonts, by share of characters: " + ", ".join(others[:8]) +
                  ". Code in a typewriter font and symbols in a math font are usual")
@@ -1035,6 +1035,8 @@ def check_log(rep, path):
     high = [float(x) for x in re.findall(r"Overfull \\vbox \(([\d.]+)pt too high\)", log)]
     too_large = len(re.findall(r"Float too large for page", log))
     no_alt = len(re.findall(r"Alternative text for graphic is missing", log))
+    # thesis-setup.tex turns the errors of LaTeX's template code into warnings while it sets the headings
+    templates = re.findall(r"^LaTeX template Warning: (.+)$", log, re.M)
     rep.check(not refs, "No undefined reference", "Undefined reference(s): " + ", ".join(refs[:15]))
     rep.check(not cites, "No undefined citation", "Undefined citation(s): " + ", ".join(cites[:15]))
     rep.check(not twice, "No label is defined twice", "Label(s) defined twice: " + ", ".join(twice[:15]))
@@ -1061,6 +1063,11 @@ def check_log(rep, path):
         rep.failed(f"{too_large} figure(s) or table(s) are too large for a page")
     if no_alt:
         rep.failed(f"{no_alt} picture(s) are included without alt text (search the log for: Alternative text)")
+    if templates:
+        rep.failed(f"The heading settings of thesis-setup.tex do not fit this LaTeX release ({len(templates)} "
+                   f"warning(s) of LaTeX's template code, the first: {templates[0][:90].rstrip('.')}). Set "
+                   "\\thesisheadings to plain in thesis.tex, or build with the TeX Live release the template was "
+                   "tested with (see the README)")
 
 
 JUDGEMENT = """\

@@ -13,7 +13,7 @@ The whole example is in [docs/example-thesis.pdf](docs/example-thesis.pdf).
 1. Press **Use this template** at the top of the repository page and create your own repository from it, or download the files as a ZIP.
 2. Open `thesis.tex` and fill in the block "Thesis details": title, author, degree, department, program, date and committee.
 3. Build the PDF in one of three ways.
-   - **GitHub.** Every push builds the PDF and checks it. Open the run under the Actions tab and download `thesis` at the bottom of its page.
+   - **GitHub.** Every push builds the PDF with TeX Live 2026 and checks it. Open the run under the Actions tab and download `thesis` at the bottom of its page.
    - **Your computer.** Install a current TeX Live (MacTeX on a Mac) and run `latexmk -lualatex thesis.tex`. The template needs LaTeX 2025-11-01 or later: TeX Live 2026, or TeX Live 2025 with all of its updates.
    - **Overleaf.** Upload the ZIP as a new project, and in the project settings set the compiler to LuaLaTeX and the TeX Live version to 2026. This needs a paid or institutional plan: the free plan stops a build after 10 seconds, which is too short for LuaLaTeX with tagging. The template was not tested on Overleaf.
 4. Write your text in `chapters/`. Each chapter file says what belongs in it. Copy what you need from `examples/` and delete the rest.
@@ -177,7 +177,7 @@ The two tools test different things. veraPDF passes a PDF in which a picture has
 
 `python3 tools/selftest.py` is for people who change the template or the checker. It builds copies of the template with one fault each, such as margins of 0.9 inch, 11-point type, a diagram without alt text or a list typed by hand, and confirms that the checker fails every copy for the right reason.
 
-Tested on December 11, 2026 on Linux: with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), and on TeX Live 2026 with each of the three typeface choices. In every one of these builds the example PDF passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. The builds used the free stand-ins for the three typefaces (see Typefaces below). Overleaf, Windows and macOS were not tested.
+Tested on December 11, 2026 on Linux: with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), with both values of `\thesisheadings` on each, and on TeX Live 2026 with each of the three typeface choices. In every one of these builds the example PDF passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. The builds used the free stand-ins for the three typefaces (see Typefaces below). Overleaf, Windows and macOS were not tested.
 
 ## Before you hand in
 
@@ -204,7 +204,8 @@ The free typefaces come with TeX Live. Arimo and Carlito have the letter widths 
 
 - **`\DocumentMetadata` is undefined, the key `tagging` is unknown, or the build stops in `thesis-setup.tex`.** The LaTeX installation is too old: the template needs LaTeX 2025-11-01 or later. Update TeX Live, or choose TeX Live 2026 in the project settings on Overleaf.
 - **"Infinite glue shrinkage found in box being split" with TeX Live 2025.** LaTeX raises and ignores this message itself where a long table crosses a page. The page is not affected, and TeX Live 2026 no longer prints it.
-- **The headings look wrong after a LaTeX update.** Set `\thesisheadings` to `plain`. The department style changes internals of LaTeX's heading code, which is still under development.
+- **The checker reports that the heading settings do not fit the LaTeX release, or the log holds "Unknown template key".** The department style sets LaTeX's heading code, which is still under development, and a release newer than the tested ones has renamed a setting. Set `\thesisheadings` to `plain` in `thesis.tex`, or build with TeX Live 2026.
+- **The automated build should use another TeX Live.** It uses TeX Live 2026, the release the template was tested with, so that a thesis builds the same way for as long as it is written. The image names are at the top of `.github/workflows/build.yml`.
 - **A picture is missing from the tags.** It has no `alt={...}`. The checker reports the page.
 - **Builds are slow.** Set `tagging = off` in `\DocumentMetadata` while you write, and back to `on` before you check and hand in. One pass over the full example takes about 13 seconds with tagging and about 8 seconds without it.
 - **A checker of your department only accepts PDF/UA-1.** The comment above `\DocumentMetadata` in `thesis.tex` says what to change.

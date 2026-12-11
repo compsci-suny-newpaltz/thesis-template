@@ -1,6 +1,6 @@
 # Builds the thesis on every push and checks the PDF.
 #
-#   1. LuaLaTeX builds thesis.pdf with the current TeX Live.
+#   1. LuaLaTeX builds thesis.pdf with TeX Live 2026.
 #   2. tools/check_thesis.py checks the PDF against the Library's
 #      requirements for master's theses (margins, typeface, spacing, page
 #      numbers, title and approval pages, accessibility tags).
@@ -23,6 +23,17 @@ concurrency:
   group: thesis-${{ github.ref }}
   cancel-in-progress: true
 
+# The template was tested with TeX Live 2026. The build uses the frozen
+# image of that release when Docker Hub has it, so that a thesis builds
+# the same way from its first page to its last. Frozen images exist for
+# every release from 2013 to 2025; the one of 2026 is expected when TeX
+# Live 2027 comes out. Until then the current image is TeX Live 2026, and
+# the build uses it. To move to a later release, change TEXLIVE_TESTED
+# and read the reports of the next run.
+env:
+  TEXLIVE_TESTED: texlive/texlive:TL2026-historic
+  TEXLIVE_CURRENT: texlive/texlive:latest
+
 jobs:
   build:
     name: Build and check
@@ -31,9 +42,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Build thesis.pdf with LuaLaTeX (current TeX Live)
+      - name: Build thesis.pdf with LuaLaTeX (TeX Live 2026)
         run: |
-          docker run --rm -v "$PWD:/work" -w /work texlive/texlive:latest \
+          image="$TEXLIVE_TESTED"
+          if ! docker pull --quiet "$image" 2>/dev/null; then
+            echo "Could not pull $image (expected on Docker Hub when TeX Live 2027 comes out): using $TEXLIVE_CURRENT"
+            image="$TEXLIVE_CURRENT"
+            docker pull --quiet "$image"
+          fi
+          docker run --rm -v "$PWD:/work" -w /work "$image" \
             latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis.tex
 
       - uses: actions/setup-python@v6
@@ -90,21 +107,33 @@ jobs:
             NOTES.md
           if-no-files-found: warn
 
-  # The same build with the LaTeX of TeX Live 2025, the oldest release the
-  # template supports. In the template's own repository this runs on every
-  # push. In a thesis made from the template it runs only when you start
-  # the workflow by hand (Actions, Build and check the thesis, Run workflow).
-  texlive-2025:
-    name: Build with TeX Live 2025
+  # The same build with two other releases: TeX Live 2025, the oldest one
+  # the template supports, and the newest TeX Live, which shows early when
+  # a new LaTeX release needs a change in thesis-setup.tex. In the
+  # template's own repository both run on every push. In a thesis made from
+  # the template they run only when you start the workflow by hand
+  # (Actions, Build and check the thesis, Run workflow).
+  other-releases:
+    name: Build with ${{ matrix.name }}
     if: github.repository == 'compsci-suny-newpaltz/thesis-template' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TeX Live 2025
+            image: texlive/texlive:TL2025-historic
+            artifact: thesis-texlive-2025
+          - name: the newest TeX Live
+            image: texlive/texlive:latest
+            artifact: thesis-texlive-newest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Build thesis.pdf with LuaLaTeX (TeX Live 2025)
+      - name: Build thesis.pdf with LuaLaTeX
         run: |
-          docker run --rm -v "$PWD:/work" -w /work texlive/texlive:TL2025-historic \
+          docker run --rm -v "$PWD:/work" -w /work ${{ matrix.image }} \
             latexmk -lualatex -interaction=nonstopmode -halt-on-error -file-line-error thesis.tex
 
       - uses: actions/setup-python@v6
@@ -122,7 +151,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: thesis-texlive-2025
+          name: ${{ matrix.artifact }}
           path: |
             thesis.pdf
             thesis.log

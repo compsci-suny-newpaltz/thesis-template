@@ -97,6 +97,20 @@ SOURCE_CASES = [
 ]
 
 
+def rename_heading_key(folder):
+    f = folder / "thesis-setup.tex"
+    s = f.read_text(encoding="utf-8")
+    t = s.replace("after-vspace         = 30pt,", "after-vspace-renamed = 30pt,")
+    if s == t:
+        raise RuntimeError("thesis-setup.tex: the heading setting to rename was not found")
+    f.write_text(t, encoding="utf-8")
+
+
+# Only for a LaTeX release that sets headings with templates (2026-06-01 and later).
+HEADING_CASE = ("heading-key", "a heading setting that LaTeX does not know", rename_heading_key,
+                r"heading settings of thesis-setup.tex do not fit this LaTeX release")
+
+
 def strip_tags(pdf):
     for key in ("/StructTreeRoot", "/MarkInfo"):
         if key in pdf.Root:
@@ -186,9 +200,12 @@ def main():
             pdf.save(target)
         ok, line = judge(*check(target, "--no-log")[:2], expected)
         results.append((name, what, ok, line))
-    print(f"Building {len(SOURCE_CASES)} broken copies ...", flush=True)
+    cases = list(SOURCE_CASES)
+    if "of type heading" in (base / "thesis.log").read_text(encoding="utf-8", errors="replace"):
+        cases.append(HEADING_CASE)
+    print(f"Building {len(cases)} broken copies ...", flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        results.extend(pool.map(lambda case: source_case(base, work, case), SOURCE_CASES))
+        results.extend(pool.map(lambda case: source_case(base, work, case), cases))
 
     print()
     width = max(len(r[1]) for r in results)
