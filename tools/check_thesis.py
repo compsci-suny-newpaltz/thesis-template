@@ -77,7 +77,7 @@ STANDARD_TYPES = set("""Document DocumentFragment Part Art Sect Div BlockQuote C
 
 BULLETS = "•◦▪‣⁃∙●○■"
 NUMBER_RE = re.compile(r"^\W*(?:page\s+)?([ivxlcdm]+|\d+)\W*$", re.I)
-PLACEHOLDER_RE = re.compile(r"\[[A-Z][A-Za-z']+(?:[ ,][^\[\]]{1,120})?\]")
+PLACEHOLDER_RE = re.compile(r"\[[A-Z][A-Za-z']+(?:[\s,][^\[\]]{1,120})?\]")
 NOT_PLACEHOLDERS = re.compile(r"^\[(?:Online|Accessed|Software|Computer|Data|Dataset|Preprint|Video|Source)\b", re.I)
 
 
@@ -993,7 +993,7 @@ def check_leftovers(rep, pages, final):
     else:
         rep.passed("No unresolved reference (??) or citation ([?]) is printed")
     if placeholders:
-        examples = list(dict.fromkeys(f"page {name}: {text[:60]}" for name, text in placeholders))
+        examples = list(dict.fromkeys(f"page {name}: {' '.join(text.split())[:60]}" for name, text in placeholders))
         mark(f"{len(placeholders)} placeholder(s) in square brackets are still in the text", examples[:6] +
              ([f"and {len(examples) - 6} more"] if len(examples) > 6 else []))
     else:

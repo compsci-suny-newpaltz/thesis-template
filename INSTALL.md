@@ -14,7 +14,7 @@ You can also skip the installation. Every push to GitHub builds and checks the P
 
 The template needs LuaLaTeX with LaTeX 2025-11-01 or later. TeX Live 2026 has it, and so have MacTeX-2026 as its installer leaves it, TeX Live 2025 with all of its updates, the TeX Live of Ubuntu 26.04, and MiKTeX with its updates. pdfLaTeX and XeLaTeX cannot build the template, and a build with one of them stops with a message that says so.
 
-Each system below has a complete install and a small one. The complete TeX Live takes about 7 GB and an hour or more, and nothing has to be added to it later, which is why the TeX Users Group recommends it. The small one takes under 1 GB and a few minutes, and one more command adds the packages of the template. If you later load a package of your own that the small install lacks, the build stops with "File ... not found", and `tlmgr install` with the name of the package adds it.
+Each system below has a complete install and a small one. The complete TeX Live takes about 7 GB and an hour or more, and nothing has to be added to it later, which is why the TeX Users Group recommends it. The small one takes about 1 GB and a few minutes, and one more command adds the packages of the template. If you later load a package of your own that the small install lacks, the build stops with "File ... not found", and `tlmgr install` with the name of the package adds it.
 
 ## macOS
 
@@ -80,7 +80,7 @@ These packages take about 3 GB. The package `texlive-full` holds them and the re
 
 ### Any distribution: TeX Live from the TeX Users Group
 
-The commands below install the current TeX Live for your user into `/usr/local/texlive`, so that later updates need no `sudo`. It can stand beside a TeX Live of the distribution. The installer needs Perl, which every desktop distribution has.
+The commands below install the current TeX Live for your user into `/usr/local/texlive`, so that later updates need no `sudo`. It can stand beside a TeX Live of the distribution. The installer needs Perl, which every desktop distribution has. Where `wget` is missing, `curl -L -O` with the same address downloads the same file.
 
 ```
 sudo mkdir -p /usr/local/texlive
@@ -120,7 +120,7 @@ The first run downloads the image (about 2.5 GB). `--user` makes the PDF belong 
 
 ## If the installation stops
 
-The TeX Live installer and `tlmgr` download from a server near you, and these servers copy each day's updates from one another. A server that is caught in the middle of that answers with files that do not match their checksums, and the installer ends with "Installation failed". Run the same command again, at once or an hour later. This happened once in the tests for this page.
+The TeX Live installer and `tlmgr` download from a server near you, and these servers copy each day's updates from one another. A server that is caught in the middle of that answers with files that do not match their checksums, and the installer ends with "Installation failed", or `tlmgr` with an error. Run the same command again, at once or an hour later. This happened in the tests for this page.
 
 ## Check the installation
 
@@ -218,7 +218,9 @@ LuaLaTeX finds a newly installed font at the next build, without any command.
 
 ## Keeping TeX Live current
 
-Updates are not needed to build the thesis. If you want them, `tlmgr update --self --all` installs all of them (`sudo tlmgr update --self --all` on a Mac; TeX Live Utility does the same there). The template was tested with TeX Live 2026 as of December 2026. A later TeX Live, which appears every spring, is installed beside the old one and does not replace it.
+Updates are not needed to build the thesis. If you want them, `tlmgr update --self --all` installs all of them (`sudo tlmgr update --self --all` on a Mac; TeX Live Utility does the same there). If an update ends with an error, run it again, and then rebuild the formats with `fmtutil-sys --all` (with `sudo` on a Mac): an update that stopped halfway can leave the formats of the older LaTeX in place.
+
+The template was tested with TeX Live 2026 as of December 2026. A later TeX Live, which appears every spring, is installed beside the old one and does not replace it.
 
 ## What was tested
 
