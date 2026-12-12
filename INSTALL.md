@@ -266,6 +266,8 @@ On December 11, 2026, the workflow `.github/workflows/install-test.yml` ran the 
 
 The checker has one point more where the named typeface is installed. On Ubuntu the workflow also ran the five commands without `latexmk` and the Docker command, and each gave a PDF that passes the checker. On the Mac it also ran the scripts with the Python of Apple's command line tools (3.9.6), then updated TeX Live with `sudo tlmgr update --self --all` and built once more, with LaTeX 2026-11-01: 32 of 32 checks, veraPDF pass. In an earlier run that day the same update had ended with an error, which is the case the advice under [Keeping TeX Live current](#keeping-tex-live-current) is written for.
 
+The workflow also ran the steps of [The paper in IEEE journal format](#the-paper-in-ieee-journal-format) on the same five machines: the install command, the figures and the paper of `ieee/`, and `tools/check_paper.py`, which passed the paper on each (28 of 28 points). In a first run, two of the figures had stopped on the Mac at a font that BasicTeX does not have. Its package, `rsfs`, is in the command since then.
+
 Not run: the complete installs (they hold the small install and more of the same TeX Live), the installers' windows on macOS and Windows (the workflow starts the same installers without them), the editors, Overleaf, an Intel Mac, Calibri on a Mac, the Microsoft fonts on Linux, and the repair with `fmtutil-sys --all` after a failed update. The instructions for those follow the documentation of each program.
 
 To run the test again, for example after a change to this page: Actions, "Test the install guide", Run workflow.
