@@ -221,7 +221,7 @@ On Debian and Ubuntu, the first command needs the package `python3-venv` (`sudo 
 The article in the folder `ieee/` is built with pdfLaTeX and needs a few packages that the thesis does not. A complete TeX Live or MacTeX has them. After a small install:
 
 ```
-tlmgr install algorithmicx algorithms courier helvetic ieeetran latexmk pgfplots
+tlmgr install algorithmicx algorithms courier helvetic ieeetran latexmk pgfplots rsfs
 ```
 
 On a Mac the command starts with `sudo`. On Ubuntu 26.04 with the TeX Live of the distribution:

@@ -49,7 +49,7 @@ The figures lie ready as PDF files in `figures/`. The papers include those files
 A complete TeX Live or MacTeX has everything. After a small install by [INSTALL.md](../INSTALL.md), one more command adds what the papers and their figures need:
 
 ```
-tlmgr install algorithmicx algorithms courier helvetic ieeetran latexmk pgfplots
+tlmgr install algorithmicx algorithms courier helvetic ieeetran latexmk pgfplots rsfs
 ```
 
 On a Mac the command starts with `sudo`. On Ubuntu 26.04 with the TeX Live of the distribution:

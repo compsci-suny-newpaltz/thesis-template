@@ -156,9 +156,9 @@ jobs:
           grep -q -F -x -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
           sudo $command < /dev/null || { echo "once more in a minute"; sleep 60; sudo $command < /dev/null; }
           cd ieee/figures
-          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          latexmk > ../../build-ieee-figures.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' *.log | head -60 || true; tail -12 ../../build-ieee-figures.log; exit 1; }
           cd ..
-          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          latexmk > ../build-ieee-paper.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' paper-*.log | head -60 || true; tail -12 ../build-ieee-paper.log; exit 1; }
           cd ..
           grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
           .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
@@ -299,10 +299,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tlmgr ended with exit code $LASTEXITCODE" }
           Push-Location ieee\figures
           cmd /c "latexmk > ..\..\build-ieee-figures.log 2>&1"
-          if ($LASTEXITCODE -ne 0) { Get-Content ..\..\build-ieee-figures.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
+          if ($LASTEXITCODE -ne 0) { Select-String -Path *.log -Pattern '^! |^\S+:\d+: ' -Context 0,8 | Select-Object -First 6 | ForEach-Object { $_.Line; $_.Context.PostContext }; Get-Content ..\..\build-ieee-figures.log -Tail 12; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
           Set-Location ..
           cmd /c "latexmk > ..\build-ieee-paper.log 2>&1"
-          if ($LASTEXITCODE -ne 0) { Get-Content ..\build-ieee-paper.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
+          if ($LASTEXITCODE -ne 0) { Select-String -Path paper-*.log -Pattern '^! |^\S+:\d+: ' -Context 0,8 | Select-Object -First 6 | ForEach-Object { $_.Line; $_.Context.PostContext }; Get-Content ..\build-ieee-paper.log -Tail 12; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
           Pop-Location
           Select-String -Path build-ieee-paper.log -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
           .venv\Scripts\python tools\check_paper.py ieee\paper-journal.pdf | Tee-Object check-ieee.txt
@@ -496,9 +496,9 @@ jobs:
           grep -q -F -x -- "$command" INSTALL.md || { echo "INSTALL.md does not have this command"; exit 1; }
           $command < /dev/null || { echo "once more in a minute"; sleep 60; $command < /dev/null; }
           cd ieee/figures
-          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          latexmk > ../../build-ieee-figures.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' *.log | head -60 || true; tail -12 ../../build-ieee-figures.log; exit 1; }
           cd ..
-          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          latexmk > ../build-ieee-paper.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' paper-*.log | head -60 || true; tail -12 ../build-ieee-paper.log; exit 1; }
           cd ..
           grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
           .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
@@ -617,9 +617,9 @@ jobs:
           $command -y -qq > /tmp/apt-ieee.log 2>&1 || { tail -40 /tmp/apt-ieee.log; exit 1; }
           dpkg-query -W -f '${Package} ${Version}\n' texlive-publishers texlive-science texlive-pictures latexmk
           cd ieee/figures
-          latexmk > ../../build-ieee-figures.log 2>&1 || { tail -60 ../../build-ieee-figures.log; exit 1; }
+          latexmk > ../../build-ieee-figures.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' *.log | head -60 || true; tail -12 ../../build-ieee-figures.log; exit 1; }
           cd ..
-          latexmk > ../build-ieee-paper.log 2>&1 || { tail -60 ../build-ieee-paper.log; exit 1; }
+          latexmk > ../build-ieee-paper.log 2>&1 || { grep -h -A8 -E '^! |^[^ ]+:[0-9]+: ' paper-*.log | head -60 || true; tail -12 ../build-ieee-paper.log; exit 1; }
           cd ..
           grep -E 'LaTeX2e <|Output written' build-ieee-paper.log | tail -2
           .venv/bin/python tools/check_paper.py ieee/paper-journal.pdf | tee check-ieee.txt
@@ -751,10 +751,10 @@ jobs:
         run: |
           Push-Location ieee\figures
           cmd /c "latexmk > ..\..\build-ieee-figures.log 2>&1"
-          if ($LASTEXITCODE -ne 0) { Get-Content ..\..\build-ieee-figures.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
+          if ($LASTEXITCODE -ne 0) { Select-String -Path *.log -Pattern '^! |^\S+:\d+: ' -Context 0,8 | Select-Object -First 6 | ForEach-Object { $_.Line; $_.Context.PostContext }; Get-Content ..\..\build-ieee-figures.log -Tail 12; throw "latexmk ended with exit code $LASTEXITCODE in ieee\figures" }
           Set-Location ..
           cmd /c "latexmk > ..\build-ieee-paper.log 2>&1"
-          if ($LASTEXITCODE -ne 0) { Get-Content ..\build-ieee-paper.log -Tail 60; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
+          if ($LASTEXITCODE -ne 0) { Select-String -Path paper-*.log -Pattern '^! |^\S+:\d+: ' -Context 0,8 | Select-Object -First 6 | ForEach-Object { $_.Line; $_.Context.PostContext }; Get-Content ..\build-ieee-paper.log -Tail 12; throw "latexmk ended with exit code $LASTEXITCODE in ieee" }
           Pop-Location
           Select-String -Path build-ieee-paper.log -Pattern 'LaTeX2e <|Output written' | Select-Object -Last 2 | ForEach-Object { $_.Line }
           .venv\Scripts\python tools\check_paper.py ieee\paper-journal.pdf | Tee-Object check-ieee.txt
