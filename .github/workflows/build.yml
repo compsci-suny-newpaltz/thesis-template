@@ -70,6 +70,16 @@ jobs:
       - name: Install what the checker needs
         run: python3 -m pip install --quiet -r tools/requirements.txt
 
+      # The colors of the chart styles in thesis-setup.tex, and of a style
+      # you add there: the contrast of each color with the page, and whether
+      # the colors of a style can be told apart (README, "Which colors can
+      # be used").
+      - name: Measure the colors of the chart styles
+        run: |
+          set -o pipefail
+          python3 tools/check_colors.py --selftest
+          python3 tools/check_colors.py | tee color-report.txt
+
       # While you write, placeholders and star notes are reported as notes.
       # Add --final to the command below when the thesis is ready to hand
       # in: then they fail the run.
@@ -113,6 +123,7 @@ jobs:
             thesis.pdf
             thesis.log
             check-report.txt
+            color-report.txt
             verapdf-report.txt
             NOTES.md
           if-no-files-found: warn

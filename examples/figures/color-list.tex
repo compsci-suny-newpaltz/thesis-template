@@ -1,0 +1,90 @@
+% Example: every color of the template with its values and its contrast,
+% and the color names of LaTeX that are too light for lines and text.
+%
+% The numbers under a color are not typed here: \colorfacts reads the
+% color and computes them, so the figure stays true when you change a
+% color in thesis-setup.tex or add a style of your own to the list of
+% rows below. The contrast is the contrast ratio of the Web Content
+% Accessibility Guidelines against white: 4.5 or more for text, 3 or
+% more for lines, marks and bars. tools/check_colors.py prints the same
+% numbers, and tests whether colors can be told apart.
+\ExplSyntaxOn
+\cs_set:Npn \thesisexample_linear:n #1
+  { ( #1 <= 0.04045 ? #1 / 12.92 : ( ( #1 + 0.055 ) / 1.055 ) ^ 2.4 ) }
+% one hundred times the contrast with white of the color with the red,
+% green and blue values #1, #2, #3 (from 0 to 1), cut to a whole number
+\cs_set:Npn \thesisexample_contrast:w #1 , #2 , #3 \q_stop
+  {
+    \fp_to_int:n
+      {
+        trunc ( 105 / ( 0.05 + 0.2126 * \thesisexample_linear:n {#1}
+          + 0.7152 * \thesisexample_linear:n {#2} + 0.0722 * \thesisexample_linear:n {#3} ) )
+      }
+  }
+% \colorfacts{name} sets \colorvalues to the red, green and blue values of
+% the color (0 to 255), \colorcontrast to its contrast with white, cut to
+% two decimals, and the color "sample" to exactly these values.
+\ProvideDocumentCommand{\colorfacts}{m}
+  {
+    \convertcolorspec{named}{#1}{RGB}\colorvalues
+    \convertcolorspec{named}{#1}{rgb}\l_tmpa_tl
+    \int_set:Nn \l_tmpa_int { \exp_after:wN \thesisexample_contrast:w \l_tmpa_tl \q_stop }
+    \tl_set:Ne \colorcontrast
+      {
+        \int_div_truncate:nn { \l_tmpa_int } { 100 } .
+        \int_compare:nNnT { \int_mod:nn { \l_tmpa_int } { 100 } } < { 10 } { 0 }
+        \int_mod:nn { \l_tmpa_int } { 100 }
+      }
+    \exp_args:NnnV \definecolor { sample } { RGB } \colorvalues
+  }
+\ExplSyntaxOff
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[diagram, x=1cm, y=1cm,
+      sample/.style={minimum width=3.3cm, minimum height=0.6cm, inner sep=0pt, anchor=north west},
+      facts/.style={small text, anchor=north, inner sep=1pt},
+      alt={Samples of every color of the template, each with its red, green
+        and blue values and its contrast with white. First the two colors of
+        text and outlines, dInk and dGray. Then nine rows of four samples, one
+        row for each color style: standard, bright, classic, gray, blues,
+        reds, oranges, greens and purples. In the rows gray to purples the
+        samples run from a dark step with a contrast of 13 to 1 or more to a
+        light step with 3.3 to 1. No sample of the nine rows is below 3 to 1.
+        A last row shows seven color names of LaTeX that are too light for
+        lines, marks and text, as fills with a dark outline: yellow, lime,
+        cyan, green, pink, lightgray and orange, with contrasts from 1.07 to
+        2.52 to 1.}]
+    % text and outlines
+    \node[small text, anchor=west] at (0, -0.3) {text};
+    \foreach \name [count=\k from 0] in {dInk, dGray} {
+      \colorfacts{\name}
+      \node[sample, fill=sample] (s) at (2.1 + \k*3.55, 0) {};
+      \node[facts] at (s.south) {\name: \colorvalues\ (\colorcontrast)};
+    }
+    % the nine styles: add the name of a style of your own to this list
+    \foreach \style [count=\r from 1] in {standard, bright, classic, gray, blues, reds,
+                                          oranges, greens, purples} {
+      \node[small text, anchor=west] at (0, -1.38*\r - 0.3) {\style};
+      \foreach \k in {1, 2, 3, 4} {
+        \colorfacts{\style\k}
+        \node[sample, fill=sample] (s) at (2.1 + \k*3.55 - 3.55, -1.38*\r) {};
+        \node[facts] at (s.south) {\k: \colorvalues\ (\colorcontrast)};
+      }
+    }
+    % too light: a fill only, with a dark outline
+    \node[small text, anchor=west] at (0, -14.45)
+      {Too light for lines, marks and text (below 3 to 1). As a fill they need a dark outline:};
+    \foreach \name [count=\k from 0] in {yellow, lime, cyan, green, pink, lightgray, orange} {
+      \colorfacts{\name}
+      \node[sample, minimum width=1.95cm, fill=sample, draw=dInk, line width=0.6pt] (s)
+        at (0.05 + \k*2.33, -14.95) {};
+      \node[facts] at (s.south) {\name\ (\colorcontrast)};
+    }
+  \end{tikzpicture}
+  \caption[The colors of the template and their contrast]{The colors of the template.
+    Under each color stand its red, green and blue values and, in parentheses, its
+    contrast with the white page: text needs 4.5 to 1 or more, and a line, a mark or
+    a bar needs 3 to 1 or more. The last row shows color names of LaTeX that are too
+    light for either.}
+  \label{fig:colorlist}
+\end{figure}

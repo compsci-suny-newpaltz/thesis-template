@@ -1,31 +1,39 @@
-% Example: the four color styles side by side.
+% Example: the nine color styles side by side.
 %
 % The choice \thesiscolors in thesis.tex sets the colors of every chart
-% and diagram: standard, bright, gray or blues. This figure draws the same
-% lines and the same bars in each of them, so that you can choose. One
+% and diagram. This figure draws the same lines and the same bars in each
+% style, so that you can choose: in the first row the three styles that
+% mix colors, below them the six styles in steps of one color. One
 % picture, or one part of a picture, can also set its own style with the
-% key "color style", which is how the four columns are drawn here.
+% key "color style", which is how the nine panels are drawn here.
 %
 % In every style a series differs from the others in more than its color:
 % a line in its dash pattern and its mark, a bar in its fill pattern. That
-% is why the gray column loses nothing.
+% is why the gray panel loses nothing.
 \begin{figure}[htbp]
   \centering
   \begin{tikzpicture}[diagram,
-      alt={Four columns, one for each color style: standard, bright, gray and
-        blues. Each column shows the same small line chart with four lines
-        above the same small bar chart with four bars. In every column the
-        first line is solid with round marks, the second dashed with square
-        marks, the third dotted with triangle marks and the fourth dash-dotted
-        with diamond marks; the first bar is tinted, the second hatched, the
-        third dotted and the fourth solid. Only the colors change. Standard
-        uses a dark blue, orange, green and purple. Bright uses a lighter
-        blue, vermilion, green and pink. Gray uses four grays from near black
-        to mid gray. Blues uses four blues from dark to light.}]
-    \foreach \style [count=\i from 0] in {standard, bright, gray, blues} {
-      \begin{scope}[color style=\style, xshift=\i*4.0cm]
+      alt={Nine panels in three rows of three, one for each color style.
+        First row: standard, bright and classic. Second row: gray, blues and
+        reds. Third row: oranges, greens and purples. Each panel shows the
+        same small line chart with four lines above the same small bar chart
+        with four bars. In every panel the first line is solid with round
+        marks, the second dashed with square marks, the third dotted with
+        triangle marks and the fourth dash-dotted with diamond marks; the
+        first bar is tinted, the second hatched, the third dotted and the
+        fourth solid. Only the colors change. Standard uses blue, orange,
+        green and purple. Bright uses a lighter blue, vermilion, green and
+        pink. Classic uses blue, red, black and gray. Gray uses black and
+        three grays. Each of the other five uses four steps of one color,
+        from the darkest for the first series to the lightest for the
+        fourth.}]
+    \foreach \style [count=\i from 0] in {standard, bright, classic, gray, blues, reds,
+                                          oranges, greens, purples} {
+      \pgfmathtruncatemacro{\column}{mod(\i,3)}
+      \pgfmathtruncatemacro{\row}{\i/3}
+      \begin{scope}[color style=\style, xshift=\column*5.45cm, yshift=-\row*6.0cm]
         % the lines
-        \begin{axis}[thesis chart, scale only axis, width=3.3cm, height=2.7cm,
+        \begin{axis}[thesis chart, scale only axis, width=4.5cm, height=2.2cm,
             title={\strut\style}, ticks=none, ymajorgrids=false,
             xmin=0.6, xmax=5.4, ymin=0, ymax=10]
           \addplot[series a] coordinates {(1,2.0) (2,4.2) (3,6.0) (4,7.6) (5,9.0)};
@@ -34,8 +42,8 @@
           \addplot[series d] coordinates {(1,1.0) (2,1.6) (3,1.4) (4,2.3) (5,2.9)};
         \end{axis}
         % the bars
-        \begin{axis}[thesis chart, scale only axis, width=3.3cm, height=2.1cm, yshift=-2.75cm,
-            ybar, bar shift=0pt, bar width=14pt, ymajorgrids=false,
+        \begin{axis}[thesis chart, scale only axis, width=4.5cm, height=1.5cm, yshift=-2.1cm,
+            ybar, bar shift=0pt, bar width=17pt, ymajorgrids=false,
             xmin=0.3, xmax=4.7, ymin=0, ymax=10,
             xtick={1,2,3,4}, xticklabels={\strut a,\strut b,\strut c,\strut d}, ytick=\empty,
             x tick style={draw=none}]
@@ -47,7 +55,8 @@
       \end{scope}
     }
   \end{tikzpicture}
-  \caption[The four color styles]{The four color styles of the template, each with
-    the line styles series a to series d and the bar styles bars a to bars d.}
+  \caption[The nine color styles]{The nine color styles of the template, each with
+    the line styles series a to series d and the bar styles bars a to bars d. The
+    first row mixes colors; the other two rows are steps of one color.}
   \label{fig:colorstyles}
 \end{figure}

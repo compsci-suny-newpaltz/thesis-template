@@ -267,15 +267,37 @@ documentation.
 
 The colors of every chart and diagram follow one choice in
 \code{thesis.tex}, the line that defines \verb|\thesiscolors|.
-\Cref{fig:colorstyles} shows the four styles. The standard colors are dark
-enough to be used for text as well. The bright colors are easier to tell
-apart, also for readers with a color vision deficiency. The grays are for
-a thesis that is printed in black and white, and the blues for series that
-have an order. In every style a series also differs from the others in its
-dash pattern and its mark, or in its fill pattern, so that no chart depends
-on color alone.
+\Cref{fig:colorstyles} shows the nine styles. Three of them mix colors and
+are for series that have no order: the standard colors, the bright colors,
+and the classic blue, red, black and gray. The other six are four steps of
+one color from dark to light. They are for series that have an order and
+for a thesis that stays in one color, and the grays are for a thesis that
+is printed in black and white. In every style a series also differs from
+the others in its dash pattern and its mark, or in its fill pattern, so
+that no chart depends on color alone.
 
 \input{examples/figures/color-styles}
+\input{examples/figures/color-list}
+
+Other colors can be used as well, and three things limit them. The first
+is contrast with the white page. The Library asks for colors with adequate
+contrast to their background and points to the Web Content Accessibility
+Guidelines, which ask for a contrast ratio of 4.5 to 1 for text and of 3
+to 1 for the lines, marks and bars of a figure. \Cref{fig:colorlist} lists
+every color of the template with its values and its contrast. Black
+reaches 21 to 1, and no color of the nine styles is below 3 to 1. Yellow,
+cyan, light green, pink and light gray are far below it. A line in one of
+them fades into the page, so they are fills only, with a dark outline and
+a label. The second limit is that color is never the only difference
+between two things in a figure. The third is that colors side by side have
+to stay apart for readers with a color vision deficiency and in a
+black-and-white print. A red and a green of the same lightness, or a blue
+and a purple, can look the same to such a reader. The standard and the
+classic style are chosen so that every pair stays apart, and two colors of
+the six families stay apart when they are two or more steps from each
+other, such as the darkest red beside the third green. The script
+\code{tools/check_colors.py} measures a color, or a set of colors, against
+these limits before it goes into a figure.
 
 \FloatBarrier
 \section{Figures From Other Programs}

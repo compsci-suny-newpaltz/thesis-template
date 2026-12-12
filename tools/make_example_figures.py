@@ -35,8 +35,8 @@ FIGURES = Path(__file__).resolve().parent.parent / "figures"
 
 # The palette of thesis-setup.tex.
 INK = "#1A202C"
-BLUE = "#005AB5"
-ORANGE = "#B04800"
+BLUE = "#0F76D2"
+ORANGE = "#C87A0A"
 GRAY = "#5C6066"
 
 TEXT_WIDTH_IN = 6.5

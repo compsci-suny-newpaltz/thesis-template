@@ -963,14 +963,17 @@ def check_contrast(rep, doc, pages):
         return
     if low:
         rep.failed(f"Contrast: {len(low)} piece(s) of text have too little contrast with what is behind them",
-                   low[:10] + ([f"and {len(low) - 10} more"] if len(low) > 10 else []))
+                   low[:10] + ([f"and {len(low) - 10} more"] if len(low) > 10 else [])
+                   + ["tools/check_colors.py measures a color before you use it, for example: "
+                      'python3 tools/check_colors.py "200,30,30"'])
     else:
         rep.passed(f"Contrast: all {checked} pieces of text reach 4.5 to 1 against what is behind them (3 to 1 for "
                    f"large text). The lowest is {worst[0]:.1f} to 1, on page {worst[1]}")
     if strokes:
         colors = ", ".join(f"{c} ({n} lines)" for c, n in strokes.most_common(5))
         rep.note("Contrast: some drawn lines are lighter than 3 to 1 against white: " + colors + ". That is fine for "
-                 "grid lines and outlines of tinted boxes, and not for a line that carries data")
+                 "grid lines and outlines of tinted boxes, and not for a line that carries data "
+                 "(tools/check_colors.py measures a color)")
 
 
 def check_leftovers(rep, pages, final):

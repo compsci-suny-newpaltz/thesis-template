@@ -2,13 +2,13 @@
 
 A LaTeX template for a master's thesis at the State University of New York at New Paltz. The PDF it builds follows the format that the Sojourner Truth Library asks for in its [requirements for master's theses](https://library.newpaltz.edu/policies/masters.html), including the accessibility rules that apply since April 2026. A script checks the finished PDF against the Library's page point by point.
 
-The template comes in two versions with the same format. The one-file version is a single file to fill in. The full template has a file for each chapter, with guidance in place of the text, and 82 worked examples to copy from: diagrams, geometry in two and three dimensions, charts of every common kind, heat maps, tables, equations, lemmas and theorems with their proofs, pseudocode and code.
+The template comes in two versions with the same format. The one-file version is a single file to fill in. The full template has a file for each chapter, with guidance in place of the text, and 83 worked examples to copy from: diagrams, geometry in two and three dimensions, charts of every common kind, heat maps, tables, equations, lemmas and theorems with their proofs, pseudocode and code.
 
 The defaults are for an M.S. in Computer Science. The degree, the department and the program are three lines at the top, so the template serves any master's program of the college. The chapters and the examples are written to fit a thesis about a system, about a learning method, about an algorithm or about a proof.
 
 The folder [`ieee/`](ieee/) holds a companion that is not a thesis: an example article in IEEE journal format, for the paper that comes out of the work of a thesis. The Library's requirements do not apply to it, and [A paper in IEEE journal format](#a-paper-in-ieee-journal-format) says what does.
 
-![Ten pages of the example thesis in two rows. Top row: the title page with the university logo, an architecture diagram and a pipeline, vectors in the plane and a matrix as a map of the plane, the kernel trick with pseudocode of a training loop, and a diagram of how the results of a chapter depend on each other. Bottom row: a theorem and a corollary with their proofs, a heat map of hyperparameters above a table with notes, a quantity charted with its rate of change, a confusion matrix with ROC curves, and the four color styles side by side.](docs/preview.png)
+![Ten pages of the example thesis in two rows. Top row: the title page with the university logo, an architecture diagram and a pipeline, vectors in the plane and a matrix as a map of the plane, the kernel trick with pseudocode of a training loop, and a diagram of how the results of a chapter depend on each other. Bottom row: a theorem and a corollary with their proofs, a heat map of hyperparameters above a table with notes, a quantity charted with its rate of change, a confusion matrix with ROC curves, and the nine color styles side by side.](docs/preview.png)
 
 ## The two versions
 
@@ -16,8 +16,8 @@ The folder [`ieee/`](ieee/) holds a companion that is not a thesis: an example a
 | --- | --- | --- |
 | File to open | [`thesis-onefile.tex`](thesis-onefile.tex) | [`thesis.tex`](thesis.tex) |
 | What it is | The whole template in one file: your details, the format, the front matter, five short chapters, the bibliography and an appendix | A file for each chapter, the format and your own commands in files of their own, the examples, sample data and the tools |
-| Examples in it | Ten: a diagram, equations, pseudocode, a theorem with its proof, a code listing, a table, a bar chart, a line chart, a heat map and a placeholder figure | All 82 |
-| Example PDF | [docs/example-onefile.pdf](docs/example-onefile.pdf), 22 pages | [docs/example-thesis.pdf](docs/example-thesis.pdf), 78 pages |
+| Examples in it | Ten: a diagram, equations, pseudocode, a theorem with its proof, a code listing, a table, a bar chart, a line chart, a heat map and a placeholder figure | All 83 |
+| Example PDF | [docs/example-onefile.pdf](docs/example-onefile.pdf), 22 pages | [docs/example-thesis.pdf](docs/example-thesis.pdf), 80 pages |
 | Choose it for | A short thesis, a first draft, Overleaf, or a look at the whole setup in one place | A long thesis, many figures or proofs, and work in a repository with an automated build |
 
 Both are made from the same format code and pass the same checks. To move from the one file to the full template later, copy your details into `thesis.tex` and your chapters into `chapters/`.
@@ -74,7 +74,7 @@ For more kinds of figures and tables, paste a file from `examples/` into your fi
 | `examples/` | One file for each kind of figure, table, formula, proof and listing, with comments that explain it. |
 | `figures/` | Image files, and plots made by scripts. |
 | `data/` | CSV files that charts read. |
-| `tools/` | The check of the installation, the checker of the PDF, the list of open notes, the scripts that made the sample data and the sample plot, the script that writes the one-file version, and the checker and the script of the paper in `ieee/`. |
+| `tools/` | The check of the installation, the checker of the PDF, the measure of colors, the list of open notes, the scripts that made the sample data and the sample plot, the script that writes the one-file version, and the checker and the script of the paper in `ieee/`. |
 | `docs/` | The example PDFs and the preview pictures. |
 | `thesis-onefile.tex` | The one-file version of the template. |
 | `ieee/` | An example article in IEEE journal format with its figures. It is not part of the thesis: see [A paper in IEEE journal format](#a-paper-in-ieee-journal-format). |
@@ -112,7 +112,7 @@ The front matter is in `00-front.tex` (title page, approval page and the order o
 | `\thesisnotes` | `yes`, `no` | Print the notes that start with a star. |
 | `\thesisfrontnumbers` | `yes`, `no` | Print the page number on the title page and the approval page. Both pages are counted either way. |
 | `\thesisheadings` | `department`, `plain` | Centered headings in capitals for chapters, or the headings of the LaTeX `report` class. |
-| `\thesiscolors` | `standard`, `bright`, `gray`, `blues` | The colors of all charts and diagrams. |
+| `\thesiscolors` | `standard`, `bright`, `classic`, `gray`, `blues`, `reds`, `oranges`, `greens`, `purples` | The colors of all charts and diagrams. |
 
 ### Colors of charts and diagrams
 
@@ -120,14 +120,76 @@ Every chart and diagram takes its colors from four names, `dFirst` to `dFourth`,
 
 | `\thesiscolors` | The four colors | Choose it when |
 | --- | --- | --- |
-| `standard` | Blue, orange, green and purple, each dark enough to be used for text as well (5.6 to 1 against white or more) | You have no reason for another. It is the default. |
-| `bright` | The blue, vermilion, green and pink of Okabe and Ito, which readers with a color vision deficiency can tell apart | Charts with several series that are read on a screen. |
-| `gray` | Four grays | The thesis is printed in black and white. |
-| `blues` | Four steps of one blue, from dark to light | The series have an order, or the figures should stay in one color. |
+| `standard` | Blue, orange, green and purple | You have no reason for another. It is the default. |
+| `bright` | The blue, vermilion, green and pink of Okabe and Ito | You want lighter colors, for charts that are read on a screen. |
+| `classic` | Blue, red, black and gray | You want blue and red, with black and gray beside them. |
+| `gray` | Black and three grays | The thesis is printed in black and white. |
+| `blues`, `reds`, `oranges`, `greens`, `purples` | Four steps of one color, from dark to light | The series have an order, or the figures should stay in one color. |
 
-Figure 8.31 of the example thesis draws the same lines and bars in the four styles. One picture can differ from the rest: `\begin{tikzpicture}[color style=gray, ...]`. A style of your own is four `\definecolor` lines in `thesis-setup.tex`.
+Figure 8.31 of the example thesis draws the same lines and bars in the nine styles. One picture can differ from the rest: `\begin{tikzpicture}[color style=gray, ...]`. A color of a style can be used by its name as well, as in `draw=reds2`.
 
-The colors are chosen for contrast, which is why they are darker than the defaults of most plotting programs. The Library asks for adequate contrast between a color and its background, and every color of the four styles reaches at least 3 to 1 against white, the level that the Web Content Accessibility Guidelines set for the lines, marks and bars of a chart. Text stays in the two dark colors `dInk` and `dGray`, and a fill behind text is a tint of 40 percent or less. No chart relies on color alone: `series a` to `series d` give each line its own dash pattern and mark, and `bars a` to `bars d` give each bar its own fill pattern, so a chart can still be read in a black-and-white print.
+No chart relies on color alone: `series a` to `series d` give each line its own dash pattern and mark, and `bars a` to `bars d` give each bar its own fill pattern. Text stays in the two dark colors `dInk` and `dGray`, and a fill behind text is a tint of 40 percent or less.
+
+### Which colors can be used
+
+Other colors can be used as well. Three things limit a color. The first is the one the Library names.
+
+**Contrast with the page.** The Library asks for "colors with adequate contrast to their background" and points to the Web Content Accessibility Guidelines 2.1. Their level AA gives the numbers: a contrast ratio of 4.5 to 1 for text, and 3 to 1 for text of 18 points or more (14 points when bold) and for the lines, marks and bars that a reader needs to understand a figure. Black on white is 21 to 1. On the white page that means:
+
+| A color with a contrast of | can be |
+| --- | --- |
+| 4.5 to 1 or more | text, lines, marks and fills |
+| 3 to 1 or more, and less than 4.5 to 1 | lines, marks and fills, and text of 18 points or more, but no smaller text |
+| less than 3 to 1 | a fill with an outline in a dark color and a label, but no line, mark or text |
+
+**Never color alone.** Whatever differs in color also differs in dash pattern, mark, fill pattern or label. The same guidelines ask for this.
+
+**Colors side by side stay apart.** Two colors that most readers tell apart at a glance can be one color for a reader with a color vision deficiency, and one gray in a black-and-white print. A red and a green of the same lightness are the known case, and a blue and a purple are another. No standard gives a number for this. The template uses a rule of thumb, which `tools/check_colors.py` explains and applies.
+
+![Every color of the template with its red, green and blue values and its contrast with white, and seven color names of LaTeX that are too light for lines and text](docs/colors.png)
+
+**The colors of the template.** The table gives each color as red, green and blue from 0 to 255 and, in parentheses, its contrast with white. All 36 reach 3 to 1, so all can be lines, marks and fills, and the ones from 4.5 can be text. The picture above is Figure 8.32 of the example thesis.
+
+| Style | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| `standard` | `15,118,210` (4.62) | `200,122,10` (3.36) | `10,106,56` (6.70) | `131,0,135` (9.07) |
+| `bright` | `0,114,178` (5.18) | `213,94,0` (3.86) | `0,158,115` (3.42) | `204,121,167` (3.06) |
+| `classic` | `0,77,152` (8.35) | `212,34,36` (5.18) | `0,0,0` (21.00) | `142,142,142` (3.27) |
+| `gray` | `0,0,0` (21.00) | `48,48,48` (13.19) | `93,93,93` (6.58) | `142,142,142` (3.27) |
+| `blues` | `0,48,100` (13.06) | `0,77,152` (8.35) | `4,107,208` (5.22) | `42,142,254` (3.28) |
+| `reds` | `107,0,6` (12.90) | `160,2,15` (8.36) | `212,34,36` (5.18) | `253,80,72` (3.27) |
+| `oranges` | `80,37,0` (13.07) | `123,61,3` (8.36) | `168,87,13` (5.20) | `218,114,14` (3.28) |
+| `greens` | `0,57,9` (13.21) | `0,92,20` (8.26) | `8,126,34` (5.22) | `8,164,46` (3.30) |
+| `purples` | `76,3,121` (13.15) | `114,29,175` (8.36) | `146,70,212` (5.18) | `180,106,250` (3.29) |
+
+The name of a color is the style and the number, `reds2` or `standard4`. In the five color families the same step has the same lightness in every family, which is why the contrasts of a column agree. The dark steps of `oranges` are browns, because an orange that is dark is a brown.
+
+**Which of them go together.** In `standard` and in `classic` every pair stays apart for readers with any of the three kinds of color vision deficiency, and the four colors print as four different grays. `bright` has one weak pair, its green and its pink for readers with deuteranopia, and its vermilion, green and pink print as nearly the same gray. Two colors from different families go together when they are two or more steps apart, such as `reds1` beside `greens3` or `blues4`, or `gray4` beside `purples2`. The same step of two color families prints as the same gray. Of such pairs, blue or purple beside red, orange or green can still be told apart by readers with a red-green deficiency, and red, orange and green beside each other, or blue beside purple, cannot.
+
+**Colors that are too light.** No yellow, cyan, light green, pink or light gray reaches 3 to 1 on white, so none of them can be a line, a mark or text. A yellow that is dark enough is an olive or a brown, which is why the template has no yellow. These are the color names that LaTeX brings, with their contrast with white:
+
+| On the white page | Color names of LaTeX |
+| --- | --- |
+| Text, lines, marks and fills | `black` (21.00), `darkgray` (10.40), `violet` (9.46), `blue` (8.59), `purple` (6.37), `teal` (4.80) |
+| Lines, marks and fills, but no text below 18 points | `olive` (4.22), `red` (3.99), `gray` (3.97), `brown` (3.30), `magenta` (3.13) |
+| A fill with a dark outline only | `orange` (2.52), `lightgray` (1.83), `pink` (1.55), `green` (1.37), `cyan` (1.25), `lime` (1.19), `yellow` (1.07) |
+
+The default colors of plotting programs are often lighter than that. Of the ten default colors of Matplotlib, the orange, the pink, the olive and the cyan are below 3 to 1, so a plot from a program needs its colors set, as `tools/make_example_figures.py` does.
+
+**Measuring a color of your own.** `tools/check_colors.py` needs Python and nothing else:
+
+```
+python3 tools/check_colors.py                          # every style of thesis-setup.tex
+python3 tools/check_colors.py "200,30,30"              # one color: its contrast and what it can be
+python3 tools/check_colors.py "#1f77b4" teal reds3     # several colors: can they stand side by side?
+python3 tools/check_colors.py --on "blues2!40" dInk    # a color on a tinted fill instead of the white page
+```
+
+A color is three numbers, a web code, a name from `thesis-setup.tex`, a color name of LaTeX, or a mix such as `blues2!40`, and it goes in quotation marks when it holds a comma or a number sign. The word `gray` is a style of the template and a color name of LaTeX, and alone it shows both. On Windows the command starts with `py tools\check_colors.py`. For each color the script prints the contrast and what the color can be. For several colors it also prints how far apart each pair is with full color vision, with protanopia, deuteranopia and tritanopia, and in a black-and-white print. FAIL marks a color that is too light for lines, and two colors that look alike: the third command above reports that the blue `#1f77b4` and `teal` do. NOTE marks a weak pair and two colors that print as the same gray, where the dash pattern, the mark or the fill pattern has to carry the difference. The limits for telling colors apart are the rule of thumb of this template and are written at the top of the script.
+
+**A style of your own** is four `\definecolor` lines in `thesis-setup.tex`, beside the others, with the names `mine1` to `mine4`. Measure it with `python3 tools/check_colors.py mine`, then write `mine` in `\thesiscolors` or in `color style`. Figure 8.32 lists the new style when its name is added to the list in `examples/figures/color-list.tex`.
+
+**In a paper for IEEE** the print decides. IEEE shows color figures online and prints them in gray unless the authors pay for color, so every figure has to be readable in gray. [ieee/README.md](ieee/README.md) has the details.
 
 ### Formulas, statements and proofs
 
@@ -235,9 +297,10 @@ Each file in `examples/` is one complete figure, table or block with comments th
 
 | Kind | File in `examples/` | In the example PDF |
 | --- | --- | --- |
-| The four color styles side by side | `figures/color-styles.tex` | Figure 8.31 |
-| Plot made by a program (Python, R, MATLAB) | `figures/plot-from-script.tex` | Figure 8.32 |
-| Placeholder for a figure that waits for a result | `figures/pending-figure.tex` | Figure 8.33 |
+| The nine color styles side by side | `figures/color-styles.tex` | Figure 8.31 |
+| Every color of the template with its values and its contrast | `figures/color-list.tex` | Figure 8.32 |
+| Plot made by a program (Python, R, MATLAB) | `figures/plot-from-script.tex` | Figure 8.33 |
+| Placeholder for a figure that waits for a result | `figures/pending-figure.tex` | Figure 8.34 |
 
 **Tables**
 
@@ -318,7 +381,7 @@ The requirements were read on December 11, 2026 from the Library's page, which w
 | Alt text for images and figures | Every example carries `alt={...}`. Every formula gets alt text and MathML by itself. | The checker tests every figure and formula in the tags, and finds a caption whose picture is missing from them. |
 | Clearly formatted tables with headers | Row 1 of every table is tagged as its header row; `examples/tables/grouped-columns-table.tex` shows two header rows. | The checker tests that every table has header cells. |
 | Bullets or numbers for formatted lists | `itemize`, `enumerate` and `description` make real lists. | The checker counts the tagged lists and finds bullets typed by hand. |
-| Colors with adequate contrast to their background | Text in two dark colors, four color styles for charts and diagrams that each reach 3 to 1 on white, and pale tints behind text. | The checker compares the color of every piece of text with what is drawn behind it. |
+| Colors with adequate contrast to their background | Text in two dark colors, nine color styles for charts and diagrams in which every color reaches 3 to 1 on white, and pale tints behind text. [Which colors can be used](#which-colors-can-be-used) has the list. | The checker compares the color of every piece of text with what is drawn behind it. `tools/check_colors.py` measures the colors of the styles and colors of your own. |
 
 Single-spaced by design are captions, footnotes, tables, code, pseudocode, the entries of the bibliography and the table of contents. That is the custom in most theses, and the Library's page lists no exceptions to double spacing, so ask your advisor or the Library if in doubt. To double-space the bibliography, delete the line that the comment in `thesis.tex` points to. If your committee wants the wider double spacing of Microsoft Word (27.6 points for Times New Roman), replace `\doublespacing` in `thesis-setup.tex` by `\setstretch{1.9}`.
 
@@ -382,7 +445,7 @@ The two tools test different things. veraPDF passes a PDF in which a picture has
 
 `.venv/bin/python tools/selftest.py` is for people who change the template or the checker. It builds copies of the template with one fault each, such as margins of 0.9 inch, 11-point type, a diagram without alt text or a list typed by hand, and confirms that the checker fails every copy for the right reason.
 
-Tested on December 11, 2026, on Linux. The example thesis was built with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), and on each of them with both values of `\thesisheadings`, with each of the three typeface choices and with each of the four color styles. The one-file version was built on both as well. Every one of these PDFs passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. In the self-test of the checker, all 23 cases behaved as they should. These builds are set in the free stand-ins for the three typefaces (see Typefaces below).
+Tested on December 11, 2026, on Linux. The example thesis was built with TeX Live 2026 (LaTeX 2026-11-01) and with TeX Live 2025 (LaTeX 2025-11-01), and on each of them with both values of `\thesisheadings`, with each of the three typeface choices and with each of the nine color styles. The one-file version was built on both as well. Every one of these PDFs passes all 31 points of the checker, and veraPDF 1.28.2 reports it compliant with PDF/UA-2. In the self-test of the checker, all 23 cases behaved as they should. `tools/check_colors.py` passes each of the nine styles. These builds are set in the free stand-ins for the three typefaces (see Typefaces below).
 
 On fresh macOS, Windows and Ubuntu machines of GitHub, the example thesis was built on the same day after an installation by the steps of [INSTALL.md](INSTALL.md): with TeX Live on each, with MiKTeX on Windows and with the TeX Live of Ubuntu 26.04, and with the three typeface choices on every one. Each of these PDFs passes every point of the checker, 31 of them and one more where the named typeface is installed, and veraPDF. The Windows builds are set in Times New Roman, Arial and Calibri, and the macOS builds in Times New Roman, Arial and Carlito (a Mac has no Calibri). The table at the end of that page has the details. Overleaf and the editors were not tested.
 

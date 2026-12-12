@@ -113,6 +113,9 @@ jobs:
           "$RUNNER_TEMP/venv-apple/bin/python" -m pip list 2>/dev/null | grep -i -E 'pymupdf|pikepdf'
           "$RUNNER_TEMP/venv-apple/bin/python" tools/check_thesis.py thesis.pdf | tail -1
           "$RUNNER_TEMP/venv-apple/bin/python" tools/notes.py | tail -2
+          /usr/bin/python3 tools/check_colors.py --selftest | tail -1
+          /usr/bin/python3 tools/check_colors.py | tail -1
+          /usr/bin/python3 tools/check_colors.py "200,30,30" blues2 | tail -1
 
       # The guide leaves updates to the reader. This is its command for them.
       - name: Update TeX Live
@@ -261,6 +264,20 @@ jobs:
             Start-Sleep -Seconds 30
           }
           Get-Content "$env:RUNNER_TEMP\verapdf-version.txt" -TotalCount 1
+
+      # The measure of colors needs Python alone. PowerShell hands 200,30,30
+      # over as three words unless it stands in quotation marks, and the
+      # script reads both.
+      - name: The measure of colors
+        run: |
+          python tools\check_colors.py --selftest | Select-Object -Last 1
+          if ($LASTEXITCODE -ne 0) { throw "the self-test of check_colors ended with exit code $LASTEXITCODE" }
+          python tools\check_colors.py | Select-Object -Last 1
+          if ($LASTEXITCODE -ne 0) { throw "check_colors ended with exit code $LASTEXITCODE" }
+          python tools\check_colors.py "200,30,30" blues2 | Select-Object -Last 1
+          if ($LASTEXITCODE -ne 0) { throw "check_colors with a color in quotation marks ended with exit code $LASTEXITCODE" }
+          python tools\check_colors.py 200,30,30 blues2 | Select-Object -Last 1
+          if ($LASTEXITCODE -ne 0) { throw "check_colors with a color without quotation marks ended with exit code $LASTEXITCODE" }
 
       - name: Build and check with each typeface
         run: |
@@ -444,6 +461,12 @@ jobs:
             sleep 30
           done
           sed -n 1p "$RUNNER_TEMP/verapdf-version.txt"
+
+      - name: The measure of colors
+        run: |
+          python3 tools/check_colors.py --selftest | tail -1
+          python3 tools/check_colors.py | tail -1
+          python3 tools/check_colors.py "200,30,30" blues2 | tail -1
 
       - name: Build and check with each typeface
         run: |

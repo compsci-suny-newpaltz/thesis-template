@@ -4,7 +4,8 @@
 # to install them:
 #     python3 -m venv .venv
 #     .venv/bin/python -m pip install -r tools/requirements.txt
-# tools/check_setup.py and tools/notes.py need nothing but Python.
+# tools/check_setup.py, tools/check_colors.py and tools/notes.py need
+# nothing but Python.
 # tools/make_example_figures.py also needs matplotlib; install that only if
 # you run it.
 

@@ -256,50 +256,91 @@
 % --- Colors of diagrams and charts ---------------------------------------
 % dInk is the color of text and outlines, dGray of quiet lines and notes.
 % The four series colors are dFirst, dSecond, dThird and dFourth. Which
-% colors those are is the choice \thesiscolors in thesis.tex:
-%   standard   blue, orange, green and purple, each dark enough for text
-%   bright     a lighter blue, vermilion, green and pink that readers with
-%              a color vision deficiency can tell apart (Okabe and Ito)
-%   gray       four grays, for a thesis that is printed in black and white
-%   blues      four steps of one blue, from dark to light
-% Every color reaches 3:1 against white, which is what lines, marks and
-% bars need (the numbers after each color are its contrast with white).
-% Text stays in dInk or dGray: of the series colors only the standard
-% ones are dark enough for text. A fill behind text is a tint of 40
-% percent or less. Never let color alone carry a difference: pair it
-% with a line style, a pattern, a shape or a label.
+% colors those are is the choice \thesiscolors in thesis.tex.
+% Three styles mix colors, for series without an order:
+%   standard   blue, orange, green and purple
+%   bright     a lighter blue, vermilion, green and pink (Okabe and Ito)
+%   classic    blue, red, black and gray
+% Six styles are four steps of one color from dark to light, for series
+% with an order and for a thesis in one color:
+%   gray       black and three grays, for a thesis in black and white
+%   blues, reds, oranges, greens, purples
+%
+% What limits a color (README.md, "Which colors can be used"):
+% - Against the white page a line, a mark or a bar needs a contrast of
+%   3:1, and text needs 4.5:1. The number after each color below is its
+%   contrast with white: every color reaches 3:1. Text stays in dInk or
+%   dGray.
+% - A fill behind text is a tint of 40 percent or less (dFirst!40).
+% - Color alone never carries a difference: pair it with a line style, a
+%   pattern, a shape or a label, as series a to d and bars a to d do.
+% - The colors of one figure have to stay apart for readers with a color
+%   vision deficiency and in a black-and-white print. In the three mixed
+%   styles they do. Among the steps of the color families, any two that
+%   are two or more steps apart do (reds1 beside greens3 or blues4).
+% tools/check_colors.py measures all of this, for the colors below and
+% for colors of your own:
+%   python3 tools/check_colors.py
+%   python3 tools/check_colors.py "200,30,30" blues2
 %
 % One picture, or one scope of a picture, can use another style than the
 % rest of the thesis:
 %   \begin{tikzpicture}[diagram, color style=blues, alt={...}]
-% To add a style, define four colors name1 to name4 here and write the
-% name in \thesiscolors or in color style.
+% A color of a style can also be used by its name: draw=reds2.
+% To add a style, define four colors name1 to name4 here, measure them
+% with python3 tools/check_colors.py name, and write the name in
+% \thesiscolors or in color style.
 \definecolor{dInk}{RGB}{26,32,44}           % 16.3:1
 \definecolor{dGray}{RGB}{92,96,102}         %  6.3:1
-\definecolor{standard1}{RGB}{0,90,181}      %  6.7:1  blue
-\definecolor{standard2}{RGB}{176,72,0}      %  5.6:1  orange
-\definecolor{standard3}{RGB}{0,112,84}      %  6.1:1  green
-\definecolor{standard4}{RGB}{110,60,160}    %  7.5:1  purple
+\definecolor{standard1}{RGB}{15,118,210}    %  4.6:1  blue
+\definecolor{standard2}{RGB}{200,122,10}    %  3.4:1  orange
+\definecolor{standard3}{RGB}{10,106,56}     %  6.7:1  green
+\definecolor{standard4}{RGB}{131,0,135}     %  9.1:1  purple
 \definecolor{bright1}{RGB}{0,114,178}       %  5.2:1  blue
 \definecolor{bright2}{RGB}{213,94,0}        %  3.9:1  vermilion
 \definecolor{bright3}{RGB}{0,158,115}       %  3.4:1  green
 \definecolor{bright4}{RGB}{204,121,167}     %  3.1:1  pink
-\definecolor{gray1}{RGB}{26,26,26}          % 17.4:1
-\definecolor{gray2}{RGB}{77,77,77}          %  8.5:1
-\definecolor{gray3}{RGB}{115,115,115}       %  4.7:1
-\definecolor{gray4}{RGB}{145,145,145}       %  3.2:1
-\definecolor{blues1}{RGB}{8,48,107}         % 12.8:1
-\definecolor{blues2}{RGB}{8,81,156}         %  7.9:1
-\definecolor{blues3}{RGB}{33,113,181}       %  5.1:1
-\definecolor{blues4}{RGB}{66,146,198}       %  3.4:1
+\definecolor{classic1}{RGB}{0,77,152}       %  8.4:1  blue (blues2)
+\definecolor{classic2}{RGB}{212,34,36}      %  5.2:1  red (reds3)
+\definecolor{classic3}{RGB}{0,0,0}          % 21.0:1  black
+\definecolor{classic4}{RGB}{142,142,142}    %  3.3:1  gray (gray4)
+% Black and three grays, as far apart as four grays can be.
+\definecolor{gray1}{RGB}{0,0,0}             % 21.0:1
+\definecolor{gray2}{RGB}{48,48,48}          % 13.2:1
+\definecolor{gray3}{RGB}{93,93,93}          %  6.6:1
+\definecolor{gray4}{RGB}{142,142,142}       %  3.3:1
+% The color families. Step 1 of each has the same lightness, and so have
+% steps 2, 3 and 4: in a black-and-white print the same step of two
+% families is the same gray. Steps 1 to 3 are dark enough for text.
+\definecolor{blues1}{RGB}{0,48,100}         % 13.1:1
+\definecolor{blues2}{RGB}{0,77,152}         %  8.4:1
+\definecolor{blues3}{RGB}{4,107,208}        %  5.2:1
+\definecolor{blues4}{RGB}{42,142,254}       %  3.3:1
+\definecolor{reds1}{RGB}{107,0,6}           % 12.9:1
+\definecolor{reds2}{RGB}{160,2,15}          %  8.4:1
+\definecolor{reds3}{RGB}{212,34,36}         %  5.2:1
+\definecolor{reds4}{RGB}{253,80,72}         %  3.3:1
+\definecolor{oranges1}{RGB}{80,37,0}        % 13.1:1  (the dark steps are browns)
+\definecolor{oranges2}{RGB}{123,61,3}       %  8.4:1
+\definecolor{oranges3}{RGB}{168,87,13}      %  5.2:1
+\definecolor{oranges4}{RGB}{218,114,14}     %  3.3:1
+\definecolor{greens1}{RGB}{0,57,9}          % 13.2:1
+\definecolor{greens2}{RGB}{0,92,20}         %  8.3:1
+\definecolor{greens3}{RGB}{8,126,34}        %  5.2:1
+\definecolor{greens4}{RGB}{8,164,46}        %  3.3:1
+\definecolor{purples1}{RGB}{76,3,121}       % 13.2:1
+\definecolor{purples2}{RGB}{114,29,175}     %  8.4:1
+\definecolor{purples3}{RGB}{146,70,212}     %  5.2:1
+\definecolor{purples4}{RGB}{180,106,250}    %  3.3:1
 \makeatletter
 \newcommand{\thesisusecolors}[1]{%
   \begingroup\edef\thesis@tmp{\endgroup\noexpand\thesis@usecolors{#1}}\thesis@tmp}
 \newcommand{\thesis@usecolors}[1]{%
   \@ifundefinedcolor{#11}
     {\PackageError{thesis-setup}{Unknown color style '#1'}
-       {Use standard, bright, gray or blues, or define the colors #11 to
-        #14 beside the colors of those four styles.}}
+       {Use standard, bright, classic, gray, blues, reds, oranges,
+        greens or purples, or define the colors #11 to #14 beside the
+        colors of those styles.}}
     {\colorlet{dFirst}{#11}\colorlet{dSecond}{#12}%
      \colorlet{dThird}{#13}\colorlet{dFourth}{#14}}}
 \makeatother
